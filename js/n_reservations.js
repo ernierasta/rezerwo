@@ -162,7 +162,7 @@
       {key: 'phone', label: 'tel.'},
       {key: 'ordered_date', label: RZ.t('status.ordered'), type: 'date', text: function (r) { return dateS(r.ordered_date); }, render: function (r) { return dateS(r.ordered_date); }},
       {key: 'payed_date', label: RZ.t('status.payed'), type: 'date', text: function (r) { return dateS(r.payed_date); }, render: function (r) { return dateS(r.payed_date); }},
-      {key: 'last_mail', label: 'mail', type: 'date', text: mailText, render: mailText}
+      {key: 'last_mail', label: RZ.t('res.notified'), type: 'date', text: mailText, render: mailText}
     ];
   }
 
@@ -281,7 +281,7 @@
       ['tel.', row.phone || ''],
       [RZ.t('status.ordered'), dateS(row.ordered_date)],
       [RZ.t('status.payed'), dateS(row.payed_date)],
-      ['mail', dateS(row.last_mail) + (row.mail_count ? ' (' + row.mail_count + ')' : '')]
+      [RZ.t('res.notified'), mailText(row)]
     ];
     // puste pozycje pomijamy; wartości od gościa tylko jako tekst
     lines.forEach(function (l) {

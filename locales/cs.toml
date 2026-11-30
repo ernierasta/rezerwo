@@ -162,6 +162,8 @@ save = "Akci se nepodařilo uložit."
 partial = "Akce „%s“ byla vytvořena, ale došlo k chybám:\n%s"
 
 [event]
+full_report = "Úplný přehled rezervací"
+res_csv = "Rezervace (CSV)"
 draft = "koncept"
 selling = "prodej běží"
 finished = "ukončená"
@@ -595,6 +597,7 @@ compare_before = "%s před akcí prodáno %d míst, v ročníku „%s” v též
 compare_total = "prodáno %d míst, v ročníku „%s” to bylo %d"
 
 [res]
+notified = "Datum upozornění"
 person = "Osoba"
 seats = "Místa"
 status = "Stav"

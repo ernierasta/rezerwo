@@ -307,6 +307,7 @@ textarea.inp { min-height: 80px; }
   .msg.bad { color: var(--danger-ink); }
   .sec-collapse { margin-left: auto; font-size: 14.5px; }
   .msg + .sec-collapse { margin-left: 12px; }
+  .sec-collapse-all { margin-left: 16px; font-size: 14.5px; }
 }
 
 // W długiej sekcji pasek Zapisz/Anuluj przykleja się do dołu ekranu, dopóki
@@ -1071,6 +1072,16 @@ h5.subhead {
 
 .compare {
   margin-top: 8px;
+// sekcja Raporty na stronie imprezy: wyraźne przejście do pełnego raportu
+.report-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 6px 0 16px;
+  .shared { margin: 0; }
+}
+
   font-size: 14.5px;
 
   small { margin-left: 6px; }

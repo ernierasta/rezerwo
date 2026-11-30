@@ -608,6 +608,28 @@
     });
     if (list.length < 3) return;
 
+    function setAll(isOpen) {
+      list.forEach(function (sec) {
+        if (sec.classList.contains('open') !== isOpen) setOpen(sec, isOpen);
+      });
+    }
+
+    // "Zwiń wszystko" także w przyklejonym pasku Zapisz/Anuluj, obok "Zwiń"
+    list.forEach(function (sec) {
+      var fold = sec.querySelector('.sec-b > .sec-f > .sec-collapse');
+      if (!fold) return;
+      var all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'link sec-collapse-all';
+      all.textContent = t('common.collapse_all');
+      all.addEventListener('click', function (e) {
+        e.preventDefault();
+        setAll(false);
+        sec.querySelector('.sec-h').scrollIntoView({block: 'nearest'});
+      });
+      fold.after(all);
+    });
+
     var bar = document.createElement('div');
     bar.className = 'secs-all';
     [['common.expand_all', true], ['common.collapse_all', false]].forEach(function (b) {
@@ -615,11 +637,7 @@
       btn.type = 'button';
       btn.className = 'link';
       btn.textContent = t(b[0]);
-      btn.addEventListener('click', function () {
-        list.forEach(function (sec) {
-          if (sec.classList.contains('open') !== b[1]) setOpen(sec, b[1]);
-        });
-      });
+      btn.addEventListener('click', function () { setAll(b[1]); });
       bar.appendChild(btn);
     });
     secs.parentNode.insertBefore(bar, secs);

@@ -1047,6 +1047,10 @@ textarea.inp {
 .sec-f .msg + .sec-collapse {
   margin-left: 12px;
 }
+.sec-f .sec-collapse-all {
+  margin-left: 16px;
+  font-size: 14.5px;
+}
 
 .sec.open .sec-b > .sec-f {
   position: sticky;
@@ -2287,6 +2291,17 @@ h5.subhead a {
   overflow: hidden;
   background: var(--taken);
   margin-top: 14px;
+.report-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 6px 0 16px;
+}
+.report-go .shared {
+  margin: 0;
+}
+
 }
 .prog i {
   display: block;

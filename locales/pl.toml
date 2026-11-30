@@ -164,6 +164,8 @@ save = "Nie udało się zapisać imprezy."
 partial = "Impreza „%s” została utworzona, ale wystąpiły błędy:\n%s"
 
 [event]
+full_report = "Pełny raport rezerwacji"
+res_csv = "Rezerwacje (CSV)"
 draft = "szkic"
 selling = "sprzedaż trwa"
 finished = "zakończona"
@@ -597,6 +599,7 @@ compare_before = "%s przed imprezą sprzedano %d miejsc, a w edycji „%s” na 
 compare_total = "sprzedano %d miejsc, w edycji „%s” było %d"
 
 [res]
+notified = "Data powiadomienia"
 person = "Osoba"
 seats = "Miejsca"
 status = "Status"

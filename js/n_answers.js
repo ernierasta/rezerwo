@@ -139,7 +139,6 @@
     switch (quick) {
       case 'payed': return row.status === 'payed';
       case 'unpaid': return row.status !== 'payed';
-      case 'nomail': return !row.last_mail;
       default: return true;
     }
   }

@@ -162,6 +162,8 @@ save = "Could not save the event."
 partial = "Event “%s” was created, but there were errors:\n%s"
 
 [event]
+full_report = "Full reservation report"
+res_csv = "Reservations (CSV)"
 draft = "draft"
 selling = "on sale"
 finished = "finished"
@@ -593,6 +595,7 @@ compare_before = "%s before the event: %d seats sold, at the same point of \"%s\
 compare_total = "%d seats sold, \"%s\" had %d"
 
 [res]
+notified = "Notification date"
 person = "Person"
 seats = "Seats"
 status = "Status"

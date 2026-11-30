@@ -126,7 +126,7 @@ func main() {
 	rtr.HandleFunc("/form/{userurl}/{formurl}/send", GuestFormSendAPI(db, mailConf)).Methods("POST")
 	rtr.HandleFunc("/form/{userurl}/{formurl}/live", GuestFormLiveAPI(db, cookieStore)).Methods("GET")
 	rtr.HandleFunc("/form/{userurl}/{formurl}/done", GuestFormDonePage(db))
-	rtr.HandleFunc("/", AboutHTML())
+	rtr.HandleFunc("/", AboutHTML(db))
 
 	handleStatic("js")
 	handleStatic("css")
@@ -181,18 +181,6 @@ func (n noDirFS) Open(name string) (http.File, error) {
 		return nil, os.ErrNotExist
 	}
 	return f, nil
-}
-
-func AboutHTML() func(w http.ResponseWriter, r *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
-		lng := PanelLang(r)
-		if r.URL.Path != "/" {
-			w.WriteHeader(http.StatusNotFound)
-			ErrorHTML(T(lng, "about.not_found_title"), T(lng, "about.not_found"), lng, w, r)
-			return
-		}
-		guestRender(w, lng, struct{ Title string }{T(lng, "app.name")}, "tmpl/n_about.html")
-	}
 }
 
 // reallyEmpty - "" gdy w HTML nie ma żadnego tekstu (same puste akapity edytora)

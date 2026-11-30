@@ -3401,3 +3401,261 @@ g.chair.live-hit rect { animation: seat-hit 1.8s ease-out; }
   .sp-sel-name { color: var(--muted); word-break: break-all; }
   &[hidden] { display: none; }
 }
+
+// --- strona główna (/, about.go) --------------------------------------------
+// selektory od .about, bo body.n zeruje marginesy h1-h4/p i ustawia ich krój
+
+body.n .about {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+
+  h2 {
+    font: 600 24px/1.2 var(--display);
+    letter-spacing: -0.01em;
+    margin-bottom: 22px;
+  }
+  h3 { font-size: 17px; font-weight: 600; line-height: 1.3; }
+  section + section { margin-top: 64px; }
+}
+
+.about .ab-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 48px;
+  align-items: center;
+
+  h1 {
+    font: 700 56px/1.05 var(--display);
+    letter-spacing: -0.02em;
+  }
+}
+.about .ab-kicker {
+  color: var(--blue-deep);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.ab-ver {
+  display: inline-block;
+  vertical-align: .35em;
+  margin-left: 4px;
+  padding: 3px 12px 4px;
+  border-radius: 999px;
+  background: var(--blue-deep);
+  color: var(--on-accent);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.about .ab-lead {
+  margin-top: 18px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 46ch;
+}
+.about .ab-sign {
+  margin-top: 4px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.about .ab-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+// plan sali w hero: kolory takie same jak na stronie rezerwacji
+.ab-plan {
+  width: 100%;
+  height: auto;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px -24px rgba(var(--shade), .35);
+
+  .stage { fill: var(--lemon); stroke: var(--lemon-line); }
+  .tb { fill: var(--table); }
+  .ch { fill: var(--surface); stroke: var(--seat-line); stroke-width: 1.5; }
+  .ch.s { fill: var(--blue-deep); stroke: var(--blue-deep); }
+  .ch.h { fill: var(--seat-held); stroke: var(--seat-held-line); }
+  .ch.t { fill: var(--seat-taken); stroke: var(--seat-taken-line); }
+  // trzy miejsca "wybierane" po kolei, jakby ktoś właśnie klikał
+  .a1, .a2, .a3 { animation: ab-pick 6s ease-in-out infinite; }
+  .a2 { animation-delay: .5s; }
+  .a3 { animation-delay: 1s; }
+}
+@keyframes ab-pick {
+  0%, 15%   { fill: var(--surface); stroke: var(--seat-line); }
+  25%, 70%  { fill: var(--blue-deep); stroke: var(--blue-deep); }
+  80%, 100% { fill: var(--surface); stroke: var(--seat-line); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-plan .a1, .ab-plan .a2, .ab-plan .a3 { animation: none; }
+}
+
+.ab-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+
+  div {
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  div + div { border-left: 1px solid var(--line); }
+  b {
+    font: 700 38px/1.1 var(--display);
+    color: var(--blue-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  span { color: var(--muted); }
+}
+.about section.ab-stats { margin-top: 48px; }
+
+.ab-feats ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.about .ab-feats li {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  svg {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: var(--blue-soft);
+    fill: none;
+    stroke: var(--blue-deep);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  p { margin-top: 6px; color: var(--muted); line-height: 1.55; }
+}
+
+// oś czasu: linia z kropkami, rok przy pierwszym wpisie roku; na szerokim
+// ekranie wpisy na przemian po obu stronach linii
+.about .ab-tl {
+  --dot: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: linear-gradient(var(--line-strong), var(--blue-deep));
+    border-radius: 2px;
+  }
+
+  li {
+    position: relative;
+    width: 50%;
+    padding: 0 40px 30px 0;
+    text-align: right;
+  }
+  li:nth-child(even) {
+    margin-left: 50%;
+    padding: 0 0 30px 40px;
+    text-align: left;
+  }
+  // kropka na linii
+  li::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: calc(var(--dot) / -2);
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--blue-deep);
+    box-sizing: border-box;
+  }
+  li:nth-child(even)::before { right: auto; left: calc(var(--dot) / -2); }
+
+  .y {
+    display: block;
+    font: 700 28px/1 var(--display);
+    color: var(--line-strong);
+    margin-bottom: 8px;
+  }
+  time {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--blue-deep);
+    margin-bottom: 4px;
+  }
+  p { margin-top: 4px; color: var(--muted); line-height: 1.55; }
+  li > * { max-width: 40ch; }
+  li:nth-child(odd) > * { margin-left: auto; }
+
+  // wpis "Rezerwo v2" wyróżniony
+  li.v2 h3 { font-size: 22px; font-family: var(--display); }
+  li.v2::before {
+    --dot: 22px;
+    background: var(--blue-deep);
+    box-shadow: 0 0 0 6px var(--blue-soft);
+    top: 0;
+  }
+}
+
+.about .ab-foot {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  line-height: 1.6;
+
+  p + p { margin-top: 6px; }
+}
+
+@media (max-width: 860px) {
+  .ab-hero { grid-template-columns: 1fr; gap: 32px; }
+  .ab-hero h1 { font-size: 44px; }
+  .ab-feats ul { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .about { padding-top: 24px; }
+  .about section + section { margin-top: 48px; }
+  .ab-stats { grid-template-columns: 1fr; }
+  .ab-stats div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .ab-feats ul { grid-template-columns: 1fr; }
+  // oś czasu w jednej kolumnie, linia po lewej
+  .ab-tl {
+    &::before { left: 7px; }
+    li, li:nth-child(even) { width: auto; margin-left: 0; padding: 0 0 26px 36px; text-align: left; }
+    li::before, li:nth-child(even)::before { left: 0; right: auto; }
+    li.v2::before { left: -4px; }
+    li:nth-child(odd) > * { margin-left: 0; }
+  }
+}

@@ -70,6 +70,15 @@
     {{end}}
     {{with .Stat}}{{template "ffstat" .}}{{end}}
     {{if .Desc}}<small class="ff-d">{{.Desc}}</small>{{end}}
+    {{if and .PeopleList (eq .Type "number")}}{{/* pola na imiona osób (buduje js/n_formpage.js) i lista osób (people_list.go) */}}
+    <div class="ff-pnames" data-max="{{.PeopleMax}}" hidden><p class="ff-pnames-h">{{T "gform.people_who"}}</p><div class="ff-pnames-list"></div></div>
+    <div class="ff-people-list" data-slots="{{.Slots}}">
+      <div class="fpl{{if and (not .PeopleNames) (not .Slots)}} empty{{end}}" data-v="" data-n="{{.PeopleN}}">
+        <p class="fpl-h"><span>{{T "gform.people_title"}}</span> <b class="fpl-n">{{.PeopleN}}</b></p>
+        <ul class="fpl-ul">{{range .PeopleNames}}<li>{{.}}</li>{{end}}{{range .PeopleBlanks}}<li class="fpl-slot"></li>{{end}}</ul>
+      </div>
+    </div>
+    {{end}}
     <small class="ff-err" role="alert" hidden></small>
   </div>
 {{end}}

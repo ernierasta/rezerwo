@@ -710,7 +710,7 @@
     if (isAddons && hasSuffix(f, PERSEAT)) b.push('<b>' + esc(t('fields.perseat_badge')) + '</b>');
     if (reqFromOk(f) && !f.required && f.required_from > 0) b.push('<b>' + esc(t('fields.required_from_badge', f.required_from)) + '</b>');
     if (isAddons && hasSuffix(f, MULTI) && f.type !== 'multiplierField') b.push('<b>' + esc(t('fields.multi_badge')) + '</b>');
-    if (!isAddons && f.people_list && f.type === 'checkbox-group') b.push('<b class="mgr">✓ ' + esc(t('fields.people_list_badge')) + '</b>');
+    if (!isAddons && f.people_list && peopleType(f)) b.push('<b class="mgr">✓ ' + esc(t('fields.people_list_badge')) + '</b>');
     if (!isAddons && f.mgr_people && f.type === 'checkbox-group') b.push('<b class="mgr">' + esc(t('fields.mgr_people_badge')) + '</b>');
     if (!isAddons && f.mgr_hidden && !f.mgr_people && !role) b.push('<b class="mgr">' + esc(t('fields.mgr_hidden_badge')) + '</b>');
     var pr = condProblem(f);
@@ -977,7 +977,7 @@
       }
 
       if (!isAddons) h += panelHTML(f);
-      if (!isAddons && type === 'checkbox-group') h += peopleListHTML(f);
+      if (!isAddons && peopleType(f)) h += peopleListHTML(f);
       if (!isAddons) h += mgrHTML(f);
 
       // szerokość i wiersz
@@ -1021,12 +1021,16 @@
     return h + '</div>';
   }
 
+  // peopleType - pole, które może mieć listę zapisanych: pole wyboru (osoby
+  // pod opcjami) albo liczba (gość podaje imiona zadeklarowanych osób)
+  function peopleType(f) { return f.type === 'checkbox-group' || f.type === 'number'; }
+
   // peopleListHTML - lista zapisanych pod opcjami na stronie gościa
   // (people_list.go)
   function peopleListHTML(f) {
     return '<div class="fd-box fd-plist"><h5>' + esc(t('fields.people_title')) + '</h5>' +
       check('people_list', f.people_list, t('fields.people_list')) +
-      '<small class="fd-under muted">' + esc(t('fields.people_list_hint')) + '</small>' +
+      '<small class="fd-under muted">' + esc(t(f.type === 'number' ? 'fields.people_list_hint_number' : 'fields.people_list_hint')) + '</small>' +
       (f.people_list ? check('people_slots', f.people_slots, t('fields.people_slots')) +
         '<small class="fd-under muted">' + esc(t(f.panel_goal > 0 ? 'fields.people_slots_hint' : 'fields.people_slots_nogoal')) + '</small>' : '') +
       '</div>';
@@ -1089,8 +1093,8 @@
       get: function (f) { return f.panel_place === 'field' ? 'field' : 'panel'; },
       set: function (f, v) { if (v === 'field') f.panel_place = 'field'; else delete f.panel_place; }},
     panel_goal: {ok: function (f) { return noRole(f) && inPanel(f); }, num: true},
-    people_list: {ok: isType('checkbox-group'), flag: true},
-    people_slots: {ok: function (f) { return f.type === 'checkbox-group' && !!f.people_list; }, flag: true},
+    people_list: {ok: peopleType, flag: true},
+    people_slots: {ok: function (f) { return peopleType(f) && !!f.people_list; }, flag: true},
     mgr_people: {ok: isType('checkbox-group'), flag: true},
     mgr_hidden: {ok: function (f) { return noRole(f) && !f.mgr_people; }, flag: true},
     _w: {ok: function (f) { return isInput(f.type); }, get: function (f) { return f._w || 12; }, set: function (f, v) { f._w = +v; }},

@@ -137,6 +137,8 @@ type liveField struct {
 	// People - lista zapisanych: wartość opcji -> imiona i nazwiska
 	// (people_list.go)
 	People map[string][]string `json:"people,omitempty"`
+	// N - ile osób jest przy polu liczbowym z listą zapisanych
+	N int64 `json:"n,omitempty"`
 }
 
 func optStatText(s *OptionStat) liveOpt {
@@ -175,8 +177,9 @@ func GuestFormLiveAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWrit
 			Info   string               `json:"info"`
 			Fields map[string]liveField `json:"fields"`
 		}{Info: string(info), Fields: map[string]liveField{}}
-		for name, people := range peopleLists(db, templ, defs) {
-			out.Fields[name] = liveField{People: people}
+		lists, counts := peopleLists(db, templ, defs)
+		for name, people := range lists {
+			out.Fields[name] = liveField{People: people, N: counts[name]}
 		}
 
 		var stat *template.Template

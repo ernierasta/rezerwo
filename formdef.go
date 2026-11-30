@@ -218,6 +218,13 @@ type RenderField struct {
 	// ile miejsc na osoby pokazać przy każdej opcji (puste do celu pola)
 	PeopleList bool
 	Slots      int64
+	// pole liczbowe z listą zapisanych: osoby na liście, ile ich jest
+	// (PeopleN, z osobami zgłoszeń anonimowych), puste miejsca do celu
+	// i ile pól na imiona może dostać gość (PeopleMax)
+	PeopleNames  []string
+	PeopleN      int64
+	PeopleBlanks []struct{}
+	PeopleMax    int64
 }
 
 // IsInput mówi, czy pole zbiera odpowiedź.
@@ -476,6 +483,9 @@ func isTypeIgnored(t string) bool {
 type FormAnswersJson struct {
 	Name     string   `json:"name"`
 	UserData []string `json:"userData"`
+	// People - imiona i nazwiska osób przy polu liczbowym z listą
+	// zapisanych (people_list.go), po kolei; puste = bez imienia
+	People []string `json:"people,omitempty"`
 }
 
 func makeSureIsHTML(s string) string {

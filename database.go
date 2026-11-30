@@ -1758,6 +1758,7 @@ var formTemplateDeleteSQL = []string{
 	`UPDATE notifications SET formtemplates_id_fk=NULL WHERE formtemplates_id_fk=$1`,
 	`DELETE FROM formanswers WHERE forms_id_fk IN (SELECT id FROM forms WHERE formtemplates_id_fk=$1)`,
 	`DELETE FROM formanswers WHERE formfields_id_fk IN (SELECT id FROM formfields WHERE formtemplates_id_fk=$1)`,
+	`DELETE FROM formpeople WHERE forms_id_fk IN (SELECT id FROM forms WHERE formtemplates_id_fk=$1)`,
 	`DELETE FROM forms WHERE formtemplates_id_fk=$1`,
 	`DELETE FROM formfields WHERE formtemplates_id_fk=$1`,
 	`DELETE FROM manager_access WHERE kind='form' AND item_id=$1`,
@@ -2004,6 +2005,9 @@ func (db *DB) FormSetStatus(formID, templateID int64, status string) error {
 }
 
 func (db *DB) FormDel(FormID, TemplateID int64) error {
+	if _, err := db.DB.Exec(`DELETE FROM formpeople WHERE forms_id_fk=(SELECT id FROM forms WHERE id=$1 AND formtemplates_id_fk=$2)`, FormID, TemplateID); err != nil {
+		return err
+	}
 	ret, err := db.DB.Exec(`DELETE FROM forms WHERE id=$1 AND formtemplates_id_fk=$2`, FormID, TemplateID)
 	if err != nil {
 		return err
@@ -2435,6 +2439,7 @@ func (db *DB) FormDelWithAnswers(formID, tmplID int64) error {
 	err = execAll(tx, formID, []string{
 		`DELETE FROM formnotificationslog WHERE forms_id_fk=$1`,
 		`DELETE FROM formanswers WHERE forms_id_fk=$1`,
+		`DELETE FROM formpeople WHERE forms_id_fk=$1`,
 		`DELETE FROM forms WHERE id=$1`,
 	})
 	if err != nil {
@@ -2518,4 +2523,54 @@ func (db *DB) LinkPageDelete(id, userID int64) error {
 		return sql.ErrNoRows
 	}
 	return nil
+}
+
+// FormPerson - imię i nazwisko jednej osoby przy polu liczbowym z listą
+// zapisanych (people_list.go); Idx 0 = pierwsza osoba (zgłaszający).
+type FormPerson struct {
+	FormID  int64  `db:"forms_id_fk"`
+	FieldID int64  `db:"formfields_id_fk"`
+	Field   string `db:"field"`
+	Idx     int64  `db:"idx"`
+	Name    string `db:"name"`
+}
+
+// FormPeopleSet zastępuje imiona osób zgłoszenia przy polu; puste pomija.
+func (db *DB) FormPeopleSet(formID, fieldID int64, names []string) error {
+	tx, err := db.DB.Beginx()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec(`DELETE FROM formpeople WHERE forms_id_fk=$1 AND formfields_id_fk=$2`, formID, fieldID); err != nil {
+		return err
+	}
+	for i, n := range names {
+		if n == "" {
+			continue
+		}
+		if _, err := tx.Exec(`INSERT INTO formpeople (forms_id_fk, formfields_id_fk, idx, name) VALUES ($1, $2, $3, $4)`, formID, fieldID, i, n); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+// FormPeopleForTemplate - imiona osób wszystkich zgłoszeń formularza.
+func (db *DB) FormPeopleForTemplate(tmplID int64) ([]FormPerson, error) {
+	pp := []FormPerson{}
+	err := db.DB.Select(&pp, `SELECT fp.forms_id_fk, fp.formfields_id_fk, ff.name AS field, fp.idx, fp.name
+FROM formpeople fp JOIN formfields ff ON ff.id=fp.formfields_id_fk JOIN forms f ON f.id=fp.forms_id_fk
+WHERE f.formtemplates_id_fk=$1 AND ff.formtemplates_id_fk=$1
+ORDER BY fp.forms_id_fk, fp.formfields_id_fk, fp.idx`, tmplID)
+	return pp, err
+}
+
+// FormPeopleForForm - imiona osób jednego zgłoszenia.
+func (db *DB) FormPeopleForForm(formID int64) ([]FormPerson, error) {
+	pp := []FormPerson{}
+	err := db.DB.Select(&pp, `SELECT fp.forms_id_fk, fp.formfields_id_fk, ff.name AS field, fp.idx, fp.name
+FROM formpeople fp JOIN formfields ff ON ff.id=fp.formfields_id_fk
+WHERE fp.forms_id_fk=$1 ORDER BY fp.formfields_id_fk, fp.idx`, formID)
+	return pp, err
 }

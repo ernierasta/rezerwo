@@ -92,6 +92,7 @@
       if (!lf) return;
       if (lf.people && plData[ff.dataset.name]) {
         plData[ff.dataset.name] = lf.people;
+        plN[ff.dataset.name] = lf.n || 0;
         renderPL(ff, true);
       }
       if (lf.opts) liveOpts(ff, lf.opts);
@@ -104,11 +105,13 @@
   // który zaznacza opcję, od razu widzi przy niej siebie ("ty"). Jego
   // wcześniejszy wpis (poprawka zgłoszenia) nie pokazuje się drugi raz.
   var plData = {};
+  var plN = {}; // pole liczbowe: ile osób jest na liście (z niewidocznymi)
   var plFields = fields.filter(function (ff) { return ff.querySelector('.ff-people-list'); });
   plFields.forEach(function (ff) {
     var m = {};
     Array.prototype.forEach.call(ff.querySelectorAll('.fpl'), function (g) {
       m[g.dataset.v] = Array.prototype.map.call(g.querySelectorAll('.fpl-ul li:not(.fpl-slot)'), function (li) { return li.textContent; });
+      if (g.dataset.n !== undefined) plN[ff.dataset.name] = +g.dataset.n || 0;
     });
     plData[ff.dataset.name] = m;
   });
@@ -128,6 +131,10 @@
   }
 
   function renderPL(ff, fromServer) {
+    if (ff.dataset.type === 'number') {
+      renderPLNumber(ff, fromServer);
+      return;
+    }
     var data = plData[ff.dataset.name] || {};
     var me = myName();
     var meLow = me.toLowerCase();
@@ -183,19 +190,186 @@
 
   function renderAllPL() { plFields.forEach(function (ff) { renderPL(ff, false); }); }
 
+  // fillList - lista osób: cudze (names), moje (mine, z "ty" przy mnie),
+  // puste miejsca do celu; n - ile osób pokazać w nagłówku
+  function fillList(g, names, mine, me, n, goal, fromServer) {
+    var ul = g.querySelector('.fpl-ul');
+    var sig = names.join('\n') + '\n+' + mine.join('\n') + '\n' + n;
+    if (ul.dataset.sig === sig) return;
+    var before = {};
+    Array.prototype.forEach.call(ul.querySelectorAll('li:not(.me):not(.fpl-slot)'), function (li) { before[li.textContent] = true; });
+    ul.dataset.sig = sig;
+    ul.textContent = '';
+    names.forEach(function (nm) {
+      var li = document.createElement('li');
+      li.textContent = nm;
+      ul.appendChild(li);
+      if (fromServer && !before[nm]) RZ.hit(li);
+    });
+    mine.forEach(function (nm) {
+      var li = document.createElement('li');
+      li.className = 'me';
+      var b = document.createElement('span');
+      b.textContent = nm;
+      li.appendChild(b);
+      if (me && nm === me) {
+        var tag = document.createElement('small');
+        tag.textContent = t('gform.people_you');
+        li.appendChild(tag);
+      }
+      ul.appendChild(li);
+    });
+    for (var k = n; k < goal; k++) {
+      var slot = document.createElement('li');
+      slot.className = 'fpl-slot';
+      ul.appendChild(slot);
+    }
+    g.classList.toggle('empty', !ul.children.length);
+    RZ.setText(g.querySelector('.fpl-n'), String(n));
+  }
+
+  // lista osób pola liczbowego: osoby z serwera i te, które gość właśnie
+  // deklaruje; jego wcześniejsze wpisy (poprawka) nie pokazują się drugi raz
+  function renderPLNumber(ff, fromServer) {
+    var name = ff.dataset.name;
+    var g = ff.querySelector('.fpl');
+    if (!g) return;
+    var goal = +ff.querySelector('.ff-people-list').dataset.slots || 0;
+    var me = myName();
+    var mine = myPeople(ff);
+    var names = ((plData[name] || {})[''] || []).slice();
+    var removed = 0;
+    if (mine.length || root.dataset.edit) {
+      var own = {};
+      (me ? [me, t('gform.people_companion', me)] : []).concat(mine).forEach(function (x) { own[x.toLowerCase()] = true; });
+      names = names.filter(function (x) {
+        if (own[x.toLowerCase()]) { removed++; return false; }
+        return true;
+      });
+    }
+    var n = Math.max(0, (plN[name] || 0) - removed) + pnDeclared(ff);
+    fillList(g, names, mine, me, n, goal, fromServer);
+  }
+
+  // --- imiona osób przy polu liczbowym (people_list.go) --------------------
+  // Gość wpisuje liczbę osób i dostaje tyle pól na ich imiona (nieobowiązkowe).
+  // W pierwszym jest on sam (imię i nazwisko z formularza), dopóki go nie
+  // zmieni; wtedy wysyłamy pierwsze puste, a serwer wie, że to zgłaszający.
+  var pnFields = fields.filter(function (ff) { return ff.querySelector('.ff-pnames'); });
+  var pnState = {}; // nazwa pola -> {vals: [imiona], own: pierwsze wpisane ręcznie}
+  pnFields.forEach(function (ff) { pnState[ff.dataset.name] = {vals: [], own: false}; });
+
+  // pnDeclared - ile osób gość deklaruje (0, gdy pole ukryte albo puste)
+  function pnDeclared(ff) {
+    var el = ff.querySelector('input.num');
+    var n = el ? Math.floor(Number(el.value)) : 0;
+    if (ff.hidden || !isFinite(n) || n < 1) return 0;
+    return n;
+  }
+
+  // pnCount - ile pól na imiona pokazać
+  function pnCount(ff) {
+    var box = ff.querySelector('.ff-pnames');
+    return Math.min(pnDeclared(ff), box ? +box.dataset.max || 0 : 0);
+  }
+
+  // myPeople - osoby, które gość deklaruje, tak jak pokaże je lista
+  function myPeople(ff) {
+    var st = pnState[ff.dataset.name];
+    var n = pnDeclared(ff);
+    if (!st || !n) return [];
+    var me = myName();
+    var first = (st.own && (st.vals[0] || '').trim()) || me || t('gform.people_you');
+    var out = [];
+    for (var i = 0; i < Math.min(n, pnCount(ff) || n); i++) {
+      var v = i === 0 ? first : (st.vals[i] || '').trim().replace(/\s+/g, ' ');
+      if (!v) v = t('gform.people_companion', first);
+      out.push(v);
+    }
+    return out;
+  }
+
+  // peopleOf - imiona do wysłania (pierwsze puste = sam zgłaszający)
+  function peopleOf(ff) {
+    var st = pnState[ff.dataset.name];
+    var out = [];
+    for (var i = 0; i < pnCount(ff); i++) out.push((st.vals[i] || '').trim());
+    if (!st.own && out.length) out[0] = '';
+    return out;
+  }
+
+  // pnSaved - imiona do szkicu (wszystkie wpisane, także ponad obecną liczbę)
+  function pnSaved(ff) {
+    var st = pnState[ff.dataset.name];
+    var out = st.vals.slice();
+    if (!st.own && out.length) out[0] = '';
+    return out;
+  }
+
+  // renderPN dopasowuje liczbę pól na imiona; sync - wpisz wartości ze stanu
+  function renderPN(ff, sync) {
+    var st = pnState[ff.dataset.name];
+    var box = ff.querySelector('.ff-pnames');
+    var list = box.querySelector('.ff-pnames-list');
+    var n = pnCount(ff);
+    if (!st.own) st.vals[0] = myName();
+    box.hidden = n === 0;
+    while (list.children.length > n) list.removeChild(list.lastChild);
+    while (list.children.length < n) {
+      var i = list.children.length;
+      var row = document.createElement('label');
+      row.className = 'ff-pname';
+      var sp = document.createElement('span');
+      sp.textContent = t('gform.people_n', i + 1);
+      var inp = document.createElement('input');
+      inp.className = 'inp';
+      inp.type = 'text';
+      inp.maxLength = 100;
+      inp.autocomplete = 'off';
+      inp.placeholder = t('gform.people_ph');
+      inp.dataset.pi = String(i);
+      inp.value = st.vals[i] || '';
+      row.appendChild(sp);
+      row.appendChild(inp);
+      list.appendChild(row);
+    }
+    Array.prototype.forEach.call(list.querySelectorAll('input'), function (inp) {
+      var k = +inp.dataset.pi;
+      if (sync || (k === 0 && !st.own && document.activeElement !== inp)) inp.value = st.vals[k] || '';
+    });
+  }
+
+  function renderAllPN(sync) { pnFields.forEach(function (ff) { renderPN(ff, sync); }); }
+
+  if (pnFields.length) {
+    form.addEventListener('input', function (e) {
+      var el = e.target;
+      if (el.dataset.pi !== undefined) {
+        var st = pnState[el.closest('.ff').dataset.name];
+        var k = +el.dataset.pi;
+        st.vals[k] = el.value;
+        if (k === 0) st.own = el.value.trim() !== '' && el.value.trim().replace(/\s+/g, ' ') !== myName();
+        return;
+      }
+      if (el.name === 'name-REQUIRED' || el.name === 'surname-REQUIRED' || el.closest('.ff-number')) renderAllPN();
+    });
+    form.addEventListener('change', function () { setTimeout(function () { renderAllPN(); }, 0); });
+  }
+
   if (plFields.length) {
     // po n_formconds.js, który na tę samą zmianę chowa pola i opcje
     var plLater = function () { setTimeout(renderAllPL, 0); };
     form.addEventListener('change', plLater);
     form.addEventListener('input', function (e) {
-      if (e.target.name === 'name-REQUIRED' || e.target.name === 'surname-REQUIRED') plLater();
+      var ff = e.target.closest('.ff');
+      if (e.target.name === 'name-REQUIRED' || e.target.name === 'surname-REQUIRED' || (ff && ff.querySelector('.ff-pnames'))) plLater();
     });
   }
 
   // --- pomocnicze --------------------------------------------------------
 
   function inputs(ff) {
-    return Array.prototype.slice.call(ff.querySelectorAll('input:not(.other-text), select, textarea'));
+    return Array.prototype.slice.call(ff.querySelectorAll('input:not(.other-text):not([data-pi]), select, textarea'));
   }
 
   function money(n) {
@@ -277,7 +451,9 @@
 
   function collect() {
     return fields.map(function (ff) {
-      return {name: ff.dataset.name, userData: ff.hidden ? [] : valueOf(ff)};
+      var d = {name: ff.dataset.name, userData: ff.hidden ? [] : valueOf(ff)};
+      if (pnState[ff.dataset.name] && !ff.hidden) d.people = peopleOf(ff);
+      return d;
     });
   }
 
@@ -337,7 +513,7 @@
     var d = {};
     fields.forEach(function (ff) {
       var o = ff.querySelector('.other-text');
-      d[ff.dataset.name] = {v: valueOf(ff), o: o ? o.value : undefined};
+      d[ff.dataset.name] = {v: valueOf(ff), o: o ? o.value : undefined, p: pnState[ff.dataset.name] ? pnSaved(ff) : undefined};
     });
     try { localStorage.setItem(draftKey, JSON.stringify(d)); } catch (e) { /* prywatne okno */ }
   }
@@ -350,6 +526,11 @@
   function setField(ff, saved) {
     var vals = saved.v || [];
     var type = ff.dataset.type;
+    var st = pnState[ff.dataset.name];
+    if (st) {
+      st.vals = (saved.p || []).slice();
+      st.own = !!(st.vals[0] && st.vals[0].trim());
+    }
     var other = ff.querySelector('.other-text');
     if (other && saved.o !== undefined) other.value = saved.o;
     if (type === 'checkbox-group' || type === 'radio-group') {
@@ -384,6 +565,7 @@
       });
       if (!conds.apply()) break;
     }
+    renderAllPN(true);
   }
 
   // restoreDraft oddaje true, jeśli był szkic tego formularza
@@ -462,6 +644,7 @@
     document.getElementById('gform-remembered-clear').addEventListener('click', function () {
       filled.forEach(function (ff) { setField(ff, {v: [''], o: ''}); });
       conds.apply();
+      renderAllPN(true);
       updateTotal();
       try { localStorage.removeItem(rememberKey); } catch (e) { /* nic */ }
       note.hidden = true;
@@ -483,7 +666,8 @@
     var d = {};
     fields.forEach(function (ff) {
       var o = ff.querySelector('.other-text');
-      d[ff.dataset.name] = {v: ff.hidden ? [] : valueOf(ff), o: o && !ff.hidden ? o.value : undefined};
+      d[ff.dataset.name] = {v: ff.hidden ? [] : valueOf(ff), o: o && !ff.hidden ? o.value : undefined,
+        p: pnState[ff.dataset.name] && !ff.hidden ? pnSaved(ff) : undefined};
     });
     return d;
   }
@@ -523,6 +707,7 @@
     document.getElementById('gform-restored-clear').addEventListener('click', function () {
       fields.forEach(function (ff) { setField(ff, {v: [''], o: ''}); });
       conds.apply();
+      renderAllPN(true);
       RZ.multiSync(form);
       updateTotal();
       try { localStorage.removeItem(sentKey); } catch (e) { /* nic */ }
@@ -727,6 +912,7 @@
       if (ff.dataset.type === 'multiplierField') updateMult(ff);
     });
     updateTotal();
+    renderAllPN();
     renderAllPL();
     if (root.dataset.live) RZ.live(root.dataset.live, 30000, applyLive);
   });

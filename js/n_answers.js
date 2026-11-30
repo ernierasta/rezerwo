@@ -108,7 +108,16 @@
         text: function (r) { return r._na[c.key] ? '' : (r.values[c.key] || ''); },
         render: function (r) {
           if (r._na[c.key] && !r.values[c.key]) return document.createTextNode(RZ.t('answers.na'));
-          return document.createTextNode(r.values[c.key] || '');
+          var pp = r.people && r.people[c.key];
+          if (!pp) return document.createTextNode(r.values[c.key] || '');
+          // pole liczbowe z imionami osób (people_list.go)
+          var span = document.createElement('span');
+          span.appendChild(document.createTextNode((r.values[c.key] || '') + ' '));
+          var sm = document.createElement('small');
+          sm.className = 'muted';
+          sm.textContent = '(' + pp.join(', ') + ')';
+          span.appendChild(sm);
+          return span;
         },
         cellClass: function (r) { return r._out[c.key] ? 'out' : r._na[c.key] ? 'na' : ''; },
         cellTitle: function (r) {
@@ -258,7 +267,8 @@
         el.detail.appendChild(h);
       }
       shown.forEach(function (c) {
-        line(c.label, row.values[c.key]);
+        var pp = row.people && row.people[c.key];
+        line(c.label, row.values[c.key] + (pp ? ' (' + pp.join(', ') + ')' : ''));
         if (row._out[c.key]) {
           var v = el.detail.lastChild.children[1];
           v.className = 'out';

@@ -208,8 +208,8 @@ func GuestFormPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter,
 		info, items := guestFormInfo(db, user, templ, lang)
 		v.Info = info
 		AttachFieldStats(v.Rows, items)
-		lists := peopleLists(db, templ, defs)
-		AttachPeopleLists(v.Rows, defs, lists)
+		lists, counts := peopleLists(db, templ, defs)
+		AttachPeopleLists(v.Rows, defs, lists, counts)
 		if info != "" || len(items) > 0 || len(lists) > 0 {
 			v.Live = fmt.Sprintf("/form/%s/%s/live", user.URL, templ.URL)
 		}
@@ -551,15 +551,70 @@ func prevAnswers(db *DB, prev Form) map[string]string {
 			old[n] = a.Value.String
 		}
 	}
+	for field, names := range formPeople(db, prev.ID) {
+		old[field+peopleKey] = strings.Join(names, "\n")
+	}
 	return old
+}
+
+// peopleKey - przyrostek klucza imion osób pola liczbowego w mapie
+// zapisanych odpowiedzi (prevAnswers): imiona po kolei, rozdzielone "\n"
+const peopleKey = "\x00people"
+
+// formPeople - imiona osób zgłoszenia: pole -> imiona po kolei (puste =
+// bez imienia, pierwsze puste = sam zgłaszający).
+func formPeople(db *DB, formID int64) map[string][]string {
+	pp, err := db.FormPeopleForForm(formID)
+	if err != nil {
+		log.Printf("formPeople: form %d: %v", formID, err)
+	}
+	out := map[string][]string{}
+	for _, p := range pp {
+		if p.Idx < 0 || p.Idx >= MAXPEOPLE {
+			continue
+		}
+		l := out[p.Field]
+		for int64(len(l)) <= p.Idx {
+			l = append(l, "")
+		}
+		l[p.Idx] = p.Name
+		out[p.Field] = l
+	}
+	return out
+}
+
+// withPeople - odpowiedź pola liczbowego z imionami osób do okna zmian:
+// "2 (Jan Nowak, Ewa Nowak)".
+func withPeople(value string, names []string) string {
+	if nn := nonEmpty(names); len(nn) > 0 && strings.TrimSpace(value) != "" {
+		return strings.TrimSpace(value) + " (" + strings.Join(nn, ", ") + ")"
+	}
+	return value
 }
 
 // resubmitDiff porównuje odpowiedzi, które zapiszemy (result), z zapisanymi
 // (old), w kolejności pól formularza; wartości opcji zamienia na ich etykiety.
 func resubmitDiff(defs []FormDefField, old map[string]string, result []FormAnswersJson) []answerChange {
+	people := map[string]bool{}
+	for _, d := range defs {
+		if isPeopleNumber(d) {
+			people[d.S("name")] = true
+		}
+	}
+	name, surname, _ := getBasicFields(result, "")
+	self := personLabel(name, surname)
 	cur := map[string]string{}
 	for _, d := range result {
 		cur[d.Name] = strings.Join(nonEmpty(d.UserData), ", ")
+		if people[d.Name] {
+			cur[d.Name] = withPeople(cur[d.Name], cleanPeople(d.People, peopleCount(cur[d.Name]), self))
+		}
+	}
+	oldOf := func(name string) string {
+		if people[name] {
+			return withPeople(old[name], strings.Split(old[name+peopleKey], "\n"))
+		}
+		return old[name]
 	}
 
 	out := []answerChange{}
@@ -569,7 +624,7 @@ func resubmitDiff(defs []FormDefField, old map[string]string, result []FormAnswe
 		if name == "" || !isInputType(d.S("type")) || !ok {
 			continue
 		}
-		o := strings.TrimSpace(old[name])
+		o := strings.TrimSpace(oldOf(name))
 		if o == strings.TrimSpace(n) {
 			continue
 		}
@@ -615,9 +670,25 @@ func mergeAnswers(defs []FormDefField, vis []bool, old map[string]string, data [
 			continue
 		}
 		vals := nonEmpty(d.UserData)
+		oldPeople := strings.Split(old[d.Name+peopleKey], "\n")
 		switch {
 		case len(vals) == 0:
 			out[i].UserData = []string{o}
+			if old[d.Name+peopleKey] != "" {
+				out[i].People = oldPeople
+			}
+		case old[d.Name+peopleKey] != "":
+			// imiona osób: puste miejsce zostawia poprzednie imię
+			p := append([]string(nil), d.People...)
+			for k, v := range oldPeople {
+				if k >= len(p) {
+					p = append(p, "")
+				}
+				if strings.TrimSpace(p[k]) == "" {
+					p[k] = v
+				}
+			}
+			out[i].People = p
 		case multi[d.Name]:
 			merged := strings.Split(o, ", ")
 			have := map[string]bool{}
@@ -710,7 +781,34 @@ func SaveFormAnswers(db *DB, user User, templ FormTemplate, data []FormAnswersJs
 			}
 		}
 	}
+	savePeople(db, templ, formID, personLabel(name, surname), data, fieldIDs)
 	return formID, name, surname, nil
+}
+
+// savePeople zapisuje imiona osób przy polach liczbowych z listą zapisanych
+// (people_list.go): tyle, ile osób zadeklarowano, pierwsza pusta = sam
+// zgłaszający. Pole bez odpowiedzi w data zostaje, jak było.
+func savePeople(db *DB, templ FormTemplate, formID int64, self string, data []FormAnswersJson, fieldIDs map[string]int64) {
+	defs, err := ParseFormDef(templ.Content.String)
+	if err != nil {
+		return
+	}
+	byName := map[string]FormAnswersJson{}
+	for _, d := range data {
+		byName[d.Name] = d
+	}
+	for _, d := range defs {
+		name := d.S("name")
+		a, ok := byName[name]
+		id, has := fieldIDs[name]
+		if !isPeopleNumber(d) || !ok || !has {
+			continue
+		}
+		n := peopleCount(strings.Join(a.UserData, ""))
+		if err := db.FormPeopleSet(formID, id, cleanPeople(a.People, n, self)); err != nil {
+			log.Printf("savePeople: form %d field %q: %v", formID, name, err)
+		}
+	}
 }
 
 // SendFormMails wysyła mail do gościa i do administratora (jeśli są ustawione).

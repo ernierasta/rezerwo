@@ -230,3 +230,11 @@ CREATE TABLE vip_log (
 	FOREIGN KEY (reservations_id_fk) REFERENCES reservations(id) ON DELETE CASCADE
 );
 CREATE INDEX vip_log_res ON vip_log (reservations_id_fk);
+CREATE TABLE formpeople (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	forms_id_fk INTEGER NOT NULL REFERENCES forms(id),
+	formfields_id_fk INTEGER NOT NULL REFERENCES formfields(id),
+	idx INTEGER NOT NULL,
+	name TEXT NOT NULL,
+	UNIQUE(forms_id_fk, formfields_id_fk, idx)
+);

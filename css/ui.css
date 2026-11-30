@@ -5379,6 +5379,38 @@ ul.sum-list.compact b {
   margin: 0;
 }
 
+.ff-pnames {
+  margin-top: 8px;
+}
+.ff-pnames[hidden] {
+  display: none;
+}
+.ff-pnames .ff-pnames-h {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.ff-pnames .ff-pnames-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 8px;
+}
+.ff-pnames .ff-pname {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ff-pnames .ff-pname span {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  min-width: 4.5em;
+}
+.ff-pnames .ff-pname .inp {
+  flex: 1;
+  min-width: 0;
+}
+
 .fd .fd-place-all {
   font-size: 13px;
   margin: 2px 0 12px;

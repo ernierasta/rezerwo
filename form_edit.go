@@ -120,6 +120,8 @@ func requestBase(r *http.Request) string {
 type savedField struct {
 	V []string `json:"v"`
 	O string   `json:"o,omitempty"`
+	// P - imiona osób pola liczbowego z listą zapisanych (people_list.go)
+	P []string `json:"p,omitempty"`
 }
 
 // prefillJSON zamienia zapisane odpowiedzi na dane do wpisania w pola.
@@ -136,6 +138,7 @@ func prefillJSON(db *DB, defs []FormDefField, formID, templID int64) string {
 			stored[n] = a.Value.String
 		}
 	}
+	people := formPeople(db, formID)
 	out := map[string]savedField{}
 	for _, d := range defs {
 		name := d.S("name")
@@ -144,6 +147,10 @@ func prefillJSON(db *DB, defs []FormDefField, formID, templID int64) string {
 			continue
 		}
 		typ := d.S("type")
+		if isPeopleNumber(d) {
+			out[name] = savedField{V: []string{val}, P: people[name]}
+			continue
+		}
 		multi := typ == "checkbox-group" || (typ == "select" && d.B("multiple"))
 		if !multi && typ != "radio-group" {
 			out[name] = savedField{V: []string{val}}

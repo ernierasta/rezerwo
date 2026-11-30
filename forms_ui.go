@@ -588,6 +588,10 @@ type nAnswerRow struct {
 	NA    []string            `json:"na,omitempty"`
 	Out   []string            `json:"out,omitempty"`
 	Picks map[string][]string `json:"picks,omitempty"`
+	// People - imiona osób przy polach liczbowych z listą zapisanych
+	// (people_list.go), gdy gość jakieś podał; pierwsza to zgłaszający,
+	// jeśli nie wpisał nikogo innego
+	People map[string][]string `json:"people,omitempty"`
 }
 
 type nAnswersResp struct {
@@ -652,9 +656,40 @@ func answerRows(db *DB, user User, templ FormTemplate, sch answerSchema) []nAnsw
 			}
 		}
 		row.NA, row.Out, row.Picks = sch.rowVisibility(row.Values)
+		row.People = rowPeople(db, f.ID, personLabel(row.Name, row.Surname), row.Values)
 		rows = append(rows, row)
 	}
 	return rows
+}
+
+// rowPeople - imiona osób zgłoszenia przy polach liczbowych do wyników:
+// najwyżej tyle, ile zadeklarowano; pierwsza pusta to zgłaszający, kolejne
+// puste pomijamy (liczbę widać w kolumnie).
+func rowPeople(db *DB, formID int64, self string, values map[string]string) map[string][]string {
+	var out map[string][]string
+	for field, names := range formPeople(db, formID) {
+		n := peopleCount(values[field])
+		var l []string
+		for i, v := range names {
+			if int64(i) >= n {
+				break
+			}
+			if v == "" && i == 0 {
+				v = self
+			}
+			if v != "" {
+				l = append(l, v)
+			}
+		}
+		if len(l) == 0 {
+			continue
+		}
+		if out == nil {
+			out = map[string][]string{}
+		}
+		out[field] = l
+	}
+	return out
 }
 
 // AnswersPage - /admin/forms/{id}/answers
@@ -896,9 +931,19 @@ func AnswersCSVAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter,
 		cw := newSafeCSV(w)
 		defer cw.Flush()
 
+		// pola z imionami osób mają za sobą kolumnę z tymi imionami
+		withNames := map[string]bool{}
+		for _, row := range rows {
+			for k := range row.People {
+				withNames[k] = true
+			}
+		}
 		head := []string{"id", T(lang, "field.name"), "e-mail", T(lang, "res.status"), T(lang, "form.created")}
 		for _, c := range cols {
 			head = append(head, c.Label)
+			if withNames[c.Key] {
+				head = append(head, T(lang, "answers.people_col", c.Label))
+			}
 		}
 		cw.Write(head)
 
@@ -920,6 +965,9 @@ func AnswersCSVAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter,
 					v = na
 				}
 				rec = append(rec, v)
+				if withNames[c.Key] {
+					rec = append(rec, strings.Join(row.People[c.Key], ", "))
+				}
 			}
 			cw.Write(rec)
 		}

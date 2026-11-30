@@ -26,9 +26,9 @@
     pane: document.getElementById('res-pane')
   };
 
-  var data = {rows: [], currency: '', notifications: [], addons: {}, answers: {}};
+  var data = {rows: [], currency: '', notifications: [], addons: {}, answers: {}, vip_enabled: false, vip_pending: {}};
   var view = 'orders';   // orders | seats
-  var quick = 'all';     // all | ordered | payed | unpaid7 | nomail
+  var quick = 'all';     // all | ordered | payed | unpaid7 | vip | vip_pending
   var table;
   var paneKey = 'rezerwo.pane';   // wspólne z raportem odpowiedzi formularza
   var paneOn = true;
@@ -47,6 +47,56 @@
   // teksty komórek dla wyszukiwania i filtrów kolumn (to, co widać, a nie surowe wartości)
   function statusText(r) { return RZ.t('status.' + r.status); }
   function mailText(r) { return dateS(r.last_mail) + (r.mail_count ? ' (' + r.mail_count + ')' : ''); }
+
+  // --- bilety VIP (vip.go) ------------------------------------------------
+
+  // vipOn - impreza ma bilety VIP (pole w formularzu zamówienia albo miejsca VIP)
+  function vipOn() {
+    return data.vip_enabled || data.rows.some(function (r) { return r.vip; });
+  }
+
+  // pendingOf - niezgłoszone gościowi zmiany VIP miejsc (suma po ids)
+  function pendingOf(ids) {
+    var p = null;
+    ids.forEach(function (id) {
+      var x = data.vip_pending && data.vip_pending[id];
+      if (!x) return;
+      p = p || {refund: 0, extra: 0, diff: 0, since: 0};
+      p.refund += x.refund;
+      p.extra += x.extra;
+      p.diff += x.diff;
+      if (!p.since || x.since < p.since) p.since = x.since;
+    });
+    return p;
+  }
+
+  // pendingText - "do zwrotu 500 Kč · kwota −500 Kč"
+  function pendingText(p) {
+    if (!p) return '';
+    var parts = [];
+    if (p.refund) parts.push(RZ.t('vip.refund') + ' ' + money(p.refund));
+    if (p.extra) parts.push(RZ.t('vip.extra') + ' ' + money(p.extra));
+    if (p.diff && !p.refund && !p.extra) parts.push(RZ.t('vip.diff') + ' ' + (p.diff > 0 ? '+' : '−') + money(Math.abs(p.diff)));
+    if (!parts.length) parts.push(RZ.t('vip.changed'));
+    return parts.join(' · ');
+  }
+
+  function vipText(r) {
+    var n = r.ids ? r.vipCount : (r.vip ? 1 : 0);
+    var p = pendingOf(r.ids || [r.id]);
+    return (n ? (r.ids ? n + '× ' : '') + 'VIP' : '') + (p ? (n ? ' · ' : '') + '⚠ ' + pendingText(p) : '');
+  }
+
+  function vipColumn() {
+    return {key: 'vip', label: 'VIP', text: vipText,
+      render: function (r) {
+        var span = document.createElement('span');
+        span.textContent = vipText(r);
+        if (pendingOf(r.ids || [r.id])) span.className = 'vip-pending';
+        return span;
+      },
+      cellClass: function () { return 'wrap'; }};
+  }
 
   function statusHTML(status) {
     var cls = status === 'payed' ? 'paid' : status === 'ordered' ? 'ord' : 'off';
@@ -73,6 +123,7 @@
           payed_date: r.payed_date,
           last_mail: r.last_mail,
           mail_count: 0,
+          vipCount: 0,
           notes: r.notes || ''
         };
         order.push(key);
@@ -81,6 +132,7 @@
       o.ids.push(r.id);
       o.seats.push({room: r.room, chair: r.chair});
       o.price += r.price;
+      if (r.vip) o.vipCount++;
       o.mail_count = Math.max(o.mail_count, r.mail_count);
       o.last_mail = Math.max(o.last_mail, r.last_mail);
       if (r.status !== 'payed') o.status = r.status === 'ordered' ? 'ordered' : o.status;
@@ -157,6 +209,7 @@
       {key: 'seatCount', label: '#', type: 'num', align: 'right'},
       {key: 'status', label: RZ.t('res.status'), text: statusText, render: function (r) { return statusHTML(r.status); }},
       {key: 'price', label: RZ.t('res.amount'), type: 'num', align: 'right', text: function (r) { return money(r.price); }, render: function (r) { return money(r.price); }},
+      vipColumn(),
       addonsColumn(),
       {key: 'email', label: 'e-mail'},
       {key: 'phone', label: 'tel.'},
@@ -174,6 +227,7 @@
         render: function (r) { return document.createTextNode((r.name + ' ' + r.surname).trim()); }},
       {key: 'status', label: RZ.t('res.status'), text: statusText, render: function (r) { return statusHTML(r.status); }},
       {key: 'price', label: RZ.t('res.amount'), type: 'num', align: 'right', text: function (r) { return money(r.price); }, render: function (r) { return money(r.price); }},
+      vipColumn(),
       addonsColumn(),
       {key: 'email', label: 'e-mail'},
       {key: 'phone', label: 'tel.'},
@@ -190,7 +244,8 @@
       case 'ordered': return row.status === 'ordered';
       case 'payed': return row.status === 'payed';
       case 'unpaid7': return row.status === 'ordered' && row.ordered_date > 0 && (now - row.ordered_date) > week;
-      case 'nomail': return !row.last_mail;
+      case 'vip': return !!(row.ids ? row.vipCount : row.vip) || !!pendingOf(row.ids || [row.id]);
+      case 'vip_pending': return !!pendingOf(row.ids || [row.id]);
       default: return true;
     }
   }
@@ -219,7 +274,7 @@
       onSelect: updateBar,
       onRowClick: showDetail,
       onRender: updateSum,
-      autoHide: function (col) { return col.key === 'addons' && !hasAddons(); }
+      autoHide: function (col) { return (col.key === 'addons' && !hasAddons()) || (col.key === 'vip' && !vipOn()); }
     });
     table.chooser(el.cols);
   }
@@ -294,6 +349,8 @@
       el.detail.appendChild(d);
     });
 
+    if (vipOn()) showVip(ids, row);
+
     var orderID = row.orderID || row.order_id || 0;
     if (orderID) showAddons(orderID, row);
 
@@ -317,6 +374,68 @@
     el.detail.appendChild(save);
 
     showHistory(ids);
+  }
+
+  // Bilety VIP w panelu szczegółów: przełącznik przy każdym miejscu
+  // i niezgłoszone gościowi zmiany (kwota do zwrotu / dopłaty).
+  function showVip(ids, row) {
+    var box = document.createElement('div');
+    box.className = 'vip-box';
+    box.innerHTML = '<h5>' + RZ.t('vip.title') + '</h5>';
+
+    var byID = {};
+    data.rows.forEach(function (r) { byID[r.id] = r; });
+    ids.forEach(function (id) {
+      var r = byID[id];
+      if (!r) return;
+      var lab = document.createElement('label');
+      lab.className = 'chk vip-seat';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!r.vip;
+      cb.addEventListener('change', function () {
+        cb.disabled = true;
+        setVip([id], cb.checked, row);
+      });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(' ' + r.room + ': ' + r.chair + ' · ' + money(r.price)));
+      box.appendChild(lab);
+    });
+
+    var p = pendingOf(ids);
+    if (p) {
+      var warn = document.createElement('p');
+      warn.className = 'vip-pending';
+      warn.textContent = '⚠ ' + pendingText(p);
+      box.appendChild(warn);
+      var hint = document.createElement('p');
+      hint.className = 'muted small';
+      hint.textContent = RZ.t('vip.mail_hint');
+      box.appendChild(hint);
+    }
+    el.detail.appendChild(box);
+  }
+
+  // setVip nadaje / zdejmuje VIP miejscom; tabela zmienia się po odpowiedzi
+  function setVip(ids, vip, row) {
+    RZ.postJSON(api + '/vip', {ids: ids, vip: vip})
+      .then(function (resp) {
+        data.vip_pending = resp.vip_pending || {};
+        setRows(resp.rows);
+        RZ.toast(RZ.t('common.saved'));
+        if (row) reopen(row);
+      })
+      .catch(function (e) {
+        RZ.toast(RZ.t('common.save_error') + ': ' + e.message);
+        if (row) reopen(row);
+      });
+  }
+
+  // reopen - panel szczegółów tego samego wiersza po odświeżeniu danych
+  function reopen(row) {
+    var ids = row.ids || [row.id];
+    var fresh = currentRows().filter(function (r) { return (r.ids || [r.id]).join() === ids.join(); })[0];
+    showDetail(fresh || row);
   }
 
   // dodatki zamówione przez gościa i dopłaty dopisane przez admina
@@ -464,7 +583,15 @@
           line.className = 'kv-row';
           line.innerHTML = '<span class="muted"></span><span></span>';
           line.children[0].textContent = dateS(h.date);
-          line.children[1].textContent = RZ.t('status.' + h.status) + (h.admin ? ' · ' + h.admin : '');
+          if (h.kind === 'vip') {
+            // zmiana VIP: cena przed → po, kto (pusto = gość przy zamówieniu)
+            line.children[1].textContent = (h.vip ? RZ.t('vip.hist_on') : RZ.t('vip.hist_off')) +
+              ' (' + money(h.before || 0) + ' → ' + money(h.after || 0) + ')' +
+              ' · ' + (h.admin || RZ.t('vip.by_guest')) + (h.mailed ? '' : ' · ' + RZ.t('vip.not_mailed'));
+            if (!h.mailed) line.classList.add('vip-pending');
+          } else {
+            line.children[1].textContent = RZ.t('status.' + h.status) + (h.admin ? ' · ' + h.admin : '');
+          }
           box.appendChild(line);
         });
       })
@@ -494,6 +621,7 @@
     if (!confirm(RZ.t('res.delete_confirm').replace('%d', ids.length))) return;
     RZ.postJSON(api, {ids: ids}, 'DELETE')
       .then(function (resp) {
+        if (resp.vip_pending) data.vip_pending = resp.vip_pending;
         setRows(resp.rows);
         table.clearSelection();
         RZ.toast(RZ.t('common.saved'));
@@ -513,6 +641,7 @@
 
     RZ.postJSON(api + '/mail', {ids: ids, notification_id: notifID})
       .then(function (resp) {
+        if (resp.vip_pending) data.vip_pending = resp.vip_pending;
         setRows(resp.rows);
         table.clearSelection();
         RZ.toast(resp.msg);
@@ -544,6 +673,8 @@
     document.getElementById('act-ordered').addEventListener('click', function () { changeStatus('ordered'); });
     document.getElementById('act-mail').addEventListener('click', sendMail);
     document.getElementById('act-delete').addEventListener('click', removeSelected);
+    document.getElementById('act-vip').addEventListener('click', function () { var ids = selectedIDs(); if (ids.length) setVip(ids, true); });
+    document.getElementById('act-novip').addEventListener('click', function () { var ids = selectedIDs(); if (ids.length) setVip(ids, false); });
     document.getElementById('act-none').addEventListener('click', function () { table.clearSelection(); });
 
     el.pane.checked = paneOn;
@@ -561,6 +692,10 @@
       data.currency = d.currency || '';
       data.addons = d.addons || {};
       data.answers = d.answers || {};
+      data.vip_enabled = !!d.vip_enabled;
+      data.vip_pending = d.vip_pending || {};
+      // filtry i akcje VIP tylko przy imprezie z biletami VIP
+      page.querySelectorAll('[data-vip-ui]').forEach(function (x) { x.hidden = !vipOn(); });
       (d.notifications || []).forEach(function (n) {
         var o = document.createElement('option');
         o.value = n.id;

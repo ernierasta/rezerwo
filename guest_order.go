@@ -10,6 +10,7 @@ package main
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"html/template"
@@ -95,11 +96,18 @@ func orderAddonFields(fields []AddonField, seats int64) []nOrderAddon {
 			}
 			continue
 		}
-		out = append(out, nOrderAddon{
+		a := nOrderAddon{
 			AddonField: f,
 			Input:      AddonInputName(f, 0),
 			Title:      f.Label,
-		})
+		}
+		if f.IsVip() {
+			if seats == 0 {
+				continue
+			}
+			a.Max = seats // biletów VIP najwyżej tyle, ile miejsc
+		}
+		out = append(out, a)
 	}
 	return out
 }
@@ -330,8 +338,6 @@ func ReservationOrderStatusHTML(db *DB, mailConf MailConfig) func(w http.Respons
 			return
 		}
 		var marked []Reservation
-		var seatsTotal int64
-		var prices []string
 		for i := range ss {
 			chair, err := db.FurnitureGetByTypeNumberRoom("chair", ss[i], rr[i])
 			if err != nil {
@@ -344,8 +350,26 @@ func ReservationOrderStatusHTML(db *DB, mailConf MailConfig) func(w http.Respons
 				return
 			}
 			marked = append(marked, res)
-			seatsTotal += res.Price.Int64
-			prices = append(prices, strconv.FormatInt(res.Price.Int64, 10))
+		}
+
+		// bilety VIP (vip.go): tyle najdroższych miejsc za darmo; liczba
+		// najwyżej taka jak miejsc, firma sprawdzana niżej (orderMissing)
+		orderDef := OrderFormDef(db, event)
+		vipIDs := map[int64]bool{}
+		if f, ok := orderVipField(EventAddonFields(db, event)); ok {
+			if n, company := vipRequest(f, r.Form, int64(len(marked))); n > 0 && company != "" {
+				vipIDs = pickVipSeats(marked, n)
+			}
+		}
+		var seatsTotal int64
+		var prices []string
+		for i := range marked {
+			price := marked[i].Price.Int64
+			if vipIDs[marked[i].ID] {
+				price = 0
+			}
+			seatsTotal += price
+			prices = append(prices, strconv.FormatInt(price, 10))
 		}
 		o.Prices = strings.Join(prices, ",")
 
@@ -359,9 +383,15 @@ func ReservationOrderStatusHTML(db *DB, mailConf MailConfig) func(w http.Respons
 
 		// pola obowiązkowe (także od liczby miejsc, orderform.go); strona
 		// sprawdza je już w przeglądarce
-		if msg := orderMissing(OrderFormDef(db, event), r.Form, int64(len(marked)), lng); msg != "" {
+		if msg := orderMissing(orderDef, r.Form, int64(len(marked)), lng); msg != "" {
 			log.Printf("ReservationOrderStatusHTML: missing required field (event %d, %d seats): %s", o.EventID, len(marked), msg)
 			ErrorHTML(T(lng, "order.err_required_title"), msg, lng, w, r)
+			return
+		}
+		// liczby w granicach pól (strona sprawdza to już w przeglądarce)
+		if label, msg := orderInvalid(orderDef, r.Form, int64(len(marked)), lng); msg != "" {
+			log.Printf("ReservationOrderStatusHTML: invalid field %q (event %d): %s", label, o.EventID, msg)
+			ErrorHTML(T(lng, "order.err_required_title"), label+": "+msg, lng, w, r)
 			return
 		}
 
@@ -396,6 +426,9 @@ func ReservationOrderStatusHTML(db *DB, mailConf MailConfig) func(w http.Respons
 		for _, res := range marked {
 			res.Status = "ordered"
 			res.CustomerID = cID
+			if vipIDs[res.ID] {
+				res.Price, res.Vip = sql.NullInt64{Valid: true}, true
+			}
 			if noteID != 0 {
 				res.NoteID = ToNI(noteID)
 			}
@@ -413,6 +446,7 @@ func ReservationOrderStatusHTML(db *DB, mailConf MailConfig) func(w http.Respons
 		// sumy nie wysyła i zostaje pusta, jak dotąd.
 		orderID, addonsTotal := SaveOrderWithAddons(db, event, user, cID, reservationIDs, o.Notes, r.Form)
 		o.OrderID = orderID
+		applyGuestVip(db, marked, vipIDs, orderID)
 		if o.TotalPrice != "" {
 			o.TotalPrice = strconv.FormatInt(seatsTotal+addonsTotal, 10)
 		}

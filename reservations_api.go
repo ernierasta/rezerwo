@@ -14,6 +14,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -41,6 +42,7 @@ type nResJSON struct {
 	MailCount   int64  `json:"mail_count"`
 	Notes       string `json:"notes"`
 	OrderID     int64  `json:"order_id"`
+	Vip         bool   `json:"vip"`
 }
 
 // nAddonItemJSON to dodatek albo dopłata jednego zamówienia.
@@ -65,6 +67,10 @@ type nResListResp struct {
 	// ("Rodziny: Kowalscy, Rusnokowie")
 	Answers       map[int64][]nAddonAnswerJSON `json:"answers"`
 	Notifications []nResNotifOpt               `json:"notifications"`
+	// VipEnabled - formularz zamówienia ma pole biletów VIP (vip.go);
+	// VipPending - niezgłoszone gościom zmiany VIP po ID miejsca
+	VipEnabled bool                  `json:"vip_enabled"`
+	VipPending map[int64]nVipPending `json:"vip_pending"`
 }
 
 // nAddonAnswerJSON to odpowiedzi jednego pola dodatków w zamówieniu.
@@ -157,6 +163,7 @@ func reservationRows(db *DB, user User, event Event) []nResJSON {
 			MailCount:   r.NotifAmmount.Int64,
 			Notes:       r.Notes.String,
 			OrderID:     r.OrderID.Int64,
+			Vip:         r.Vip,
 		})
 	}
 	return rows
@@ -174,12 +181,14 @@ func ReservationsListAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseW
 			log.Printf("ReservationsListAPI: notifications: %v", err)
 		}
 		resp := nResListResp{
-			EventID:   event.ID,
-			EventName: event.Name,
-			Currency:  event.DefaultCurrency,
-			Rows:      reservationRows(db, user, event),
-			Addons:    eventAddonsByOrder(db, event.ID),
-			Answers:   eventAddonAnswersJSON(db, event),
+			EventID:    event.ID,
+			EventName:  event.Name,
+			Currency:   event.DefaultCurrency,
+			Rows:       reservationRows(db, user, event),
+			Addons:     eventAddonsByOrder(db, event.ID),
+			Answers:    eventAddonAnswersJSON(db, event),
+			VipEnabled: eventVipEnabled(db, event),
+			VipPending: vipPendingByRes(db, event.ID),
 		}
 		for _, n := range notifs {
 			resp.Notifications = append(resp.Notifications, nResNotifOpt{ID: n.ID, Name: n.Name})
@@ -313,7 +322,8 @@ func ReservationsDeleteAPI(db *DB, cs *sessions.CookieStore) func(w http.Respons
 			jsonMsg(w, http.StatusTeapot, map[string]interface{}{"msg": "some reservations not deleted", "failed": failed})
 			return
 		}
-		jsonMsg(w, http.StatusOK, map[string]interface{}{"msg": "ok", "rows": reservationRows(db, user, event)})
+		jsonMsg(w, http.StatusOK, map[string]interface{}{"msg": "ok", "rows": reservationRows(db, user, event),
+			"vip_pending": vipPendingByRes(db, event.ID)})
 	}
 }
 
@@ -406,6 +416,8 @@ func ReservationsMailAPI(db *DB, mailConf MailConfig, cs *sessions.CookieStore) 
 			"sent":   sent,
 			"failed": failed,
 			"rows":   reservationRows(db, user, event),
+			// wysłany mail zgłasza gościom zmiany VIP (vip.go)
+			"vip_pending": vipPendingByRes(db, event.ID),
 		})
 	}
 }
@@ -444,6 +456,15 @@ func sendEventMailToOrder(db *DB, mailConf MailConfig, user User, event Event, m
 	if err := mailConf.SendAsOrg(user, first.CustEmail.String, OrderSubject(mail.Title.String, of), text,
 		append(mail.Files(user), of.AttachedFiles...), append(mail.Images(user), of.EmbeddedImgs...)); err != nil {
 		return err
+	}
+
+	// gość dostał nową kwotę i kod QR: zmiany VIP tych miejsc są zgłoszone
+	var ids []int64
+	for _, rf := range frs {
+		ids = append(ids, rf.ID)
+	}
+	if err := db.VipLogMarkMailed(ids, time.Now().Unix()); err != nil {
+		log.Printf("sendEventMailToOrder: vip log: %v", err)
 	}
 
 	for _, rf := range frs {
@@ -490,6 +511,20 @@ func ReservationsCSVAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWr
 		if len(answers) == 0 {
 			cols = nil
 		}
+		// kolumna VIP tylko przy imprezie z biletami VIP
+		vipCol := eventVipEnabled(db, event)
+		for _, row := range rows {
+			vipCol = vipCol || row.Vip
+		}
+		vipText := func(row nResJSON) []string {
+			if !vipCol {
+				return nil
+			}
+			if row.Vip {
+				return []string{"VIP"}
+			}
+			return []string{""}
+		}
 
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q",
@@ -503,7 +538,7 @@ func ReservationsCSVAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWr
 			"e-mail", T(lang, "order.phone"), T(lang, "res.status"), T(lang, "res.amount"),
 			T(lang, "field.currency"), T(lang, "res.ordered_date"), T(lang, "status.payed"),
 			T(lang, "order.notes"),
-		}, cols...))
+		}, append(vipText(nResJSON{Vip: true}), cols...)...))
 		for _, row := range rows {
 			extra := make([]string, len(cols))
 			for _, l := range answers[row.OrderID] {
@@ -525,7 +560,7 @@ func ReservationsCSVAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWr
 				FormatDate(lang, row.OrderedDate),
 				FormatDate(lang, row.PayedDate),
 				row.Notes,
-			}, extra...))
+			}, append(vipText(row), extra...)...))
 		}
 	}
 }
@@ -536,6 +571,13 @@ type nHistoryRow struct {
 	Date          int64  `json:"date"`
 	Status        string `json:"status"`
 	Admin         string `json:"admin"`
+	// zmiany VIP (vip.go): Kind "vip", Vip - nadano/zdjęto, ceny przed i po,
+	// Mailed - kiedy gość dostał mail po tej zmianie (0 = jeszcze nie)
+	Kind   string `json:"kind,omitempty"`
+	Vip    bool   `json:"vip,omitempty"`
+	Before int64  `json:"before,omitempty"`
+	After  int64  `json:"after,omitempty"`
+	Mailed int64  `json:"mailed,omitempty"`
 }
 
 // ReservationsHistoryAPI: GET /api/events/{id}/reservations/history?ids=1,2,3
@@ -579,6 +621,24 @@ func ReservationsHistoryAPI(db *DB, cs *sessions.CookieStore) func(w http.Respon
 				Admin:         l.AdminEmail.String,
 			})
 		}
+		vl, err := db.VipLogGet(ids)
+		if err != nil {
+			log.Printf("ReservationsHistoryAPI: vip log: %v", err)
+		}
+		for _, l := range vl {
+			rows = append(rows, nHistoryRow{
+				ReservationID: l.ReservationID,
+				Date:          l.Date,
+				Status:        "vip",
+				Admin:         l.AdminEmail.String,
+				Kind:          "vip",
+				Vip:           l.Vip,
+				Before:        l.PriceBefore,
+				After:         l.PriceAfter,
+				Mailed:        l.MailedDate.Int64,
+			})
+		}
+		sort.SliceStable(rows, func(a, b int) bool { return rows[a].Date > rows[b].Date })
 		jsonMsg(w, http.StatusOK, map[string]interface{}{"rows": rows})
 	}
 }

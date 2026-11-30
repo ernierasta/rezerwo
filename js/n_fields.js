@@ -43,7 +43,12 @@
     if (name.slice(-MULTI.length) === MULTI) return name.slice(0, -MULTI.length);
     return name;
   }
-  var INPUTS = ['text', 'textarea', 'number', 'date', 'select', 'radio-group', 'checkbox-group', 'multiplierField'];
+  var INPUTS = ['text', 'textarea', 'number', 'date', 'select', 'radio-group', 'checkbox-group', 'multiplierField', 'vipField'];
+  // VIP - pole "Bilety VIP" formularza zamówienia (vip.go): liczba biletów
+  // i nazwa firmy, najwyżej jedno w formularzu
+  var VIP = 'vipField';
+  // pola, które gość może dokładać przyciskiem "+" (multiOK w addons.go)
+  var MULTI_OK = ['text', 'textarea', 'select'];
   var CHOICE = ['select', 'radio-group', 'checkbox-group'];
   var PLAIN = ['text', 'textarea', 'number', 'date'];
   // linia oddzielacza i podkreślenie nagłówka (lineLook w formdef.go)
@@ -514,6 +519,15 @@
           f = mk({type: 'multiplierField', label: t('fields.new.multiplier'), className: 'form-control',
             multipl: '100', pre: '(', post: ' ' + currencySign(currency) + ')'});
           break;
+        case VIP:
+          var vipHas = fields.filter(function (x) { return x.type === VIP; })[0];
+          if (vipHas) {
+            select(vipHas._id);
+            RZ.toast(t('fields.vip_exists'));
+            return null;
+          }
+          f = mk({type: VIP, label: t('fields.new.vip'), className: 'form-control', vip_label: t('fields.new.vip_company')});
+          break;
         case 'header':
           f = {type: 'header', subtype: 'h2', label: t('fields.new.header'), access: false};
           break;
@@ -664,6 +678,11 @@
       case 'date':
         h += '<input class="inp" type="text" tabindex="-1" placeholder="' + esc(t('gform.date_ph')) + '">';
         break;
+      case VIP:
+        h += '<input class="inp num" type="number" tabindex="-1" value="1" min="0">' + desc +
+          '<div class="vip-company"><label class="ff-l">' + esc(f.vip_label || t('fields.new.vip_company')) + '<i class="req">*</i></label>' +
+          '<input class="inp" type="text" tabindex="-1">' + (f.vip_desc ? '<small class="ff-d">' + esc(f.vip_desc) + '</small>' : '') + '</div>';
+        return h + '</div>';
       case 'multiplierField':
         h += '<div class="mult"><input class="inp num" type="number" tabindex="-1" value="1"><span class="mult-x">× ' + esc(f.multipl) +
           '</span><output class="mult-res">' + esc(f.pre || '') + '<b>' + esc(Number(f.multipl) || 0) + '</b>' + esc(f.post || '') + '</output></div>';
@@ -677,7 +696,7 @@
   // pole formularza zamówienia, które może być obowiązkowe od liczby miejsc:
   // nie e-mail/imię/nazwisko (zawsze obowiązkowe) i nie dopłata
   function reqFromOk(f) {
-    return isAddons && isInput(f.type) && !locked(f) && f.type !== 'multiplierField';
+    return isAddons && isInput(f.type) && !locked(f) && f.type !== 'multiplierField' && f.type !== VIP;
   }
 
   function badges(f) {
@@ -871,6 +890,12 @@
       h += row(t('fields.description'), inp('description', f.description || ''), t('fields.description_hint'));
       var role = roleOf(f);
       var reqFixed = role && (!isAddons || locked(f));
+      if (type === VIP) {
+        // VIP: liczba biletów nieobowiązkowa, firma obowiązkowa przy liczbie > 0
+        h += '<p class="muted small">' + esc(t('fields.vip_hint')) + '</p>';
+        h += row(t('fields.vip_label'), inp('vip_label', f.vip_label || '', 'maxlength="120"'));
+        h += row(t('fields.vip_desc'), inp('vip_desc', f.vip_desc || '', 'maxlength="300"'));
+      } else
       h += check('required', f.required || !!reqFixed, t('fields.required'), reqFixed ? 'disabled' : '');
       if (reqFromOk(f)) {
         // formularz zamówienia: obowiązkowe dopiero od N miejsc i własny
@@ -917,7 +942,7 @@
       if (CHOICE.indexOf(type) >= 0) h += optionsHTML(f);
       if (type === 'radio-group' || type === 'checkbox-group') {
         h += check('inline', f.inline, t('fields.inline'));
-        h += check('other', f.other, t('fields.other'));
+        if (!isAddons) h += check('other', f.other, t('fields.other')); // zamówienie: bez "inne"
       }
       if (type === 'select') h += check('multiple', f.multiple, t('fields.multiple'));
 
@@ -937,11 +962,13 @@
         h += '<small class="fd-under muted">' + esc(t('fields.is_money_hint')) + '</small>';
       }
 
-      if (isAddons && type !== 'multiplierField' && !role) {
+      if (isAddons && type !== 'multiplierField' && type !== VIP && !role) {
         h += check('_perseat', hasSuffix(f, PERSEAT), t('fields.perseat'));
         h += '<small class="fd-under muted">' + esc(t('fields.perseat_hint')) + '</small>';
-        h += check('_multi', hasSuffix(f, MULTI), t('fields.multi'));
-        h += '<small class="fd-under muted">' + esc(t('fields.multi_hint')) + '</small>';
+        if (MULTI_OK.indexOf(type) >= 0 || hasSuffix(f, MULTI)) {
+          h += check('_multi', hasSuffix(f, MULTI), t('fields.multi'));
+          h += '<small class="fd-under muted">' + esc(t('fields.multi_hint')) + '</small>';
+        }
         if (hasSuffix(f, MULTI)) {
           h += check('multi_empty', !!f.multi_empty, t('fields.multi_empty'));
           h += '<small class="fd-under muted">' + esc(t('fields.multi_empty_hint')) + '</small>';

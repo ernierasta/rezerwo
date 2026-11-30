@@ -200,6 +200,23 @@ type Reservation struct {
 	CustomerID  int64         `db:"customers_id_fk"`
 	// OrderID - zamówienie, do którego należy miejsce (tools/migration-addons.sql)
 	OrderID sql.NullInt64 `db:"orders_id_fk"`
+	// Vip - miejsce VIP za darmo (vip.go, tools/migration-vip.sql)
+	Vip bool `db:"vip"`
+}
+
+// VipLog to jedna zmiana VIP miejsca (tabela vip_log, vip.go).
+type VipLog struct {
+	ID          int64          `db:"id"`
+	Date        int64          `db:"date"`
+	Vip         bool           `db:"vip"`
+	PriceBefore int64          `db:"price_before"`
+	PriceAfter  int64          `db:"price_after"`
+	WasPayed    bool           `db:"was_payed"`
+	AdminEmail  sql.NullString `db:"admin_email"`
+	MailedDate  sql.NullInt64  `db:"mailed_date"`
+	// ReservationID - miejsce, OrderID - jego zamówienie
+	ReservationID int64         `db:"reservations_id_fk"`
+	OrderID       sql.NullInt64 `db:"orders_id_fk"`
 }
 
 // CustomerOrder to zamówienie gościa: spina klienta, imprezę, rezerwacje
@@ -949,8 +966,83 @@ VALUES(:ordered_date, :payed_date, :price, :currency, :status, :notes_id_fk, :fu
 }
 
 func (db *DB) ReservationMod(r *Reservation) error {
-	_, err := db.DB.NamedExec(`UPDATE reservations SET ordered_date=:ordered_date, payed_date=:payed_date, price=:price, currency=:currency, status=:status, notes_id_fk=:notes_id_fk, customers_id_fk=:customers_id_fk WHERE furnitures_id_fk=:furnitures_id_fk AND events_id_fk=:events_id_fk`, r)
+	_, err := db.DB.NamedExec(`UPDATE reservations SET ordered_date=:ordered_date, payed_date=:payed_date, price=:price, currency=:currency, status=:status, notes_id_fk=:notes_id_fk, customers_id_fk=:customers_id_fk, vip=:vip WHERE furnitures_id_fk=:furnitures_id_fk AND events_id_fk=:events_id_fk`, r)
 	return err
+}
+
+// ReservationGetByID zwraca rezerwację imprezy po ID.
+func (db *DB) ReservationGetByID(id, eventID int64) (Reservation, error) {
+	r := Reservation{}
+	err := db.DB.Get(&r, `SELECT * FROM reservations WHERE id=$1 AND events_id_fk=$2`, id, eventID)
+	return r, err
+}
+
+// ReservationSetVip ustawia miejscu VIP i cenę (vip.go).
+func (db *DB) ReservationSetVip(id, eventID int64, vip bool, price int64) error {
+	_, err := db.DB.Exec(`UPDATE reservations SET vip=$1, price=$2 WHERE id=$3 AND events_id_fk=$4`, vip, price, id, eventID)
+	return err
+}
+
+// VipLogAdd zapisuje zmianę VIP miejsca.
+func (db *DB) VipLogAdd(l *VipLog) (int64, error) {
+	ret, err := db.DB.NamedExec(`INSERT INTO vip_log (date, vip, price_before, price_after, was_payed, admin_email, mailed_date, reservations_id_fk, orders_id_fk)
+	VALUES(:date, :vip, :price_before, :price_after, :was_payed, :admin_email, :mailed_date, :reservations_id_fk, :orders_id_fk)`, l)
+	if err != nil {
+		return -1, err
+	}
+	return ret.LastInsertId()
+}
+
+// VipLogDel usuwa wpis (cofnięta zmiana, o której gość się nie dowiedział).
+func (db *DB) VipLogDel(id int64) error {
+	_, err := db.DB.Exec(`DELETE FROM vip_log WHERE id=$1`, id)
+	return err
+}
+
+// VipLogGet zwraca zmiany VIP podanych miejsc, od najnowszej.
+func (db *DB) VipLogGet(ids []int64) ([]VipLog, error) {
+	ll := []VipLog{}
+	if len(ids) == 0 {
+		return ll, nil
+	}
+	q, args, err := sqlx.In(`SELECT * FROM vip_log WHERE reservations_id_fk IN (?) ORDER BY date DESC, id DESC`, ids)
+	if err != nil {
+		return ll, err
+	}
+	err = db.DB.Select(&ll, db.DB.Rebind(q), args...)
+	return ll, err
+}
+
+// VipLogByEvent zwraca wszystkie zmiany VIP miejsc imprezy, od najstarszej.
+func (db *DB) VipLogByEvent(eventID int64) ([]VipLog, error) {
+	ll := []VipLog{}
+	err := db.DB.Select(&ll, `SELECT l.* FROM vip_log l JOIN reservations r ON r.id = l.reservations_id_fk
+		WHERE r.events_id_fk=$1 ORDER BY l.date, l.id`, eventID)
+	return ll, err
+}
+
+// VipLogMarkMailed zaznacza, że gość dostał mail po zmianach VIP tych miejsc.
+func (db *DB) VipLogMarkMailed(ids []int64, date int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	q, args, err := sqlx.In(`UPDATE vip_log SET mailed_date=? WHERE mailed_date IS NULL AND reservations_id_fk IN (?)`, date, ids)
+	if err != nil {
+		return err
+	}
+	_, err = db.DB.Exec(db.DB.Rebind(q), args...)
+	return err
+}
+
+// ChairPriceGet - cena miejsca na imprezie z cennika (prices); ok=false, gdy
+// miejsce nie ma własnej ceny (wtedy obowiązuje domyślna imprezy).
+func (db *DB) ChairPriceGet(eventID, furnitureID int64) (int64, bool, error) {
+	var p int64
+	err := db.DB.Get(&p, `SELECT price FROM prices WHERE events_id_fk=$1 AND furnitures_id_fk=$2`, eventID, furnitureID)
+	if err == sql.ErrNoRows {
+		return 0, false, nil
+	}
+	return p, err == nil, err
 }
 
 // TODO: does affected check make any sense? there is error if no row affected IMO
@@ -1061,6 +1153,9 @@ func (db *DB) ReservationSetNotes(id int64, text string) error {
 }
 
 func (db *DB) ReservationDel(id int64) error {
+	if _, err := db.DB.Exec(`DELETE FROM vip_log WHERE reservations_id_fk=$1`, id); err != nil {
+		return err
+	}
 	ret, err := db.DB.Exec(`DELETE FROM reservations WHERE id=$1`, id)
 	if err != nil {
 		return err
@@ -1707,6 +1802,7 @@ func (db *DB) EventDelete(eventID, userID int64) error {
 	err = execAll(tx, eventID, []string{
 		`DELETE FROM eventnotificationslog WHERE reservations_id_fk IN (SELECT id FROM reservations WHERE events_id_fk=$1)`,
 		`DELETE FROM reservation_status_log WHERE reservations_id_fk IN (SELECT id FROM reservations WHERE events_id_fk=$1)`,
+		`DELETE FROM vip_log WHERE reservations_id_fk IN (SELECT id FROM reservations WHERE events_id_fk=$1)`,
 		`DELETE FROM notes WHERE id IN (SELECT notes_id_fk FROM reservations WHERE events_id_fk=$1)`,
 		`DELETE FROM reservations WHERE events_id_fk=$1`,
 		`DELETE FROM order_items WHERE orders_id_fk IN (SELECT id FROM orders WHERE events_id_fk=$1)`,

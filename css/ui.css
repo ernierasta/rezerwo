@@ -1945,6 +1945,34 @@ textarea.inp {
 .detail-pane .history .kv-row {
   font-size: 14px;
 }
+.detail-pane .vip-box {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.detail-pane .vip-box h5 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+.detail-pane .vip-box .vip-seat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  padding: 3px 0;
+}
+.detail-pane .vip-box p {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.vip-pending {
+  color: var(--warn-ink);
+  font-weight: 500;
+}
 
 .cols {
   position: relative;
@@ -2263,6 +2291,17 @@ body.col-resizing, body.col-resizing * {
   font-size: 14px;
 }
 
+.report-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 6px 0 16px;
+}
+.report-go .shared {
+  margin: 0;
+}
+
 h5.subhead {
   font-family: var(--display);
   font-weight: 500;
@@ -2291,17 +2330,6 @@ h5.subhead a {
   overflow: hidden;
   background: var(--taken);
   margin-top: 14px;
-.report-go {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-  margin: 6px 0 16px;
-}
-.report-go .shared {
-  margin: 0;
-}
-
 }
 .prog i {
   display: block;
@@ -3374,6 +3402,12 @@ h5.subhead a {
 .order-step .ff.addon .ff-d {
   margin: 6px 0 0;
 }
+.order-step .addon-vip > .inp {
+  width: 110px;
+}
+.order-step .addon-vip .vip-company {
+  margin-top: 12px;
+}
 
 .free-text {
   color: var(--ok-ink);
@@ -4161,6 +4195,14 @@ h5.subhead a {
   border: solid var(--on-accent);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
+}
+
+.ff-vipField > .inp.num {
+  width: 110px;
+}
+.ff-vipField .vip-company {
+  margin-top: 10px;
+  opacity: 0.75;
 }
 
 .mult {

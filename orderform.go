@@ -168,6 +168,7 @@ func NormalizeOrderDef(defs []FormDefField, event Event) []FormDefField {
 	if !hasOrderSys(defs) {
 		return LegacyOrderDef(defs, event.AddonsAfter, event.AddonsSection, lang, event.OrderNotesDescription)
 	}
+	defs = oneVipField(defs)
 	have := map[string]bool{}
 	for _, d := range defs {
 		if n := d.S("name"); isOrderSys(n) {
@@ -287,6 +288,13 @@ func orderMissing(defs []FormDefField, form map[string][]string, seats int64, la
 		return ""
 	}
 	for _, f := range ParseAddonFields(string(content)) {
+		if f.IsVip() {
+			// bilety VIP: przy liczbie większej od zera firma obowiązkowa
+			if n, company := vipRequest(f, form, seats); n > 0 && company == "" {
+				return T(lang, "vip.err_company")
+			}
+			continue
+		}
 		if f.IsPriced() || !orderReq(f.Required, f.RequiredFrom, seats) {
 			continue
 		}
@@ -309,6 +317,37 @@ func orderMissing(defs []FormDefField, form map[string][]string, seats int64, la
 		}
 	}
 	return ""
+}
+
+// orderInvalid sprawdza na serwerze wartości pól dodatków (liczby w granicach
+// min/max/krok, e-maile) tak samo jak checkValues w formularzach gościa.
+// Zwraca etykietę pola i komunikat albo "", "".
+func orderInvalid(defs []FormDefField, form map[string][]string, seats int64, lang string) (string, string) {
+	content, err := json.Marshal(defs)
+	if err != nil {
+		return "", ""
+	}
+	var data []FormAnswersJson
+	for _, f := range ParseAddonFields(string(content)) {
+		if f.IsPriced() || f.IsVip() {
+			continue // dopłaty i VIP liczy serwer sam (CollectAddonAnswers)
+		}
+		d := FormAnswersJson{Name: f.Name}
+		switch {
+		case f.Multi || (f.PerSeat && seats > 0):
+			for i := int64(1); i <= seats; i++ {
+				d.UserData = append(d.UserData, form[AddonInputName(f, i)]...)
+			}
+		default:
+			d.UserData = form[AddonInputName(f, 0)]
+		}
+		data = append(data, d)
+	}
+	vis := make([]bool, len(defs))
+	for i, d := range defs {
+		vis[i] = !isOrderSys(d.S("name"))
+	}
+	return checkValues(defs, vis, data, "", lang)
 }
 
 // --- strona gościa ---------------------------------------------------------
@@ -454,7 +493,7 @@ func orderFieldSummaries(defs []FormDefField, lang string) []nOrderFieldSum {
 			continue
 		}
 		s := nOrderFieldSum{Label: plainLabel(d.S("label")), Req: d.B("required")}
-		if t != "multiplierField" {
+		if t != "multiplierField" && t != VIPTYPE {
 			s.ReqFrom = reqFromOf(d)
 		}
 		if sys, ok := orderSys(d.S("name")); ok {

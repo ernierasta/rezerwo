@@ -5,7 +5,7 @@ CREATE TABLE users_rooms (users_id_fk INTEGER NOT NULL, rooms_id_fk INTEGER NOT 
 CREATE TABLE furnitures (id INTEGER NOT NULL PRIMARY KEY, number INTEGER NOT NULL, type TEXT NOT NULL, orientation TEXT, x INTEGER NOT NULL, y INTEGER NOT NULL, width INTEGER, height INTEGER, color TEXT, label TEXT, capacity INTEGER, rooms_id_fk INTEGER NOT NULL, UNIQUE(number, type, rooms_id_fk) ON CONFLICT ROLLBACK,FOREIGN KEY(rooms_id_fk) REFERENCES rooms(id));
 CREATE TABLE events_rooms (events_id_fk INTEGER NOT NULL, rooms_id_fk INTEGER NOT NULL, FOREIGN KEY(events_id_fk) REFERENCES events(id), FOREIGN KEY(rooms_id_fk) REFERENCES rooms(id), UNIQUE(events_id_fk, rooms_id_fk) ON CONFLICT ROLLBACK);
 CREATE TABLE notes (id INTEGER NOT NULL PRIMARY KEY, text TEXT NOT NULL);
-CREATE TABLE reservations (id INTEGER NOT NULL PRIMARY KEY, ordered_date INTEGER, payed_date INTEGER, price INTEGER, currency TEXT, status TEXT NOT NULL, notes_id_fk INTEGER, furnitures_id_fk INTEGER NOT NULL, events_id_fk INTEGER NOT NULL, customers_id_fk INTEGER NOT NULL, orders_id_fk INTEGER, FOREIGN KEY(notes_id_fk) REFERENCES notes(id), FOREIGN KEY(furnitures_id_fk) REFERENCES furnitures(id), FOREIGN KEY(events_id_fk) REFERENCES events(id), FOREIGN KEY(customers_id_fk) REFERENCES customers(id), UNIQUE(furnitures_id_fk, events_id_fk) ON CONFLICT ROLLBACK);
+CREATE TABLE reservations (id INTEGER NOT NULL PRIMARY KEY, ordered_date INTEGER, payed_date INTEGER, price INTEGER, currency TEXT, status TEXT NOT NULL, notes_id_fk INTEGER, furnitures_id_fk INTEGER NOT NULL, events_id_fk INTEGER NOT NULL, customers_id_fk INTEGER NOT NULL, orders_id_fk INTEGER, vip INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(notes_id_fk) REFERENCES notes(id), FOREIGN KEY(furnitures_id_fk) REFERENCES furnitures(id), FOREIGN KEY(events_id_fk) REFERENCES events(id), FOREIGN KEY(customers_id_fk) REFERENCES customers(id), UNIQUE(furnitures_id_fk, events_id_fk) ON CONFLICT ROLLBACK);
 CREATE TABLE users_customers (users_id_fk INTEGER NOT NULL, customers_id_fk INTEGER NOT NULL, FOREIGN KEY(users_id_fk) REFERENCES users(id), FOREIGN KEY(customers_id_fk) REFERENCES customers(id), UNIQUE(users_id_fk, customers_id_fk) ON CONFLICT ROLLBACK);
 CREATE TABLE admins (id INTEGER NOT NULL PRIMARY KEY, type TEXT NOT NULL, email TEXT NOT NULL, passwd TEXT, notes TEXT, users_id_fk INTEGER NOT NULL, language TEXT, last_login INTEGER, all_access INTEGER NOT NULL DEFAULT 1, org_manage INTEGER NOT NULL DEFAULT 1, simple_view INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(users_id_fk) REFERENCES users(id));
 CREATE TABLE "prices" (id INTEGER NOT NULL PRIMARY KEY, price INTEGER NOT NULL, currency TEXT NOT NULL, disabled INTEGER NOT NULL, events_id_fk INTEGER NOT NULL, furnitures_id_fk INTEGER NOT NULL, FOREIGN KEY(events_id_fk) REFERENCES events(id), FOREIGN KEY(furnitures_id_fk) REFERENCES furnitures(id), UNIQUE(furnitures_id_fk, events_id_fk) ON CONFLICT ROLLBACK);
@@ -216,3 +216,17 @@ CREATE TABLE linkpages (
 	buttons TEXT NOT NULL DEFAULT '',
 	UNIQUE(users_id_fk, url)
 );
+CREATE TABLE vip_log (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	date INTEGER NOT NULL,
+	vip INTEGER NOT NULL,                 -- 1 = miejsce stało się VIP, 0 = przestało
+	price_before INTEGER NOT NULL,
+	price_after INTEGER NOT NULL,
+	was_payed INTEGER NOT NULL DEFAULT 0, -- miejsce było już zapłacone
+	admin_email TEXT,                     -- pusto = gość przy zamówieniu
+	mailed_date INTEGER,                  -- kiedy gość dostał mail po zmianie
+	reservations_id_fk INTEGER NOT NULL,
+	orders_id_fk INTEGER,
+	FOREIGN KEY (reservations_id_fk) REFERENCES reservations(id) ON DELETE CASCADE
+);
+CREATE INDEX vip_log_res ON vip_log (reservations_id_fk);

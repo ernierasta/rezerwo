@@ -886,7 +886,21 @@ $gh-colors: (
     h5 { font-family: var(--display); font-weight: 500; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
     .kv-row { font-size: 14px; }
   }
+
+  // bilety VIP (vip.go): przełącznik przy każdym miejscu
+  .vip-box {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+
+    h5 { font-family: var(--display); font-weight: 500; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+    .vip-seat { display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 3px 0; }
+    p { margin: 8px 0 0; font-size: 14px; }
+  }
 }
+
+// niezgłoszona gościowi zmiana VIP (do zwrotu / dopłaty, nowy mail)
+.vip-pending { color: var(--warn-ink); font-weight: 500; }
 
 // wybór kolumn (rozwijana lista z polami wyboru)
 .cols {
@@ -1058,6 +1072,16 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
   }
 }
 
+// sekcja Raporty na stronie imprezy: wyraźne przejście do pełnego raportu
+.report-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 6px 0 16px;
+  .shared { margin: 0; }
+}
+
 h5.subhead {
   font-family: var(--display);
   font-weight: 500;
@@ -1072,16 +1096,6 @@ h5.subhead {
 
 .compare {
   margin-top: 8px;
-// sekcja Raporty na stronie imprezy: wyraźne przejście do pełnego raportu
-.report-go {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-  margin: 6px 0 16px;
-  .shared { margin: 0; }
-}
-
   font-size: 14.5px;
 
   small { margin-left: 6px; }
@@ -1762,6 +1776,12 @@ h5.subhead {
   }
   .multi-add { margin-top: 8px; align-self: flex-start; }
   .ff.addon .ff-d { margin: 6px 0 0; }
+
+  // bilety VIP: liczba, pod nią firma (gdy liczba > 0)
+  .addon-vip {
+    > .inp { width: 110px; }
+    .vip-company { margin-top: 12px; }
+  }
 }
 
 // Kolory legendy z tekstów admina. Te klasy wstawia edytor Quill (patrz
@@ -2238,6 +2258,12 @@ h5.subhead {
       transform: rotate(45deg);
     }
   }
+}
+
+// podgląd pola "Bilety VIP" w designerze pól (js/n_fields.js)
+.ff-vipField {
+  > .inp.num { width: 110px; }
+  .vip-company { margin-top: 10px; opacity: .75; }
 }
 
 .mult {

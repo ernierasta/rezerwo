@@ -118,7 +118,7 @@ var accessRules = []accessRule{
 	rule(`^/api/events/(\d+)$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/section$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/addons$`, "", ACCEVENT, needFull),
-	rule(`^/api/events/(\d+)/(reservations|reservations\.csv|report\.csv|addons\.csv|reservations/status|reservations/history|reservations/notes|reservations/mail)$`, "", ACCEVENT, needResults),
+	rule(`^/api/events/(\d+)/(reservations|reservations\.csv|report\.csv|addons\.csv|reservations/status|reservations/history|reservations/notes|reservations/mail|reservations/vip)$`, "", ACCEVENT, needResults),
 	rule(`^/api/events/(\d+)/orders/\d+/items(/\d+(/status)?)?$`, "", ACCEVENT, needResults),
 
 	rule(`^/admin/forms/(\d+)$`, "", ACCFORM, needResults),

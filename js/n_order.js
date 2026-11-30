@@ -45,8 +45,22 @@
       return currency ? s + ' ' + currency : s;
     }
 
+    // ceny miejsc od najdroższej - bilety VIP zdejmują najdroższe (pickVipSeats)
+    var seatPrices = (document.querySelector('input[name="prices"]').value || '').split(',')
+      .map(Number).filter(function (n) { return !isNaN(n); }).sort(function (a, b) { return b - a; });
+
     function recount() {
       var extra = 0;
+      summary.querySelectorAll('.vip-line').forEach(function (line) {
+        var input = document.getElementById(line.dataset.input);
+        var n = Math.min(Math.max(Math.floor(Number(input && input.value) || 0), 0), seatPrices.length);
+        line.hidden = n <= 0;
+        if (n <= 0) return;
+        var free = seatPrices.slice(0, n).reduce(function (a, b) { return a + b; }, 0);
+        extra -= free;
+        line.querySelector('.qty').textContent = RZ.t('order.qty', n);
+        line.querySelectorAll('.num')[1].textContent = '−' + money(free);
+      });
       summary.querySelectorAll('.addon-line').forEach(function (line) {
         var input = document.getElementById(line.dataset.input);
         var amount = input ? (Number(input.value) || 0) : 0;
@@ -133,6 +147,21 @@
     renumber();
   });
 
+  // Bilety VIP: przy liczbie większej od zera pokazuje się obowiązkowe pole
+  // z nazwą firmy (vip.go); przy zerze znika i nie jest sprawdzane.
+  document.querySelectorAll('input[data-vip]').forEach(function (input) {
+    var box = input.closest('.addon-vip').querySelector('.vip-company');
+    var company = box.querySelector('input');
+    function sync() {
+      var on = (Number(input.value) || 0) > 0;
+      box.hidden = !on;
+      company.required = on;
+      if (!on) showError(company, '');
+    }
+    input.addEventListener('input', sync);
+    sync();
+  });
+
   // pole "+" obowiązkowe, a na start puste: choć jeden wypełniony wpis
   function multiMissing(box) {
     if (!box.hasAttribute('data-required') || !box.hasAttribute('data-empty')) return false;
@@ -143,7 +172,15 @@
   // walidacja z komunikatami w języku imprezy (form ma novalidate, bo natywne
   // dymki przeglądarki byłyby w jej języku, np. czeskim na polskiej imprezie)
   var form = document.getElementById('order-form');
-  var fields = Array.prototype.slice.call(form.querySelectorAll('input:not([hidden]), select, textarea'));
+  // radia i checkboxy sprawdzamy całą grupą (groups), nie pojedynczo
+  var fields = Array.prototype.slice.call(form.querySelectorAll('input:not([hidden]):not([type="radio"]):not([type="checkbox"]), select, textarea'));
+  var groups = Array.prototype.slice.call(form.querySelectorAll('.ff-group[data-required]'));
+
+  // obowiązkowa grupa opcji: choć jedna zaznaczona
+  function groupError(box) {
+    if (box.querySelector('input:checked')) return '';
+    return box.dataset.reqMsg || RZ.t('gform.err.choose');
+  }
 
   function showError(el, text) {
     var box = el.closest('.ff');
@@ -180,10 +217,22 @@
     if (fields.indexOf(el) >= 0 && el.closest('.ff').classList.contains('bad')) showError(el, errorOf(el));
   });
 
+  form.addEventListener('change', function (e) {
+    var box = e.target.closest('.ff-group[data-required]');
+    if (box && box.classList.contains('bad')) showError(box.querySelector('input'), groupError(box));
+  });
+
   form.addEventListener('submit', function (e) {
     var first = null;
     fields.forEach(function (el) {
+      if (el.closest('[hidden]')) return; // np. firma przy zerze biletów VIP
       var text = errorOf(el);
+      showError(el, text);
+      if (text && !first) first = el;
+    });
+    groups.forEach(function (box) {
+      var el = box.querySelector('input');
+      var text = groupError(box);
       showError(el, text);
       if (text && !first) first = el;
     });
@@ -201,6 +250,11 @@
       e.preventDefault(); // drugie kliknięcie: miejsca są już zamawiane
     } else {
       form.dataset.sent = '1';
+      // daty zawsze jako dd.mm.rrrr, niezależnie od tego, jak gość wpisał
+      form.querySelectorAll('input[data-date]').forEach(function (el) {
+        var dt = RZ.parseDate(el.value);
+        if (dt) el.value = RZ.fmtDate(dt);
+      });
     }
   });
 

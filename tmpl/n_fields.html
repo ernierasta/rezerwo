@@ -41,16 +41,15 @@
       <h5>{{T "fields.pal.fields"}}</h5>
       <button class="pal" draggable="true" data-add="text"><i>T</i>{{T "fields.type.text"}}</button>
       <button class="pal" draggable="true" data-add="textarea"><i>¶</i>{{T "fields.type.textarea"}}</button>
-      {{if not .IsAddons}}
       <button class="pal" draggable="true" data-add="number"><i>12</i>{{T "fields.type.number"}}</button>
       <button class="pal" draggable="true" data-add="date"><i>▦</i>{{T "fields.type.date"}}</button>
-      {{end}}
       <button class="pal" draggable="true" data-add="select"><i>▾</i>{{T "fields.type.select"}}</button>
-      {{if not .IsAddons}}
       <button class="pal" draggable="true" data-add="radio-group"><i>◉</i>{{T "fields.type.radio-group"}}</button>
       <button class="pal" draggable="true" data-add="checkbox-group"><i>☑</i>{{T "fields.type.checkbox-group"}}</button>
-      {{end}}
       <button class="pal" draggable="true" data-add="multiplierField"><i>×</i>{{T "fields.type.multiplierField"}}</button>
+      {{if .IsAddons}}
+      <button class="pal" draggable="true" data-add="vipField"><i>★</i>{{T "fields.type.vipField"}}</button>
+      {{end}}
       <h5>{{T "fields.pal.layout"}}</h5>
       <button class="pal" draggable="true" data-add="header"><i>H</i>{{T "fields.type.header"}}</button>
       <button class="pal" draggable="true" data-add="paragraph"><i>≡</i>{{T "fields.type.paragraph"}}</button>

@@ -68,7 +68,33 @@ type AddonField struct {
 	// ReqMsg - komunikat dla strony gościa, gdy pole jest puste (data-req-msg),
 	// liczony przy wyświetlaniu wg liczby miejsc (orderFormRows)
 	ReqMsg string
+
+	// NumMin, NumMax, NumStep - granice pól liczbowych i dat (jak min, max,
+	// step w formularzach; nOrderAddon ma własne Max), Inline - opcje radia
+	// / checkboxów w jednym wierszu
+	NumMin, NumMax, NumStep string
+	Inline                  bool
+
+	// Pole "Bilety VIP" (vipField, vip.go): gość podaje liczbę biletów VIP,
+	// a gdy jest większa od zera, wpisuje nazwę firmy (VipLabel, VipDesc -
+	// etykieta i opis tego drugiego pola).
+	VipLabel string
+	VipDesc  string
 }
+
+// VIPTYPE - rodzaj pola "Bilety VIP" w definicji formularza zamówienia.
+const VIPTYPE = "vipField"
+
+// IsVip mówi, czy to pole biletów VIP.
+func (f AddonField) IsVip() bool { return f.Type == VIPTYPE }
+
+// IsChoice mówi, czy pole ma listę opcji do wyboru.
+func (f AddonField) IsChoice() bool {
+	return f.Type == "select" || f.Type == "radio-group" || f.Type == "checkbox-group"
+}
+
+// multiOK - rodzaje pól, które gość może dokładać przyciskiem "+"
+func multiOK(t string) bool { return t == "text" || t == "textarea" || t == "select" }
 
 // AddonsPositions - gdzie w kroku zamówienia mogą stać dodatki: po którym
 // polu danych osoby (events.addons_after, tmpl/n_order.html). Pusty = na
@@ -125,6 +151,14 @@ func ParseAddonFields(content string) []AddonField {
 		f.Placeholder = str(m["placeholder"])
 		f.PerSeat = strings.HasSuffix(strings.ToLower(f.Name), PERSEATSUFFIX)
 		f.RequiredFrom, f.RequiredMsg = reqFromOf(m), strings.TrimSpace(str(m["required_msg"]))
+		f.NumMin, f.NumMax, f.NumStep = numStr(m["min"]), numStr(m["max"]), numStr(m["step"])
+		f.Inline = boolOf(m["inline"])
+		if f.IsVip() {
+			// liczba biletów i firma: bez powtórzeń i progów miejsc
+			f.PerSeat, f.Required, f.RequiredFrom = false, false, 0
+			f.VipLabel = plainLabel(str(m["vip_label"]))
+			f.VipDesc = plainLabel(str(m["vip_desc"]))
+		}
 
 		if vals, ok := m["values"].([]interface{}); ok {
 			for _, v := range vals {
@@ -132,17 +166,21 @@ func ParseAddonFields(content string) []AddonField {
 				if !ok {
 					continue
 				}
-				f.Options = append(f.Options, AddonOption{
+				o := AddonOption{
 					Label:    str(vm["label"]),
 					Value:    str(vm["value"]),
 					Selected: boolOf(vm["selected"]),
-				})
+				}
+				if o.Value == "" { // jak optValue w js/n_fields.js
+					o.Value = plainLabel(o.Label)
+				}
+				f.Options = append(f.Options, o)
 			}
 		}
 
 		// multiplierField: liczba razy cena, z tekstem przed i po
 		f.Price = intOf(m["multipl"])
-		f.Multi = strings.HasSuffix(strings.ToLower(f.Name), MULTISUFFIX) && !f.IsPriced()
+		f.Multi = strings.HasSuffix(strings.ToLower(f.Name), MULTISUFFIX) && !f.IsPriced() && multiOK(f.Type)
 		if f.Multi {
 			f.MultiEmpty = boolOf(m["multi_empty"])
 			f.MultiButton = strings.TrimSpace(str(m["multi_btn"]))
@@ -375,6 +413,10 @@ func CollectAddonAnswers(fields []AddonField, form map[string][]string, seats in
 		name := AddonInputName(f, repeat)
 		value := first(form[name])
 		amount := intFromString(first(form[name+"-amount"]))
+		if f.IsChoice() {
+			// tylko opcje z definicji; checkboxy po przecinku, jak w formularzach
+			value = strings.Join(choiceValues(f, form[name]), ", ")
+		}
 
 		if f.IsPriced() {
 			if amount <= 0 {
@@ -392,6 +434,15 @@ func CollectAddonAnswers(fields []AddonField, form map[string][]string, seats in
 	}
 
 	for _, f := range fields {
+		if f.IsVip() {
+			// liczba biletów VIP (najwyżej tyle, ile miejsc) i firma; zapisujemy
+			// firmę, liczbę biletów pamiętają same miejsca (vip.go)
+			n, company := vipRequest(f, form, seats)
+			if n > 0 && company != "" {
+				out = append(out, AddonAnswer{Field: f, Value: company, Amount: n})
+			}
+			continue
+		}
 		if f.Multi {
 			collectMulti(f)
 			continue
@@ -524,6 +575,33 @@ func intOf(v interface{}) int64 {
 		return intFromString(n)
 	}
 	return 0
+}
+
+// numStr - liczba z definicji pola jako tekst (formBuilder zapisuje min/max
+// raz jako liczbę, raz jako tekst); "" = brak
+func numStr(v interface{}) string {
+	switch n := v.(type) {
+	case float64:
+		return strconv.FormatFloat(n, 'f', -1, 64)
+	case string:
+		return strings.TrimSpace(n)
+	}
+	return ""
+}
+
+// choiceValues - wybrane wartości pola z opcjami, tylko te z definicji
+func choiceValues(f AddonField, vals []string) []string {
+	known := map[string]bool{}
+	for _, o := range f.Options {
+		known[o.Value] = true
+	}
+	var out []string
+	for _, v := range vals {
+		if v = strings.TrimSpace(v); v != "" && known[v] {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 func intFromString(s string) int64 {

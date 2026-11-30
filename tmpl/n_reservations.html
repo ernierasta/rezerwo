@@ -20,7 +20,8 @@
       <button data-quick="ordered">{{T "status.ordered"}}</button>
       <button data-quick="payed">{{T "status.payed"}}</button>
       <button data-quick="unpaid7">{{T "res.filter_unpaid7"}}</button>
-      <button data-quick="nomail">{{T "res.filter_nomail"}}</button>
+      <button data-quick="vip" data-vip-ui hidden>VIP</button>
+      <button data-quick="vip_pending" data-vip-ui hidden>{{T "vip.filter_pending"}}</button>
     </div>
     <label class="chk"><input type="checkbox" id="res-pane" checked autocomplete="off"> {{T "form.detail_panel"}}</label>
   </div>
@@ -36,6 +37,8 @@
     <span id="res-bar-info"></span>
     <button class="btn sm" id="act-payed">{{T "res.mark_payed"}}</button>
     <button class="btn quiet sm" id="act-ordered">{{T "res.mark_ordered"}}</button>
+    <button class="btn quiet sm" id="act-vip" data-vip-ui hidden>{{T "vip.set"}}</button>
+    <button class="btn quiet sm" id="act-novip" data-vip-ui hidden>{{T "vip.unset"}}</button>
     <span class="mailpick">
       <select class="inp" id="res-notif" aria-label="{{T "catalog.mails"}}"><option value="0">{{T "field.select_hint"}}</option></select>
       <button class="btn quiet sm" id="act-mail">{{T "res.send_mail"}}</button>

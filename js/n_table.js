@@ -46,6 +46,7 @@
       anchor: null           // id ostatnio klikniętego wiersza (początek zakresu dla Shift)
     };
     var chooserEl = null;
+    var hbar = hscroll(root);
 
     // zapamiętany widok: kolumny, sortowanie
     if (opts.storageKey) {
@@ -442,6 +443,7 @@
         }
       }
 
+      hbar.update();
       if (opts.onRender) opts.onRender(rows);
     }
 
@@ -605,6 +607,71 @@
     root._ntable = api;   // Ctrl+A trafia do ostatniej tabeli w tym miejscu
     if (roots.indexOf(root) === -1) roots.push(root);
     return api;
+  }
+
+  // hscroll - pływający poziomy pasek przewijania szerokiej tabeli: przyklejony
+  // do dołu okna, dopóki tabela sięga poniżej niego, więc w długim raporcie
+  // nie trzeba przewijać na koniec strony, żeby przesunąć kolumny. Własny
+  // pasek zastępuje wtedy pasek root (ukryty), a pod koniec tabeli staje pod
+  // nią jak zwykły pasek. root zostaje opakowany w .tbl-wrap (raz - przy
+  // przełączeniu widoku tabela powstaje od nowa w tym samym root).
+  function hscroll(root) {
+    if (root._hbar) return root._hbar;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'tbl-wrap';
+    root.parentNode.insertBefore(wrap, root);
+    wrap.appendChild(root);
+
+    var bar = document.createElement('div');
+    bar.className = 'tbl-hbar';
+    bar.hidden = true;
+    bar.setAttribute('aria-hidden', 'true');
+    var inner = document.createElement('div');
+    bar.appendChild(inner);
+    wrap.appendChild(bar);
+
+    var table = null;
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { update(); }) : null;
+    if (ro) ro.observe(root);
+    window.addEventListener('resize', function () { update(); });
+
+    // pasek akcji (zaznaczone wiersze) też jest przyklejony do dołu -
+    // nasz pasek staje nad nim
+    var doc = root.closest('.doc') || document.body;
+    var abars = doc.querySelectorAll('.actionbar');
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () { update(); });
+      abars.forEach(function (a) { mo.observe(a, {attributes: true, attributeFilter: ['hidden']}); });
+    }
+
+    function update() {
+      var t = root.firstElementChild;
+      if (ro && t !== table) {
+        if (table) ro.unobserve(table);
+        if (t) ro.observe(t);
+      }
+      table = t;
+      var over = !root.hidden && root.scrollWidth > root.clientWidth + 1;
+      bar.hidden = !over;
+      root.classList.toggle('hbar-on', over);
+      if (!over) return;
+      inner.style.width = root.scrollWidth + 'px';
+      var off = 0;
+      abars.forEach(function (a) { if (!a.hidden && a.offsetParent !== null) off = Math.max(off, a.offsetHeight); });
+      bar.style.bottom = off + 'px';
+      if (bar.scrollLeft !== root.scrollLeft) bar.scrollLeft = root.scrollLeft;
+    }
+
+    bar.addEventListener('scroll', function () {
+      if (root.scrollLeft !== bar.scrollLeft) root.scrollLeft = bar.scrollLeft;
+    });
+    root.addEventListener('scroll', function () {
+      if (bar.scrollLeft !== root.scrollLeft) bar.scrollLeft = root.scrollLeft;
+    });
+
+    root._hbar = {update: update};
+    return root._hbar;
   }
 
   // Ctrl+A poza polami tekstowymi zaznacza wiersze widocznej tabeli

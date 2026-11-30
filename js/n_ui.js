@@ -578,6 +578,8 @@
       setOpen(sec, !!open[sec.dataset.sec]);
     });
 
+    allToggle(root, setOpen);
+
     var hash = location.hash.replace('#', '');
     if (hash) {
       var target = root.querySelector('.sec[data-sec="' + hash + '"]');
@@ -594,6 +596,33 @@
         return sec;
       }
     };
+  }
+
+  // allToggle - "Rozwiń wszystko / Zwiń wszystko" nad harmonijką, gdy ma
+  // co najmniej trzy rozwijane sekcje
+  function allToggle(root, setOpen) {
+    var secs = root.querySelector('.secs');
+    if (!secs || root.querySelector('.secs-all')) return;
+    var list = Array.prototype.filter.call(secs.querySelectorAll('.sec'), function (sec) {
+      return sec.querySelector('.sec-b');
+    });
+    if (list.length < 3) return;
+
+    var bar = document.createElement('div');
+    bar.className = 'secs-all';
+    [['common.expand_all', true], ['common.collapse_all', false]].forEach(function (b) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'link';
+      btn.textContent = t(b[0]);
+      btn.addEventListener('click', function () {
+        list.forEach(function (sec) {
+          if (sec.classList.contains('open') !== b[1]) setOpen(sec, b[1]);
+        });
+      });
+      bar.appendChild(btn);
+    });
+    secs.parentNode.insertBefore(bar, secs);
   }
 
   // --- walidacja pól na stronach gościa ------------------------------------

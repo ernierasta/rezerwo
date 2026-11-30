@@ -971,6 +971,17 @@ textarea.inp {
   border-top: 1px solid var(--line);
 }
 
+.secs-all {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.secs-all + .secs {
+  margin-top: 6px;
+}
+
 .sec {
   border-bottom: 1px solid var(--line);
 }
@@ -1795,6 +1806,31 @@ textarea.inp {
 .res-layout .tbl td.wrap {
   white-space: normal;
   min-width: 170px;
+}
+
+.tbl-wrap {
+  min-width: 0;
+}
+
+.wide.hbar-on {
+  scrollbar-width: none;
+}
+.wide.hbar-on::-webkit-scrollbar {
+  display: none;
+}
+
+.tbl-hbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  min-height: 12px;
+}
+.tbl-hbar > div {
+  height: 1px;
 }
 
 .detail-pane {

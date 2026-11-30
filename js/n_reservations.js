@@ -123,6 +123,33 @@
     }).join(' · ');
   }
 
+  // addonsText - dodatki zamówienia jednym tekstem do kolumny tabeli:
+  // "2× Obiad · Kolacja · Rodziny: Kowalscy, Rusnokowie"
+  function addonsText(r) {
+    var id = r.orderID || r.order_id || 0;
+    if (!id) return '';
+    var parts = ((data.addons && data.addons[id]) || []).map(function (it) {
+      return (it.amount > 1 ? it.amount + '× ' : '') + it.description;
+    });
+    ((data.answers && data.answers[id]) || []).forEach(function (a) {
+      var v = (a.values || []).join(', ');
+      if (v) parts.push(a.label + ': ' + v);
+    });
+    return parts.join(' · ');
+  }
+
+  function addonsColumn() {
+    return {key: 'addons', label: RZ.t('addons.in_order'), text: addonsText,
+      render: function (r) { return document.createTextNode(addonsText(r)); },
+      cellClass: function () { return 'wrap'; }};
+  }
+
+  // kolumnę dodatków chowamy, gdy żadne zamówienie imprezy ich nie ma
+  function hasAddons() {
+    var has = function (m) { return Object.keys(m || {}).some(function (k) { return (m[k] || []).length; }); };
+    return has(data.addons) || has(data.answers);
+  }
+
   function orderColumns() {
     return [
       {key: 'person', label: RZ.t('res.person')},
@@ -130,6 +157,7 @@
       {key: 'seatCount', label: '#', type: 'num', align: 'right'},
       {key: 'status', label: RZ.t('res.status'), text: statusText, render: function (r) { return statusHTML(r.status); }},
       {key: 'price', label: RZ.t('res.amount'), type: 'num', align: 'right', text: function (r) { return money(r.price); }, render: function (r) { return money(r.price); }},
+      addonsColumn(),
       {key: 'email', label: 'e-mail'},
       {key: 'phone', label: 'tel.'},
       {key: 'ordered_date', label: RZ.t('status.ordered'), type: 'date', text: function (r) { return dateS(r.ordered_date); }, render: function (r) { return dateS(r.ordered_date); }},
@@ -146,6 +174,7 @@
         render: function (r) { return document.createTextNode((r.name + ' ' + r.surname).trim()); }},
       {key: 'status', label: RZ.t('res.status'), text: statusText, render: function (r) { return statusHTML(r.status); }},
       {key: 'price', label: RZ.t('res.amount'), type: 'num', align: 'right', text: function (r) { return money(r.price); }, render: function (r) { return money(r.price); }},
+      addonsColumn(),
       {key: 'email', label: 'e-mail'},
       {key: 'phone', label: 'tel.'},
       {key: 'ordered_date', label: RZ.t('status.ordered'), type: 'date', text: function (r) { return dateS(r.ordered_date); }, render: function (r) { return dateS(r.ordered_date); }},
@@ -189,7 +218,8 @@
       rowFilter: quickFilter,
       onSelect: updateBar,
       onRowClick: showDetail,
-      onRender: updateSum
+      onRender: updateSum,
+      autoHide: function (col) { return col.key === 'addons' && !hasAddons(); }
     });
     table.chooser(el.cols);
   }
@@ -404,6 +434,7 @@
     RZ.postJSON(api.replace('/reservations', '') + path, body, method)
       .then(function (resp) {
         if (resp.addons) data.addons = resp.addons;
+        table.setRows(currentRows());
         RZ.toast(RZ.t('common.saved'));
         showDetail(row);
       })

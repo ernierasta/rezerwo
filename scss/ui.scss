@@ -251,6 +251,16 @@ textarea.inp { min-height: 80px; }
 
 .secs { margin-top: 22px; border-top: 1px solid var(--line); }
 
+// "Rozwiń wszystko / Zwiń wszystko" nad sekcjami
+.secs-all {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 14px;
+  + .secs { margin-top: 6px; }
+}
+
 .sec {
   border-bottom: 1px solid var(--line);
 
@@ -778,6 +788,24 @@ $gh-colors: (
   .tbl { min-width: 860px; }
   .tbl td, .tbl th { white-space: nowrap; }
   .tbl td.wrap { white-space: normal; min-width: 170px; } // kolumna "Miejsca"
+}
+
+// pływający poziomy pasek przewijania tabeli (hscroll w n_table.js)
+.tbl-wrap { min-width: 0; }
+.wide.hbar-on {
+  scrollbar-width: none;                       // pasek root zastępuje .tbl-hbar
+  &::-webkit-scrollbar { display: none; }
+}
+.tbl-hbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  min-height: 12px;                            // widoczny także przy nakładanych paskach
+  > div { height: 1px; }
 }
 
 .detail-pane {

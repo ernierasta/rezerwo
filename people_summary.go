@@ -36,7 +36,9 @@ package main
 // ta część jest widoczna - bez osobnych ustawień (js/n_formpage.js). Gdy
 // widać tylko części, w których niczego nie brakuje (OKSecs), braki innych
 // części szarzeją, a podsumowanie robi się zielone z wierszem "4. klasa:
-// wszystko obsadzone".
+// wszystko obsadzone". Bez wybranej części zielone wiersze stoją między
+// brakami innych części (kolejność Ord), a zwinięte podsumowanie wymienia
+// stan każdej części - od razu widać, kto już ma komplet.
 //
 // Poziomy szczegółów: full - każda niepełna funkcja z imionami zapisanych
 // i czerwonymi wolnymi miejscami; mid - funkcja, stan i ile brakuje w jednym
@@ -65,7 +67,9 @@ const SUMDONEMAX = 8
 // SumItem - jedna funkcja (pole z jedną opcją albo liczbowe, albo opcja
 // pola wyboru z kilkoma opcjami).
 type SumItem struct {
-	Label  string
+	Label string
+	// Field - nazwa pola (klik w funkcję na stronie gościa przewija do niego)
+	Field  string
 	N      int64
 	Goal   int64
 	Miss   int64
@@ -80,7 +84,10 @@ type SumGroup struct {
 	Label string
 	// Sec - id nagłówka części (RenderField.ID); strona podświetla grupę,
 	// gdy część z warunkiem jest widoczna (wybrana klasa), js/n_formpage.js
-	Sec   string
+	Sec string
+	// Ord - numer części formularza (kolejność na stronie razem z zielonymi
+	// wierszami części bez braków)
+	Ord   int
 	Miss  int64
 	Items []SumItem
 }
@@ -119,6 +126,7 @@ type PeopleSum struct {
 type SumSec struct {
 	ID            string // RenderField.ID nagłówka
 	Label         string
+	Ord           int // numer części (jak SumGroup.Ord)
 	Filled, Total int64
 }
 
@@ -240,7 +248,7 @@ func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]s
 		ps.Empty = false
 		if headCond && cur < 0 {
 			cur = len(condSecs)
-			condSecs = append(condSecs, SumSec{ID: headID, Label: head})
+			condSecs = append(condSecs, SumSec{ID: headID, Label: head, Ord: sec})
 		}
 		goal := intOf(f["panel_goal"])
 		flabel := shortLabel(f.S("label"))
@@ -252,7 +260,7 @@ func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]s
 		opts := choiceOptions(f)
 		multi := !isPeopleNumber(f) && len(opts) > 1
 		if isPeopleNumber(f) {
-			items = append(items, SumItem{Label: flabel, N: counts[name], Names: m[""]})
+			items = append(items, SumItem{Label: flabel, Field: name, N: counts[name], Names: m[""]})
 		} else {
 			seen := map[string]bool{}
 			for _, o := range opts {
@@ -264,7 +272,7 @@ func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]s
 				if multi {
 					l = o.label
 				}
-				items = append(items, SumItem{Label: l, N: int64(len(m[o.value])), Names: m[o.value]})
+				items = append(items, SumItem{Label: l, Field: name, N: int64(len(m[o.value])), Names: m[o.value]})
 			}
 		}
 
@@ -293,7 +301,7 @@ func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]s
 			it.Pct = pct(it.N, goal)
 			it.Blanks = make([]struct{}, it.Miss)
 			if k := len(ps.Groups); k == 0 || ps.Groups[k-1].Label != glabel || ps.Groups[k-1].Sec != headID {
-				ps.Groups = append(ps.Groups, SumGroup{Label: glabel, Sec: headID})
+				ps.Groups = append(ps.Groups, SumGroup{Label: glabel, Sec: headID, Ord: sec})
 			}
 			g := &ps.Groups[len(ps.Groups)-1]
 			g.Miss += it.Miss

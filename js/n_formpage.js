@@ -950,6 +950,9 @@
       return !!(h && h.dataset.show && !h.hidden);
     }
     Array.prototype.forEach.call(root.querySelectorAll('.psum'), function (ps) {
+      // czy gość widzi którąś z części tego podsumowania (np. wybrał klasę);
+      // bez tego widać stan wszystkich części
+      var sel = Array.prototype.some.call(ps.querySelectorAll('[data-sec]'), function (e) { return seen(e.dataset.sec); });
       var any = false, ok = false, many = ps.querySelectorAll('.psum-grp').length > 1;
       Array.prototype.forEach.call(ps.querySelectorAll('.psum-grp[data-sec]'), function (g) {
         var on = seen(g.dataset.sec);
@@ -957,21 +960,64 @@
         if (on) any = true;
       });
       Array.prototype.forEach.call(ps.querySelectorAll('.psum-secok'), function (p) {
-        p.hidden = !seen(p.dataset.sec);
-        if (!p.hidden) ok = true;
+        var on = seen(p.dataset.sec);
+        p.hidden = sel && !on;
+        if (on) ok = true;
       });
-      // zwinięte (sum_fold): stan wybranych części zamiast całości
-      var cnt = false;
+      // zwinięte (sum_fold): stan wybranych części, bez wyboru wszystkich
       Array.prototype.forEach.call(ps.querySelectorAll('.psum-cnt[data-sec]'), function (c) {
-        c.hidden = !seen(c.dataset.sec);
-        if (!c.hidden) cnt = true;
+        c.hidden = sel && !seen(c.dataset.sec);
       });
-      var all = ps.querySelector('.psum-cnt[data-all]');
-      if (all) all.hidden = cnt;
+      var all = ps.querySelector('[data-all]');
+      if (all) all.hidden = sel && !!ps.querySelector('.psum-cnt[data-sec]');
       ps.classList.toggle('has-on', any && many);
       ps.classList.toggle('sec-ok', ok && !any);
     });
   }
+
+  // Klik w rozwiniętym podsumowaniu: funkcja przewija do swojego pola, nazwa
+  // części (klasy) albo jej zielony wiersz - do nagłówka części. Niewidoczną
+  // część najpierw wybiera: zaznacza klasę w polu, od którego zależy.
+  function showSection(id) {
+    var h = form.querySelector('.ff-header[data-sec="' + id + '"]');
+    if (!h || !h.hidden || !h.dataset.show) return h;
+    var c;
+    try { c = JSON.parse(h.dataset.show); } catch (e) { return h; }
+    var ff = c && form.querySelector('.ff[data-name="' + CSS.escape(c.field) + '"]');
+    if (!ff || ff.hidden || !c.values || !c.values.length) return h;
+    var sel = ff.querySelector('select');
+    if (sel) {
+      sel.value = c.values[0];
+      sel.dispatchEvent(new Event('input', {bubbles: true}));
+      sel.dispatchEvent(new Event('change', {bubbles: true}));
+    } else {
+      var inp = Array.prototype.find.call(ff.querySelectorAll('input[type="checkbox"], input[type="radio"]'), function (i) {
+        return c.values.indexOf(i.value) >= 0;
+      });
+      if (inp && !inp.checked) inp.click(); // input + change: warunki, szkic
+    }
+    return h;
+  }
+
+  function goTo(el) {
+    if (!el || el.hidden) return;
+    // nagłówek części na górę (cała sekcja pod nim), pole na środek
+    el.scrollIntoView({behavior: 'smooth', block: el.classList.contains('ff-header') ? 'start' : 'center'});
+    el.classList.remove('psum-flash');
+    void el.offsetWidth; // animacja od nowa przy kolejnym kliknięciu
+    el.classList.add('psum-flash');
+    setTimeout(function () { el.classList.remove('psum-flash'); }, 1800);
+  }
+
+  root.classList.add('psum-nav');
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest('.psum [data-go], .psum .psum-g, .psum .psum-secok');
+    if (!t) return;
+    var sec = t.closest('[data-sec]');
+    var h = sec ? showSection(sec.dataset.sec) : null;
+    var ff = t.dataset.go ? form.querySelector('.ff[data-name="' + CSS.escape(t.dataset.go) + '"]') : null;
+    goTo(ff && !ff.hidden ? ff : h);
+  });
 
   // panel informacyjny na telefonie zwinięty, żeby formularz był od razu widać
   // (z podsumowaniem braków zostaje otwarty - to ono ma być widać)

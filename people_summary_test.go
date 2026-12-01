@@ -92,7 +92,7 @@ func TestPeopleSumRender(t *testing.T) {
 	rows := BuildRenderRows(defs, "")
 	AttachPeopleSums(rows, defs, lists, nil, false)
 	html := renderPeopleSums("pl", "", rows)["f0"]
-	for _, want := range []string{"Gdzie <b>brakuje</b>", "<li>Jan &lt;Nowak&gt;</li>", `class="fpl-slot"`, "Brakuje jeszcze: 2", "<span>Dyżury</span>"} {
+	for _, want := range []string{"Gdzie <b>brakuje</b>", "<li>Jan &lt;Nowak&gt;</li>", `class="fpl-slot"`, "Brakuje jeszcze: 2", `<span data-go="dyzur">Dyżury</span>`} {
 		if !strings.Contains(html, want) {
 			t.Errorf("psum without %q:\n%s", want, html)
 		}
@@ -201,7 +201,7 @@ func TestPeopleSumOKSections(t *testing.T) {
 	rows := BuildRenderRows(defs, "")
 	AttachPeopleSums(rows, defs, lists, nil, false)
 	html := renderPeopleSums("pl", "", rows)["f1"]
-	for _, want := range []string{`class="psum-secok" data-sec="f4" hidden>✓ 4. klasa: wszystko obsadzone`, "✓ Mamy już: Bufet, Kasa", `class="psum-grp" data-sec="f2"`} {
+	for _, want := range []string{`class="psum-secok" data-sec="f4" style="--o: 2">✓ 4. klasa: wszystko obsadzone`, "✓ Mamy już: Bufet, Kasa", `class="psum-grp" data-sec="f2" style="--o: 1"`} {
 		if !strings.Contains(html, want) {
 			t.Errorf("psum without %q:\n%s", want, html)
 		}
@@ -231,8 +231,9 @@ func TestPeopleSumFold(t *testing.T) {
 	rows := BuildRenderRows(defs, "")
 	AttachPeopleSums(rows, defs, lists, nil, false)
 	html := renderPeopleSums("pl", "", rows)["f1"]
-	for _, want := range []string{`<details class="psum-det">`, `data-all>obsadzono 2 / 3</b>`,
-		`class="psum-cnt ok" data-sec="f4" hidden>Klasa 4: obsadzono 1 / 1`, "Klasa 4: mamy komplet", `class="psum-arr"`} {
+	for _, want := range []string{`<details class="psum-det">`, `class="psum-tot" data-all>obsadzono 2 / 3</b>`,
+		`class="psum-cnt" data-sec="f2"><span>Klasa 3</span><b>1 / 2</b>`,
+		`class="psum-cnt ok" data-sec="f4"><span>Klasa 4</span><b>✓ 1 / 1</b>`, "Klasa 4: mamy komplet", `class="psum-arr"`} {
 		if !strings.Contains(html, want) {
 			t.Errorf("folded psum without %q:\n%s", want, html)
 		}

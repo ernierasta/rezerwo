@@ -105,8 +105,9 @@
   {{if .Fold}}{{/* zwinięte: wiersz obsadzono / łącznie, przy wybranej części jej stan (markSumGroups) */}}
   <details class="psum-det">
     <summary class="psum-line">{{with .Title}}<span class="psum-t">{{.}}</span>{{end}}
-      <span class="psum-cnts"><b class="psum-cnt{{if eq .Filled .Total}} ok{{end}}" data-all>{{T "gform.sum_count" .Filled .Total}}</b>{{range .Secs}}<b class="psum-cnt{{if eq .Filled .Total}} ok{{end}}" data-sec="{{.ID}}" hidden>{{with .Label}}{{.}}: {{end}}{{T "gform.sum_count" .Filled .Total}}</b>{{end}}</span>
+      <b class="psum-tot{{if eq .Filled .Total}} ok{{end}}" data-all>{{T "gform.sum_count" .Filled .Total}}</b>
       <i class="psum-arr" aria-hidden="true"></i>
+      {{with .Secs}}<span class="psum-secs">{{range .}}<span class="psum-cnt{{if eq .Filled .Total}} ok{{end}}" data-sec="{{.ID}}"><span>{{.Label}}</span><b>{{if eq .Filled .Total}}✓ {{end}}{{.Filled}} / {{.Total}}</b></span>{{end}}</span>{{end}}
     </summary>
     <div class="psum-body">{{template "psumbody" .}}</div>
   </details>
@@ -116,23 +117,23 @@
 
 {{define "psumbody"}}{{$many := gt (len .Groups) 1}}
   <p class="psum-h">{{if not .Fold}}{{with .Title}}<span class="psum-t">{{.}}</span>{{end}}{{end}}{{if .Miss}}<b class="psum-miss">{{T "gform.sum_missing" .Miss}}</b>{{else}}<b class="psum-all">✓ {{with .AllLabel}}{{.}}{{else}}{{T "gform.sum_all"}}{{end}}</b>{{end}}</p>
-  {{range .OKSecs}}<p class="psum-secok" data-sec="{{.ID}}" hidden>✓ {{with .Label}}{{.}}: {{end}}{{with $.AllLabel}}{{.}}{{else}}{{T "gform.sum_all"}}{{end}}</p>{{end}}
+  {{range .OKSecs}}<p class="psum-secok" data-sec="{{.ID}}" style="--o: {{.Ord}}">✓ {{with .Label}}{{.}}: {{end}}{{with $.AllLabel}}{{.}}{{else}}{{T "gform.sum_all"}}{{end}}</p>{{end}}
   {{range .Groups}}
-  <div class="psum-grp"{{with .Sec}} data-sec="{{.}}"{{end}}>
+  <div class="psum-grp"{{with .Sec}} data-sec="{{.}}"{{end}}{{with .Ord}} style="--o: {{.}}"{{end}}>
     {{if and $many .Label}}<p class="psum-g">{{.Label}}</p>{{end}}
     {{if eq $.Level "full"}}
     {{range .Items}}
     <div class="psum-row">
-      <p class="psum-fn"><span>{{.Label}}</span> <b>{{.N}} / {{.Goal}}</b></p>
+      <p class="psum-fn"><span data-go="{{.Field}}">{{.Label}}</span> <b>{{.N}} / {{.Goal}}</b></p>
       <ul class="fpl-ul">{{range .Names}}<li>{{.}}</li>{{end}}{{range .Blanks}}<li class="fpl-slot">{{T "gform.people_free"}}</li>{{end}}</ul>
     </div>
     {{end}}
     {{else if eq $.Level "mid"}}
     <ul class="psum-list">
-      {{range .Items}}<li><span class="psum-fn">{{.Label}}</span><i class="psum-bar"><i style="width:{{.Pct}}%"></i></i><span class="psum-n">{{.N}} / {{.Goal}}</span><b class="psum-k">−{{.Miss}}</b></li>{{end}}
+      {{range .Items}}<li><span class="psum-fn" data-go="{{.Field}}">{{.Label}}</span><i class="psum-bar"><i style="width:{{.Pct}}%"></i></i><span class="psum-n">{{.N}} / {{.Goal}}</span><b class="psum-k">−{{.Miss}}</b></li>{{end}}
     </ul>
     {{else}}
-    <p class="psum-chips">{{range .Items}}<span class="psum-chip">{{.Label}} <b>{{.Miss}}</b></span>{{end}}</p>
+    <p class="psum-chips">{{range .Items}}<span class="psum-chip" data-go="{{.Field}}">{{.Label}} <b>{{.Miss}}</b></span>{{end}}</p>
     {{end}}
   </div>
   {{end}}

@@ -3106,16 +3106,22 @@ ul.sum-list {
 
   // gość widzi tylko części, w których niczego nie brakuje (np. wybrana
   // 4. klasa, markSumGroups): zielony wiersz, braki innych części szare
+  // bez wybranej części stoi na swoim miejscu między brakami (order)
   .psum-secok {
     font-weight: 600;
     color: var(--ok-ink);
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ok-ink) 12%, transparent);
     &[hidden] { display: none; }
   }
+  .psum-grp, .psum-secok { order: var(--o, 0); }
+  .psum-done { order: 10000; }
   &.sec-ok {
     border-color: color-mix(in srgb, var(--ok-ink) 35%, transparent);
     border-left-color: var(--ok-ink);
     background: color-mix(in srgb, var(--ok-ink) 8%, var(--surface));
-    .psum-secok { font-size: 15px; }
+    .psum-secok { font-size: 15px; order: 0; background: none; padding: 0; }
     .psum-miss, .psum-grp { filter: grayscale(1); opacity: .45; }
   }
 
@@ -3139,14 +3145,41 @@ ul.sum-list {
     gap: 4px 12px;
     .psum-t { font-size: 15px; }
   }
-  .psum-cnts { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; margin-left: auto; }
-  .psum-cnt {
+  .psum-tot {
+    margin-left: auto;
     font-size: 14px;
     font-weight: 600;
     color: var(--danger-ink);
     white-space: nowrap;
     &.ok { color: var(--ok-ink); }
     &.ok::before { content: "✓ "; }
+    &[hidden] { display: none; }
+  }
+  // stan każdej części (bez wybranej klasy wszystkie, potem tylko wybrane):
+  // kto ma komplet, ma zielony wiersz
+  .psum-secs {
+    flex-basis: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 4px;
+  }
+  .psum-cnt {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--danger-soft) 55%, transparent);
+    b { color: var(--danger-ink); font-weight: 600; white-space: nowrap; }
+    &.ok {
+      background: color-mix(in srgb, var(--ok-ink) 13%, transparent);
+      color: var(--ok-ink);
+      font-weight: 600;
+      b { color: var(--ok-ink); }
+    }
     &[hidden] { display: none; }
   }
   .psum-arr {
@@ -3161,6 +3194,9 @@ ul.sum-list {
     flex: none;
   }
   .psum-det[open] .psum-arr { transform: rotate(45deg); }
+  .psum-tot[hidden] + .psum-arr { margin-left: auto; }
+  // rozwinięte: pełne podsumowanie zamiast wierszy części
+  .psum-det[open] .psum-secs { display: none; }
   .psum-line:hover .psum-arr { border-color: var(--ink); }
   .psum-body {
     display: flex;
@@ -3172,6 +3208,19 @@ ul.sum-list {
   }
 }
 .psum .fpl-ul li { @include person-pill; }
+// strona gościa (js/n_formpage.js): funkcja i nazwa części są klikalne -
+// przewijają do pola albo nagłówka (i zaznaczają klasę)
+.psum-nav .psum {
+  [data-go], .psum-grp[data-sec] > .psum-g, .psum-secok { cursor: pointer; }
+  [data-go]:hover, .psum-grp[data-sec] > .psum-g:hover, .psum-secok:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .psum-chip[data-go]:hover { text-decoration: none; border-color: var(--danger-ink); }
+}
+@keyframes psum-flash {
+  0%, 40% { box-shadow: 0 0 0 3px var(--danger-line); background-color: color-mix(in srgb, var(--danger-soft) 70%, transparent); }
+  100% { box-shadow: 0 0 0 3px transparent; background-color: transparent; }
+}
+.ff.psum-flash { animation: psum-flash 1.8s ease-out; border-radius: 8px; }
+.psum-nav .ff-header { scroll-margin-top: 16px; }
 // podsumowanie w panelu z prawej (sum_place "panel"): kotwica w formularzu
 // niewidoczna, a wiersz z samą kotwicą nie robi odstępu
 .ff-psum-anchor { display: none !important; }

@@ -104,18 +104,23 @@ func adminOwned[T any](w http.ResponseWriter, r *http.Request, db *DB, cs *sessi
 // nTemplate parsuje szablon strony razem z nowym layoutem i funkcjami języka.
 // nTemplate - szablon panelu; manager = zalogowany jest menedżerem (bez
 // linku "Dostęp" w górnym pasku).
-func nTemplate(lang string, manager bool, files ...string) (*template.Template, error) {
+func nTemplate(lang string, login Login, files ...string) (*template.Template, error) {
 	all := append([]string{}, files...)
 	all = append(all, "tmpl/n_base.html")
 	name := strings.TrimPrefix(files[0], "tmpl/")
 	return template.New(name).Funcs(TmplFuncs(lang)).
-		Funcs(template.FuncMap{"manager": func() bool { return manager }}).
+		Funcs(template.FuncMap{
+			"manager": func() bool { return login.Manager },
+			"super":   func() bool { return isSuper(login) },
+			// superFrom - superadmin zalogowany jako organizacja (pasek z powrotem)
+			"superFrom": func() string { return login.SuperFrom },
+		}).
 		ParseFiles(all...)
 }
 
 // nRender - strona panelu; zalogowanego bierze z requestLogin(r).
 func nRender(w http.ResponseWriter, r *http.Request, lang string, vars interface{}, files ...string) {
-	t, err := nTemplate(lang, requestLogin(r).Manager, files...)
+	t, err := nTemplate(lang, requestLogin(r), files...)
 	if err != nil {
 		log.Printf("admin_ui: template parse %v: %v", files, err)
 		http.Error(w, "template error", http.StatusInternalServerError)

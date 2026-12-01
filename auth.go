@@ -253,6 +253,9 @@ type Login struct {
 	// Access - poziom wybranych imprez i formularzy (accessKey -> level),
 	// tylko gdy !AllAccess
 	Access map[string]string
+	// SuperFrom - e-mail superadmina zalogowanego jako ta organizacja
+	// (super_ui.go, "zaloguj się jako"); "" = zwykłe logowanie
+	SuperFrom string
 }
 
 // sessionLogin sprawdza sesję w bazie - bez przekierowań. Menedżer musi
@@ -291,5 +294,6 @@ func sessionLogin(r *http.Request, db *DB, cs *sessions.CookieStore) (Login, boo
 	if err != nil {
 		return Login{}, false
 	}
-	return Login{User: u, Email: email}, true
+	asSuper, _ := session.Values[SESSASSUPER].(string)
+	return Login{User: u, Email: email, SuperFrom: asSuper}, true
 }

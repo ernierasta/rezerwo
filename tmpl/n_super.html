@@ -1,0 +1,62 @@
+{{define "body"}}
+<div class="doc start" id="super">
+  <div class="dh"><h3>{{T "super.title"}}</h3></div>
+  <p class="dsub">{{T "super.hint"}}</p>
+
+  <h4>{{T "super.orgs"}}
+    <button class="btn sm" id="new-org" type="button">{{T "super.new"}}</button>
+  </h4>
+  <div class="rows accounts orgs">
+    {{range .Orgs}}
+    <a class="row" href="#o{{.ID}}" data-id="{{.ID}}" data-email="{{.Email}}" data-url="{{.URL}}"
+      data-organization="{{.Organization}}" data-name="{{.Name}}" data-surname="{{.Surname}}"
+      data-phone="{{.Phone}}" data-alt_email="{{.AltEmail}}">
+      <span>{{if .Organization}}{{.Organization}}{{else}}<i class="muted">{{T "super.no_org_name"}}</i>{{end}}
+        <small class="muted">/{{.URL}}{{if .SharedURL}} · {{T "super.shared"}}{{end}}</small></span>
+      <small class="muted">{{.Email}}{{if .AltEmail}} · {{.AltEmail}}{{end}}{{if or .Name .Surname}} · {{.Name}} {{.Surname}}{{end}}{{if .Phone}} · {{.Phone}}{{end}}</small>
+      <small class="muted">{{TN "count.event" .Events}}, {{TN "count.form" .Forms}}, {{TN "count.manager" .Managers}}</small>
+    </a>
+    {{else}}
+    <div class="empty">{{T "super.none"}}</div>
+    {{end}}
+  </div>
+
+  <form class="manager-form" id="org-form" novalidate hidden>
+    <h4 data-new="{{T "super.new"}}" data-edit="{{T "super.edit"}}"></h4>
+    <div class="grid2">
+      <div class="f"><label for="o-organization">{{T "super.organization"}}</label>
+        <input class="inp" id="o-organization" name="organization" autocomplete="off"></div>
+      <div class="f"><label for="o-url">{{T "super.url"}}</label>
+        <input class="inp" id="o-url" name="url" autocomplete="off" spellcheck="false" placeholder="pzkokarwina">
+        <small data-new="{{T "super.url_hint"}}" data-edit="{{T "super.url_change"}}"></small></div>
+      <div class="f"><label for="o-email">{{T "super.email"}}</label>
+        <input class="inp" id="o-email" name="email" autocomplete="off" spellcheck="false">
+        <small data-new="{{T "super.email_hint"}}" data-edit="{{T "super.email_change"}}"></small></div>
+      <div class="f"><label for="o-password">{{T "managers.password"}}</label>
+        <div class="pass-row">
+          <input class="inp" id="o-password" name="password" autocomplete="new-password" spellcheck="false">
+          <button class="btn quiet sm" type="button" id="o-generate">{{T "managers.generate"}}</button>
+        </div>
+        <small data-new="{{T "super.password_hint"}}" data-edit="{{T "super.password_keep"}}"></small></div>
+      <div class="f"><label for="o-alt_email">{{T "managers.alt_email"}}</label>
+        <input class="inp" id="o-alt_email" name="alt_email" autocomplete="off" spellcheck="false">
+        <small>{{T "super.alt_hint"}}</small></div>
+      <div class="f"><label for="o-phone">{{T "super.phone"}}</label>
+        <input class="inp" id="o-phone" name="phone" autocomplete="off"></div>
+      <div class="f"><label for="o-name">{{T "super.name"}}</label>
+        <input class="inp" id="o-name" name="name" autocomplete="off"></div>
+      <div class="f"><label for="o-surname">{{T "super.surname"}}</label>
+        <input class="inp" id="o-surname" name="surname" autocomplete="off"></div>
+    </div>
+    <div class="sec-f">
+      <button class="btn" type="submit">{{T "common.save"}}</button>
+      <button class="btn quiet" type="button" id="o-cancel">{{T "common.cancel"}}</button>
+      <small class="msg"></small>
+      <button class="btn quiet" type="button" id="o-login-as" style="margin-left:auto" title="{{T "super.as_hint"}}">{{T "super.as_login"}}</button>
+    </div>
+  </form>
+</div>
+{{end}}
+{{define "scripts"}}
+<script src="{{asset "/js/n_super.js"}}"></script>
+{{end}}

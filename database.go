@@ -453,7 +453,7 @@ func (db *DB) MustConnect() {
 }
 
 func (db *DB) UserAdd(user *User) (int64, error) {
-	ret, err := db.DB.NamedExec(`INSERT INTO users (email, url, passwd, name, surname, organization) VALUES (:email, :url, :passwd, :name, :surname, :organization)`, user)
+	ret, err := db.DB.NamedExec(`INSERT INTO users (email, url, passwd, name, surname, organization, phone, alt_email) VALUES (:email, :url, :passwd, :name, :surname, :organization, :phone, :alt_email)`, user)
 	if err != nil {
 		return -1, err
 	}
@@ -1322,6 +1322,50 @@ func (db *DB) LoginEmailTaken(email string, exceptID int64) (bool, error) {
 	err := db.DB.Get(&n, `SELECT (SELECT count(*) FROM users WHERE email=$1 COLLATE NOCASE)
 	+ (SELECT count(*) FROM admins WHERE email=$1 COLLATE NOCASE AND id<>$2)`, email, exceptID)
 	return n > 0, err
+}
+
+// OrgSummary - organizacja na liście superadmina (super_ui.go) z liczbą
+// imprez, formularzy i menedżerów.
+type OrgSummary struct {
+	User
+	Events   int64 `db:"n_events"`
+	Forms    int64 `db:"n_forms"`
+	Managers int64 `db:"n_managers"`
+}
+
+// OrgSummaryGetAll - wszystkie organizacje, najnowsze na końcu.
+func (db *DB) OrgSummaryGetAll() ([]OrgSummary, error) {
+	oo := []OrgSummary{}
+	err := db.DB.Select(&oo, `SELECT u.*,
+	(SELECT count(*) FROM events e WHERE e.users_id_fk=u.id) AS n_events,
+	(SELECT count(*) FROM formtemplates f WHERE f.users_id_fk=u.id AND coalesce(f.kind,'')<>$2) AS n_forms,
+	(SELECT count(*) FROM admins a WHERE a.users_id_fk=u.id AND a.type=$1) AS n_managers
+	FROM users u ORDER BY u.id`, MANAGER, ADDONSKIND)
+	return oo, err
+}
+
+// OrgLoginEmailTaken - jak LoginEmailTaken, ale przy zmianie konta
+// organizacji exceptUserID (users.id) się nie liczy.
+func (db *DB) OrgLoginEmailTaken(email string, exceptUserID int64) (bool, error) {
+	n := 0
+	err := db.DB.Get(&n, `SELECT (SELECT count(*) FROM users WHERE email=$1 COLLATE NOCASE AND id<>$2)
+	+ (SELECT count(*) FROM admins WHERE email=$1 COLLATE NOCASE)`, email, exceptUserID)
+	return n > 0, err
+}
+
+// UserURLCount - ile organizacji poza exceptID ma adres url (users.url nie
+// jest UNIQUE, w starych danych zdarza się wspólny).
+func (db *DB) UserURLCount(url string, exceptID int64) (int64, error) {
+	var n int64
+	err := db.DB.Get(&n, `SELECT count(*) FROM users WHERE url=$1 COLLATE NOCASE AND id<>$2`, url, exceptID)
+	return n, err
+}
+
+// UserSuperMod - zmiana danych organizacji przez superadmina (z hasłem).
+func (db *DB) UserSuperMod(u *User) error {
+	_, err := db.DB.NamedExec(`UPDATE users SET email=:email, url=:url, passwd=:passwd, name=:name, surname=:surname,
+	organization=:organization, phone=:phone, alt_email=:alt_email WHERE id=:id`, u)
+	return err
 }
 
 func (db *DB) NoteAdd(note string) (int64, error) {

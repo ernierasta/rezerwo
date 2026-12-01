@@ -64,6 +64,20 @@ body.n {
 
 // --- pasek górny -----------------------------------------------------------
 
+// superadmin zalogowany jako organizacja (super_ui.go)
+.as-super {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding: 6px 24px;
+  background: var(--danger-ink);
+  color: #fff;
+  font-size: 14px;
+  .btn { background: #fff; color: var(--danger-ink); border-color: #fff; }
+}
+
 .topbar {
   display: flex;
   align-items: center;

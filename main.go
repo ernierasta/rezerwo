@@ -26,6 +26,7 @@ func main() {
 	conf.Read("config.toml")
 
 	cookieStore := sessions.NewCookieStore(conf.AuthenticationKey, conf.EncryptionKey)
+	SetSuperAdmins(conf.SuperAdmins)
 	SetSignKey(conf.AuthenticationKey)          // linki podziękowania/poprawiania przeżyją restart
 	cookieStore.Options = sessionOptions(false) // 2 godziny, patrz auth.go
 
@@ -86,6 +87,11 @@ func main() {
 	rtr.HandleFunc("/api/accounts/{id:[0-9]+}", AccountSaveAPI(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/api/accounts/{id:[0-9]+}", AccountDeleteAPI(db, cookieStore)).Methods("DELETE")
 	rtr.HandleFunc("/admin/managers", ManagersPage(db, cookieStore))
+	rtr.HandleFunc("/admin/super", SuperPage(db, cookieStore))
+	rtr.HandleFunc("/api/super/orgs", SuperOrgCreateAPI(db, cookieStore)).Methods("POST")
+	rtr.HandleFunc("/api/super/orgs/{id:[0-9]+}", SuperOrgSaveAPI(db, cookieStore)).Methods("POST")
+	rtr.HandleFunc("/api/super/orgs/{id:[0-9]+}/login", SuperLoginAsAPI(db, cookieStore)).Methods("POST")
+	rtr.HandleFunc("/admin/super/return", SuperReturn(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/api/org/altemail", OrgAltEmailAPI(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/api/managers", ManagerCreateAPI(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/api/managers/{id:[0-9]+}", ManagerSaveAPI(db, cookieStore)).Methods("POST")

@@ -18,6 +18,8 @@ type Settings struct {
 	MailServer              string
 	MailPort                int64
 	MailIgnoreCert          bool
+	// SuperAdmins - e-maile loginów z dostępem do /admin/super (super_ui.go)
+	SuperAdmins []string
 }
 
 func SettingsNew() *Settings {

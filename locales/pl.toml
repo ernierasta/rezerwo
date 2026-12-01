@@ -227,7 +227,7 @@ err_required_title = "Brakuje wymaganych danych"
 req_from = "Przy zamówieniu od %d miejsc to pole jest wymagane."
 
 [guest]
-free_seats = "wolne miejsca"
+free_seats = "wolne"
 your_seats = "Twoje miejsca"
 nothing_selected = "Wybierz miejsca na planie sali."
 sold_out = "Wszystkie miejsca są już zajęte."
@@ -256,6 +256,11 @@ no_event_title = "Nie ma teraz otwartej rezerwacji"
 no_event = "Organizator nie ma teraz otwartej żadnej imprezy. Prosimy zajrzeć później albo skontaktować się z organizatorem."
 no_rooms_title = "Brak sal dla tej imprezy"
 no_rooms = "Organizator nie przypisał jeszcze sali do tej imprezy. Prosimy zajrzeć później."
+
+[guest.now_unavailable]
+one = "%d niedostępne"
+few = "%d niedostępne"
+many = "%d niedostępne"
 
 [mail]
 form = "Formularz"

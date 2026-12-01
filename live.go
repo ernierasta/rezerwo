@@ -61,6 +61,7 @@ type liveRoom struct {
 	ID    int64      `json:"id"`
 	Free  int        `json:"free"`
 	Total int        `json:"total"`
+	Off   int64      `json:"off"`
 	Seats []liveSeat `json:"seats"`
 }
 
@@ -103,7 +104,7 @@ func GuestRoomLiveAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWrit
 		}{Rooms: []liveRoom{}}
 		for _, room := range rooms {
 			gr := guestRoom(db, room, event, lng)
-			lr := liveRoom{ID: gr.RoomID, Free: gr.SeatsFree, Total: gr.SeatsTotal, Seats: []liveSeat{}}
+			lr := liveRoom{ID: gr.RoomID, Free: gr.SeatsFree, Total: gr.SeatsTotal, Off: gr.SeatsDisabled, Seats: []liveSeat{}}
 			for _, c := range gr.Chairs {
 				lr.Seats = append(lr.Seats, liveSeat{N: c.Number, S: c.Status, St: c.State, T: c.Title})
 			}

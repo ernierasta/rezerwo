@@ -225,7 +225,7 @@ err_required_title = "Chybí povinné údaje"
 req_from = "Při objednávce od %d míst je toto pole povinné."
 
 [guest]
-free_seats = "volná místa"
+free_seats = "volná"
 your_seats = "Vaše místa"
 nothing_selected = "Vyberte místa v plánu sálu."
 sold_out = "Všechna místa jsou již obsazena."
@@ -254,6 +254,11 @@ no_event_title = "Rezervace teď neprobíhá"
 no_event = "Pořadatel teď nemá otevřenou žádnou akci. Podívejte se prosím později nebo se ozvěte pořadateli."
 no_rooms_title = "K akci nejsou přiřazeny sály"
 no_rooms = "Pořadatel zatím k této akci nepřiřadil sál. Podívejte se prosím později."
+
+[guest.now_unavailable]
+one = "%d nedostupná"
+few = "%d nedostupná"
+many = "%d nedostupná"
 
 [mail]
 form = "Formulář"

@@ -31,7 +31,7 @@
           <button class="btn quiet sm" data-zoom="in" aria-label="{{T "guest.zoom_in"}}">+</button>
           <button class="btn quiet sm" data-zoom="reset">{{T "guest.zoom_reset"}}</button>
           <span class="pan-hint">{{T "guest.pan_hint"}}</span>
-          <span class="free num"><span data-free>{{$r.SeatsFree}}</span>/<span data-total>{{$r.SeatsTotal}}</span> {{T "guest.free_seats"}}</span>
+          <span class="free num"><span data-free>{{$r.SeatsFree}}</span>/<span data-active>{{$r.SeatsActive}}</span> {{T "guest.free_seats"}}<span data-off{{if not $r.SeatsDisabled}} hidden{{end}}> ({{TN "guest.now_unavailable" $r.SeatsDisabled}})</span></span>
         </div>
         <svg viewBox="0 0 {{$r.Width}} {{$r.Height}}" role="img" aria-label="{{$r.Name}}">
           {{range $r.Objects}}

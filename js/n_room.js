@@ -404,8 +404,12 @@
       document.querySelectorAll('[data-room="' + room.id + '"] [data-free]').forEach(function (el) {
         RZ.setText(el, String(room.free));
       });
-      document.querySelectorAll('[data-room="' + room.id + '"] [data-total]').forEach(function (el) {
-        RZ.setText(el, String(room.total));
+      document.querySelectorAll('[data-room="' + room.id + '"] [data-active]').forEach(function (el) {
+        RZ.setText(el, String(room.total - (room.off || 0)));
+      });
+      document.querySelectorAll('[data-room="' + room.id + '"] [data-off]').forEach(function (el) {
+        el.hidden = !room.off;
+        if (room.off) RZ.setText(el, ' (' + RZ.tN('guest.now_unavailable', room.off) + ')');
       });
     });
 

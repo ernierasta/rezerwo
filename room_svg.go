@@ -48,19 +48,24 @@ type svgFurniture struct {
 
 // svgRoom to sala gotowa do narysowania.
 type svgRoom struct {
-	RoomID     int64
-	Name       string
-	Width      int64
-	Height     int64
-	Tables     []svgFurniture
-	Chairs     []svgFurniture
-	Objects    []svgFurniture
-	Labels     []svgFurniture
-	SeatsFree  int
-	SeatsTotal int
-	Banner     template.HTML
-	Desc       template.HTML
+	RoomID        int64
+	Name          string
+	Width         int64
+	Height        int64
+	Tables        []svgFurniture
+	Chairs        []svgFurniture
+	Objects       []svgFurniture
+	Labels        []svgFurniture
+	SeatsFree     int
+	SeatsTotal    int
+	SeatsDisabled int64 // teraz niedostępne (wyłączone przez admina lub zablokowane)
+	Banner        template.HTML
+	Desc          template.HTML
 }
+
+// SeatsActive - miejsca, które można teraz zarezerwować lub są zajęte
+// (wszystkie bez niedostępnych).
+func (r svgRoom) SeatsActive() int { return r.SeatsTotal - int(r.SeatsDisabled) }
 
 // tableLen liczy długość stołu dla danej liczby miejsc, tak jak $table-N
 // w scss/variables.scss: połowa krzeseł wzdłuż stołu, z przerwami między nimi.
@@ -284,8 +289,11 @@ func buildSVGRoom(db *DB, room Room, event Event) svgRoom {
 		})
 
 		out.SeatsTotal++
-		if status == "free" {
+		switch status {
+		case "free":
 			out.SeatsFree++
+		case "disabled":
+			out.SeatsDisabled++
 		}
 	}
 

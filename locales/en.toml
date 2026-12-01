@@ -225,7 +225,7 @@ err_required_title = "Required details missing"
 req_from = "This field is required when ordering %d or more seats."
 
 [guest]
-free_seats = "free seats"
+free_seats = "free"
 your_seats = "Your seats"
 nothing_selected = "Pick seats in the room plan."
 sold_out = "All seats are already taken."
@@ -254,6 +254,10 @@ no_event_title = "No reservations open right now"
 no_event = "The organizer has no open event at the moment. Please come back later or contact the organizer."
 no_rooms_title = "No rooms for this event"
 no_rooms = "The organizer has not assigned a room to this event yet. Please come back later."
+
+[guest.now_unavailable]
+one = "%d unavailable"
+other = "%d unavailable"
 
 [mail]
 form = "Form"

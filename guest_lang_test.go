@@ -249,8 +249,8 @@ func TestGuestTextsInAllLanguages(t *testing.T) {
 			for _, lang := range allLangs {
 				localesMu.RLock()
 				_, ok := locales[lang][key]
-				if !ok { // TN: klucz z końcówką liczby mnogiej
-					_, ok = locales[lang][key+".other"]
+				if !ok { // TN: klucz z końcówką liczby mnogiej (en: .other, pl/cs: .many)
+					_, ok = locales[lang][key+"."+pluralForm(lang, 5)]
 				}
 				localesMu.RUnlock()
 				if !ok {

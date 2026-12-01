@@ -3766,7 +3766,7 @@ h5.subhead a {
   max-height: calc(100vh - 32px);
   overflow-y: auto;
 }
-.gform .gform-info summary {
+.gform .gform-info > summary {
   display: none;
 }
 .gform .gform-info img {
@@ -4400,13 +4400,13 @@ h5.subhead a {
     position: static;
     max-height: none;
   }
-  .gform .gform-info summary {
+  .gform .gform-info > summary {
     display: list-item;
     cursor: pointer;
     color: var(--blue-deep);
     font-weight: 500;
   }
-  .gform .gform-info[open] summary {
+  .gform .gform-info[open] > summary {
     margin-bottom: 10px;
   }
 
@@ -5615,6 +5615,79 @@ ul.sum-list.compact b {
 .psum.sec-ok .psum-miss, .psum.sec-ok .psum-grp {
   filter: grayscale(1);
   opacity: 0.45;
+}
+.psum.psum-fold {
+  padding-block: 8px;
+}
+.psum.psum-fold:not(.sec-ok) {
+  border-color: var(--line);
+  border-left-color: var(--danger-ink);
+  background: var(--surface);
+}
+.psum.psum-fold.psum-ok:not(.sec-ok) {
+  border-left-color: var(--ok-ink);
+}
+.psum .psum-det > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.psum .psum-det > summary::-webkit-details-marker {
+  display: none;
+}
+.psum .psum-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.psum .psum-line .psum-t {
+  font-size: 15px;
+}
+.psum .psum-cnts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-left: auto;
+}
+.psum .psum-cnt {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger-ink);
+  white-space: nowrap;
+}
+.psum .psum-cnt.ok {
+  color: var(--ok-ink);
+}
+.psum .psum-cnt.ok::before {
+  content: "✓ ";
+}
+.psum .psum-cnt[hidden] {
+  display: none;
+}
+.psum .psum-arr {
+  display: block;
+  margin: 0 4px 3px 2px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+  flex: none;
+}
+.psum .psum-det[open] .psum-arr {
+  transform: rotate(45deg);
+}
+.psum .psum-line:hover .psum-arr {
+  border-color: var(--ink);
+}
+.psum .psum-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 
 .psum .fpl-ul li {

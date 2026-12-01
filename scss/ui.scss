@@ -2014,7 +2014,7 @@ h5.subhead {
     max-height: calc(100vh - 32px);
     overflow-y: auto;
 
-    summary { display: none; }
+    > summary { display: none; }
     img { max-width: 100%; height: auto; }
     table { border-collapse: collapse; }
     td, th { padding: 2px 8px 2px 0; vertical-align: top; }
@@ -2391,8 +2391,8 @@ h5.subhead {
     position: static;
     max-height: none;
 
-    summary { display: list-item; cursor: pointer; color: var(--blue-deep); font-weight: 500; }
-    &[open] summary { margin-bottom: 10px; }
+    > summary { display: list-item; cursor: pointer; color: var(--blue-deep); font-weight: 500; }
+    &[open] > summary { margin-bottom: 10px; }
   }
   .gform .gform-form { grid-row: auto; }
 }
@@ -3117,6 +3117,58 @@ ul.sum-list {
     background: color-mix(in srgb, var(--ok-ink) 8%, var(--surface));
     .psum-secok { font-size: 15px; }
     .psum-miss, .psum-grp { filter: grayscale(1); opacity: .45; }
+  }
+
+  // zwinięte do wiersza "obsadzono 12 / 15" (sum_fold); rozwija się do
+  // pełnej postaci, licznik przy wybranej części pokazuje jej stan
+  &.psum-fold {
+    padding-block: 8px;
+    &:not(.sec-ok) {
+      border-color: var(--line);
+      border-left-color: var(--danger-ink);
+      background: var(--surface);
+    }
+    &.psum-ok:not(.sec-ok) { border-left-color: var(--ok-ink); }
+  }
+  .psum-det > summary { list-style: none; cursor: pointer; }
+  .psum-det > summary::-webkit-details-marker { display: none; }
+  .psum-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    .psum-t { font-size: 15px; }
+  }
+  .psum-cnts { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; margin-left: auto; }
+  .psum-cnt {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--danger-ink);
+    white-space: nowrap;
+    &.ok { color: var(--ok-ink); }
+    &.ok::before { content: "✓ "; }
+    &[hidden] { display: none; }
+  }
+  .psum-arr {
+    display: block;
+    margin: 0 4px 3px 2px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(-45deg);
+    transition: transform .15s;
+    flex: none;
+  }
+  .psum-det[open] .psum-arr { transform: rotate(45deg); }
+  .psum-line:hover .psum-arr { border-color: var(--ink); }
+  .psum-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
   }
 }
 .psum .fpl-ul li { @include person-pill; }

@@ -99,11 +99,24 @@
 {{/* Podsumowanie braków (people_summary.go): czym mniej brakuje, tym więcej
      szczegółów. To samo wnętrze wysyła /live (renderPeopleSums), podgląd
      w designerze pól rysuje js/n_fields.js. */}}
-{{define "psum"}}{{$many := gt (len .Groups) 1}}
-<div class="psum psum-{{if .Level}}{{.Level}}{{else}}ok{{end}}">
+{{define "psum"}}
+<div class="psum psum-{{if .Level}}{{.Level}}{{else}}ok{{end}}{{if .Fold}} psum-fold{{end}}">
   {{with .Section}}<p class="psum-sec">{{.}}</p>{{end}}
-  <p class="psum-h">{{with .Title}}<span class="psum-t">{{.}}</span>{{end}}{{if .Miss}}<b class="psum-miss">{{T "gform.sum_missing" .Miss}}</b>{{else}}<b class="psum-all">✓ {{T "gform.sum_all"}}</b>{{end}}</p>
-  {{range .OKSecs}}<p class="psum-secok" data-sec="{{.ID}}" hidden>✓ {{with .Label}}{{.}}: {{end}}{{T "gform.sum_all"}}</p>{{end}}
+  {{if .Fold}}{{/* zwinięte: wiersz obsadzono / łącznie, przy wybranej części jej stan (markSumGroups) */}}
+  <details class="psum-det">
+    <summary class="psum-line">{{with .Title}}<span class="psum-t">{{.}}</span>{{end}}
+      <span class="psum-cnts"><b class="psum-cnt{{if eq .Filled .Total}} ok{{end}}" data-all>{{T "gform.sum_count" .Filled .Total}}</b>{{range .Secs}}<b class="psum-cnt{{if eq .Filled .Total}} ok{{end}}" data-sec="{{.ID}}" hidden>{{with .Label}}{{.}}: {{end}}{{T "gform.sum_count" .Filled .Total}}</b>{{end}}</span>
+      <i class="psum-arr" aria-hidden="true"></i>
+    </summary>
+    <div class="psum-body">{{template "psumbody" .}}</div>
+  </details>
+  {{else}}{{template "psumbody" .}}{{end}}
+</div>
+{{end}}
+
+{{define "psumbody"}}{{$many := gt (len .Groups) 1}}
+  <p class="psum-h">{{if not .Fold}}{{with .Title}}<span class="psum-t">{{.}}</span>{{end}}{{end}}{{if .Miss}}<b class="psum-miss">{{T "gform.sum_missing" .Miss}}</b>{{else}}<b class="psum-all">✓ {{with .AllLabel}}{{.}}{{else}}{{T "gform.sum_all"}}{{end}}</b>{{end}}</p>
+  {{range .OKSecs}}<p class="psum-secok" data-sec="{{.ID}}" hidden>✓ {{with .Label}}{{.}}: {{end}}{{with $.AllLabel}}{{.}}{{else}}{{T "gform.sum_all"}}{{end}}</p>{{end}}
   {{range .Groups}}
   <div class="psum-grp"{{with .Sec}} data-sec="{{.}}"{{end}}>
     {{if and $many .Label}}<p class="psum-g">{{.Label}}</p>{{end}}
@@ -124,5 +137,4 @@
   </div>
   {{end}}
   {{if and .ShowOK .DoneN}}<p class="psum-done">✓ {{if .DoneLabel}}{{.DoneLabel}}: {{if .Done}}{{range $i, $d := .Done}}{{if $i}}, {{end}}{{$d}}{{end}}{{else}}{{.DoneN}}{{end}}{{else if .Done}}{{T "gform.sum_done"}}: {{range $i, $d := .Done}}{{if $i}}, {{end}}{{$d}}{{end}}{{else}}{{T "gform.sum_done_n" .DoneN}}{{end}}</p>{{end}}
-</div>
 {{end}}

@@ -1091,7 +1091,7 @@
     if (!Object.keys(cover).length) {
       return '<div class="psum">' + head + '</p><p class="muted small">' + esc(t('fields.psum_none')) + '</p></div>';
     }
-    var groups = [], done = [], miss = 0, sect = '';
+    var groups = [], done = [], miss = 0, sect = '', filled = 0, total = 0;
     var onlySec = f.sum_scope === 'section';
     fields.forEach(function (x) {
       if (x.type === 'header') { sect = psumShort(x.label); return; }
@@ -1104,6 +1104,8 @@
         (x.values || []).map(function (o) { return {label: multi ? o.label : fl, n: (s.o && s.o[o.label]) || 0}; });
       var gl = multi ? (sect && !onlySec ? sect + ' · ' + fl : fl) : sect;
       items.forEach(function (it) {
+        filled += Math.min(it.n, goal);
+        total += goal;
         if (it.n >= goal) { done.push(it.label); return; }
         it.goal = goal;
         it.miss = goal - it.n;
@@ -1116,8 +1118,10 @@
     });
     var lvl = miss ? psumLevel(f, miss) : '';
     var many = groups.length > 1;
-    var h = '<div class="psum psum-' + (lvl || 'ok') + '">' + head +
-      (miss ? '<b class="psum-miss">' + esc(t('gform.sum_missing', miss)) + '</b>' : '<b class="psum-all">✓ ' + esc(t('gform.sum_all')) + '</b>') + '</p>';
+    var fold = !!f.sum_fold;
+    var allL = (f.sum_all_label || '').trim() || t('gform.sum_all');
+    var h = (fold ? '<p class="psum-h">' : head) +
+      (miss ? '<b class="psum-miss">' + esc(t('gform.sum_missing', miss)) + '</b>' : '<b class="psum-all">✓ ' + esc(allL) + '</b>') + '</p>';
     groups.forEach(function (g) {
       h += '<div class="psum-grp">' + (many && g.label ? '<p class="psum-g">' + esc(g.label) + '</p>' : '');
       if (lvl === 'full') {
@@ -1144,7 +1148,12 @@
       h += '<p class="psum-done">✓ ' + esc(dl ? dl + ': ' + (done.length <= 8 ? done.join(', ') : done.length) :
         done.length <= 8 ? t('gform.sum_done') + ': ' + done.join(', ') : t('gform.sum_done_n', done.length)) + '</p>';
     }
-    return h + '</div>';
+    var box = '<div class="psum psum-' + (lvl || 'ok') + (fold ? ' psum-fold' : '') + '">';
+    if (!fold) return box + h + '</div>';
+    // zwinięte (sum_fold) jak szablon "psum": wiersz obsadzono / łącznie
+    return box + '<details class="psum-det"><summary class="psum-line">' + (title ? '<span class="psum-t">' + title + '</span>' : '') +
+      '<span class="psum-cnts"><b class="psum-cnt' + (filled === total ? ' ok' : '') + '">' + esc(t('gform.sum_count', [filled, total])) + '</b></span>' +
+      '<i class="psum-arr" aria-hidden="true"></i></summary><div class="psum-body">' + h + '</div></details></div>';
   }
 
   // psumPropsHTML - ustawienia podsumowania: pola, szczegóły, obsadzone
@@ -1174,6 +1183,9 @@
       h += row(t('fields.psum_limit'), inp('sum_limit', f.sum_limit || '', 'type="number" min="1" max="200" step="1" inputmode="numeric" placeholder="' + SUMLIMIT + '"'),
         t('fields.psum_limit_hint', [Number(f.sum_limit) > 0 ? Number(f.sum_limit) : SUMLIMIT, 3 * (Number(f.sum_limit) > 0 ? Number(f.sum_limit) : SUMLIMIT)]));
     }
+    h += check('sum_fold', f.sum_fold, t('fields.psum_fold')) + '<small class="fd-under muted">' + esc(t('fields.psum_fold_hint')) + '</small>';
+    h += row(t('fields.psum_all_label'), inp('sum_all_label', f.sum_all_label || '', 'maxlength="80" placeholder="' + esc(t('gform.sum_all')) + '"'),
+      t('fields.psum_all_label_hint'));
     h += check('sum_hide_done', f.sum_hide_done, t('fields.psum_hide_done'));
     if (!f.sum_hide_done) {
       h += row(t('fields.psum_done_label'), inp('sum_done_label', f.sum_done_label || '', 'maxlength="80" placeholder="' + esc(t('gform.sum_done')) + '"'),
@@ -1954,6 +1966,7 @@
         f.panel = el.checked;
         break;
       case 'sum_hide_done':
+      case 'sum_fold':
       case 'people_list':
       case 'people_slots':
       case 'mgr_people':

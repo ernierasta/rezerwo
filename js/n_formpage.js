@@ -103,7 +103,12 @@
     Object.keys(sums).forEach(function (id) {
       var el = root.querySelector('.ff-psum[data-sum="' + id + '"]');
       if (!el || el.dataset.sig === sums[id]) return;
-      if (el.dataset.sig !== undefined || el.innerHTML.trim() !== sums[id]) el.innerHTML = sums[id];
+      if (el.dataset.sig !== undefined || el.innerHTML.trim() !== sums[id]) {
+        // zwinięte podsumowanie (sum_fold) zostaje rozwinięte, jeśli gość je rozwinął
+        var det = el.querySelector('.psum-det'), open = !!(det && det.open);
+        el.innerHTML = sums[id];
+        if (open && (det = el.querySelector('.psum-det'))) det.open = true;
+      }
       el.dataset.sig = sums[id];
     });
     markSumGroups();
@@ -955,6 +960,14 @@
         p.hidden = !seen(p.dataset.sec);
         if (!p.hidden) ok = true;
       });
+      // zwinięte (sum_fold): stan wybranych części zamiast całości
+      var cnt = false;
+      Array.prototype.forEach.call(ps.querySelectorAll('.psum-cnt[data-sec]'), function (c) {
+        c.hidden = !seen(c.dataset.sec);
+        if (!c.hidden) cnt = true;
+      });
+      var all = ps.querySelector('.psum-cnt[data-all]');
+      if (all) all.hidden = cnt;
       ps.classList.toggle('has-on', any && many);
       ps.classList.toggle('sec-ok', ok && !any);
     });

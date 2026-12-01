@@ -207,3 +207,43 @@ func TestPeopleSumOKSections(t *testing.T) {
 		}
 	}
 }
+
+// sum_fold: wiersz "obsadzono X / Y" (całość i każda część z warunkiem),
+// pełna postać pod strzałką; sum_all_label zastępuje "wszystko obsadzone".
+func TestPeopleSumFold(t *testing.T) {
+	if err := LoadLocales(); err != nil {
+		t.Fatal(err)
+	}
+	defs, _ := ParseFormDef(`[
+	 {"type":"checkbox-group","name":"klasa","label":"Klasa","values":[{"label":"3"},{"label":"4"}]},
+	 {"type":"peoplesum","label":"Braki","sum_fold":true,"sum_all_label":"mamy komplet"},
+	 {"type":"header","label":"Klasa 3","show_if":{"field":"klasa","values":["3"]}},
+	 {"type":"checkbox-group","name":"k3","label":"Sala","people_list":true,"panel_goal":2,"values":[{"label":"Tak"}]},
+	 {"type":"header","label":"Klasa 4","show_if":{"field":"klasa","values":["4"]}},
+	 {"type":"checkbox-group","name":"k4","label":"Bufet","people_list":true,"panel_goal":1,"values":[{"label":"Tak"}]}
+	]`)
+	lists := map[string]map[string][]string{"k3": {"Tak": {"Jan"}}, "k4": {"Tak": {"Ala", "Ola"}}}
+	ps := BuildPeopleSum(defs, 1, lists, nil)
+	// nadmiar w klasie 4 nie łata braku w klasie 3
+	if ps.Filled != 2 || ps.Total != 3 || len(ps.Secs) != 2 || ps.Secs[1].Filled != 1 || ps.Secs[1].Total != 1 {
+		t.Fatalf("counts: %d/%d secs %+v", ps.Filled, ps.Total, ps.Secs)
+	}
+	rows := BuildRenderRows(defs, "")
+	AttachPeopleSums(rows, defs, lists, nil, false)
+	html := renderPeopleSums("pl", "", rows)["f1"]
+	for _, want := range []string{`<details class="psum-det">`, `data-all>obsadzono 2 / 3</b>`,
+		`class="psum-cnt ok" data-sec="f4" hidden>Klasa 4: obsadzono 1 / 1`, "Klasa 4: mamy komplet", `class="psum-arr"`} {
+		if !strings.Contains(html, want) {
+			t.Errorf("folded psum without %q:\n%s", want, html)
+		}
+	}
+	if strings.Count(html, "Braki") != 1 {
+		t.Errorf("title twice in folded psum:\n%s", html)
+	}
+	lists["k3"]["Tak"] = []string{"Jan", "Ewa"}
+	rows = BuildRenderRows(defs, "")
+	AttachPeopleSums(rows, defs, lists, nil, false)
+	if html = renderPeopleSums("pl", "", rows)["f1"]; !strings.Contains(html, "✓ mamy komplet</b>") {
+		t.Errorf("all filled without own text:\n%s", html)
+	}
+}

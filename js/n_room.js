@@ -94,9 +94,63 @@
     render();
   }
 
+  // --- cały stół jednym kliknięciem -----------------------------------------
+  // Klik w stół: gdy przy nim jest wolne, jeszcze nie wybrane krzesło, gość
+  // wybiera wszystkie wolne krzesła stołu (do limitu zamówienia); gdy
+  // wszystkie wolne są już wybrane, klik je odznacza. Krzesło należy do stołu
+  // tak jak w opisie miejsca ("stół 7, miejsce 5"): data-table z tableOfChair.
+
+  function tableChairs(t) {
+    if (!t.dataset.table || t.dataset.table === '0') return [];
+    return Array.prototype.slice.call(page.querySelectorAll(
+      'g.chair[data-room="' + t.dataset.room + '"][data-table="' + t.dataset.table + '"]'));
+  }
+
+  function isSelected(g) {
+    return selected.some(function (s) { return s.el === g; });
+  }
+
+  function toggleTable(t) {
+    var free = tableChairs(t).filter(function (g) { return g.dataset.status === 'free'; });
+    if (!free.length) return;
+    var todo = free.filter(function (g) { return !isSelected(g); });
+
+    if (!todo.length) {
+      selected = selected.filter(function (s) {
+        if (free.indexOf(s.el) < 0) return true;
+        s.el.querySelector('rect').setAttribute('class', 'chair-free');
+        return false;
+      });
+      render();
+      return;
+    }
+
+    var room = maxSeats ? Math.max(maxSeats - selected.length, 0) : todo.length;
+    if (room < todo.length) {
+      RZ.toast(RZ.t('guest.max_seats', [RZ.tN('count.seat', maxSeats)]));
+    }
+    todo.slice(0, room).forEach(function (g) {
+      var price = Number(g.dataset.price) || defaultPrice;
+      selected.push({el: g, number: g.dataset.number, room: g.dataset.room, price: price});
+      g.querySelector('rect').setAttribute('class', 'chair-selected');
+    });
+    render();
+  }
+
+  // stół klikalny tylko, gdy ma wolne krzesła (kursor, podświetlenie)
+  function markTables() {
+    page.querySelectorAll('g.table').forEach(function (t) {
+      var pick = tableChairs(t).some(function (g) { return g.dataset.status === 'free'; });
+      t.classList.toggle('table-pick', pick);
+    });
+  }
+
   page.addEventListener('click', function (e) {
     var chair = e.target.closest('g.chair');
     if (chair) { toggleChair(chair); return; }
+
+    var table = e.target.closest('g.table');
+    if (table) { toggleTable(table); return; }
 
     var tab = e.target.closest('#roomtabs button[data-room]');
     if (tab) {
@@ -361,6 +415,7 @@
       changed = true;
     }
     if (changed) render();
+    markTables();
     if (gone.length) {
       RZ.toast(RZ.t(gone.length === 1 ? 'guest.seat_gone' : 'guest.seats_gone', [gone.join('; ')]));
     }
@@ -368,6 +423,7 @@
 
   RZ.ready.then(function () {
     render();
+    markTables();
     if (page.dataset.live) RZ.live(page.dataset.live, 15000, applyLive);
   });
 })();

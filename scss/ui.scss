@@ -1367,6 +1367,9 @@ h5.subhead {
 
 // kolory planu: nie tylko kolor, także obrys i ikona przy wybranym miejscu
 .f-table { fill: var(--table); }
+// stół z wolnymi krzesłami: klik wybiera/odznacza wszystkie (n_room.js)
+.table-pick .f-table { cursor: pointer; }
+.table-pick:hover .f-table { stroke: var(--blue-deep); stroke-width: 2; }
 .f-object { opacity: .85; }
 .f-label { font-size: 13px; }
 .f-num { font-size: 11px; fill: var(--muted); pointer-events: none; }

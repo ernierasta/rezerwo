@@ -2713,6 +2713,15 @@ h5.subhead a {
   fill: var(--table);
 }
 
+.table-pick .f-table {
+  cursor: pointer;
+}
+
+.table-pick:hover .f-table {
+  stroke: var(--blue-deep);
+  stroke-width: 2;
+}
+
 .f-object {
   opacity: 0.85;
 }

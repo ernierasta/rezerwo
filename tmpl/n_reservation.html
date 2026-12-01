@@ -48,12 +48,14 @@
           {{end}}
 
           {{range $r.Tables}}
+          <g class="table" data-room="{{$r.RoomID}}" data-table="{{.Number}}">
           {{if eq .Shape "ellipse"}}
           <ellipse class="f-table" cx="{{.CX}}" cy="{{.CY}}" rx="{{.RX}}" ry="{{.RY}}"></ellipse>
           {{else}}
           <rect class="f-table" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="6"></rect>
           {{end}}
           <text class="f-num" x="{{.CX}}" y="{{.TextY}}" text-anchor="middle">{{.Number}}</text>
+          </g>
           {{end}}
 
           {{range $r.Chairs}}

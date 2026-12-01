@@ -177,10 +177,16 @@ func GuestFormLiveAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWrit
 		out := struct {
 			Info   string               `json:"info"`
 			Fields map[string]liveField `json:"fields"`
+			// Sums - podsumowania braków: id elementu -> HTML (people_summary.go)
+			Sums map[string]string `json:"sums,omitempty"`
 		}{Info: string(info), Fields: map[string]liveField{}}
 		lists, counts := peopleLists(db, templ, defs)
 		for name, people := range lists {
 			out.Fields[name] = liveField{People: people, N: counts[name]}
+		}
+		if hasPeopleSum(defs) {
+			AttachPeopleSums(rows, defs, lists, counts, true)
+			out.Sums = renderPeopleSums(lang, templ.Theme, rows)
 		}
 
 		var stat *template.Template

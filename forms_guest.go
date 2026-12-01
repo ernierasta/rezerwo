@@ -62,9 +62,11 @@ type nFormPageVars struct {
 	Head     GuestHead // banner, nazwa i termin (pagehead.go)
 	HowTo    template.HTML
 	Info     template.HTML
-	Rows     []RenderRow
-	UniqID   string
-	SendURL  string
+	// Sums - podsumowania braków w panelu z prawej (people_summary.go)
+	Sums    []SidePeopleSum
+	Rows    []RenderRow
+	UniqID  string
+	SendURL string
 	// Live - adres stanu "na żywo" (live.go); pusty = strona nie odpytuje
 	Live string
 
@@ -210,6 +212,7 @@ func GuestFormPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter,
 		AttachFieldStats(v.Rows, items)
 		lists, counts := peopleLists(db, templ, defs)
 		AttachPeopleLists(v.Rows, defs, lists, counts)
+		v.Sums = AttachPeopleSums(v.Rows, defs, lists, counts, true)
 		if info != "" || len(items) > 0 || len(lists) > 0 {
 			v.Live = fmt.Sprintf("/form/%s/%s/live", user.URL, templ.URL)
 		}

@@ -54,6 +54,9 @@
       <button class="pal" draggable="true" data-add="header"><i>H</i>{{T "fields.type.header"}}</button>
       <button class="pal" draggable="true" data-add="paragraph"><i>≡</i>{{T "fields.type.paragraph"}}</button>
       <button class="pal" draggable="true" data-add="divider"><i>―</i>{{T "fields.type.divider"}}</button>
+      {{if not .IsAddons}}
+      <button class="pal" draggable="true" data-add="peoplesum"><i>!</i>{{T "fields.type.peoplesum"}}</button>
+      {{end}}
       <p class="pal-hint muted">{{T "fields.pal.hint"}}</p>
     </aside>
 

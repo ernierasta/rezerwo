@@ -98,6 +98,15 @@
       if (lf.opts) liveOpts(ff, lf.opts);
       else if (lf.stat !== undefined || !lf.people) liveStat(ff, lf.stat);
     });
+    // podsumowania braków (people_summary.go): całe wnętrze z serwera
+    var sums = d.sums || {};
+    Object.keys(sums).forEach(function (id) {
+      var el = root.querySelector('.ff-psum[data-sum="' + id + '"]');
+      if (!el || el.dataset.sig === sums[id]) return;
+      if (el.dataset.sig !== undefined || el.innerHTML.trim() !== sums[id]) el.innerHTML = sums[id];
+      el.dataset.sig = sums[id];
+    });
+    markSumGroups();
   }
 
   // --- listy zapisanych (people_list.go) -----------------------------------
@@ -176,16 +185,30 @@
         }
         ul.appendChild(li);
       }
-      // puste miejsca do celu pola; ponad cel kolejne osoby po prostu dochodzą
-      var n = names.length + (checked ? 1 : 0);
-      for (var k = n; k < goal; k++) {
-        var slot = document.createElement('li');
-        slot.className = 'fpl-slot';
-        ul.appendChild(slot);
-      }
-      g.classList.toggle('empty', !ul.children.length);
-      RZ.setText(g.querySelector('.fpl-n'), String(n));
+      plSlots(g, ul, names.length + (checked ? 1 : 0), goal);
     });
+  }
+
+  // plSlots - puste miejsca do celu pola (ponad cel kolejne osoby po prostu
+  // dochodzą) i nagłówek listy: "n / cel" i ile brakuje (czerwone, gdy brak)
+  function plSlots(g, ul, n, goal) {
+    for (var k = n; k < goal; k++) {
+      var slot = document.createElement('li');
+      slot.className = 'fpl-slot';
+      slot.textContent = t('gform.people_free');
+      ul.appendChild(slot);
+    }
+    g.classList.toggle('empty', !ul.children.length);
+    g.classList.toggle('short', goal > 0 && n < goal);
+    g.classList.toggle('full', goal > 0 && n >= goal);
+    RZ.setText(g.querySelector('.fpl-n'), goal ? n + ' / ' + goal : String(n));
+    var miss = g.querySelector('.fpl-miss');
+    if (goal && !miss) {
+      miss = document.createElement('em');
+      miss.className = 'fpl-miss';
+      g.querySelector('.fpl-h').appendChild(miss);
+    }
+    if (miss) RZ.setText(miss, n < goal ? t('gform.people_missing', goal - n) : '✓');
   }
 
   function renderAllPL() { plFields.forEach(function (ff) { renderPL(ff, false); }); }
@@ -219,13 +242,7 @@
       }
       ul.appendChild(li);
     });
-    for (var k = n; k < goal; k++) {
-      var slot = document.createElement('li');
-      slot.className = 'fpl-slot';
-      ul.appendChild(slot);
-    }
-    g.classList.toggle('empty', !ul.children.length);
-    RZ.setText(g.querySelector('.fpl-n'), String(n));
+    plSlots(g, ul, n, goal);
   }
 
   // lista osób pola liczbowego: osoby z serwera i te, które gość właśnie
@@ -892,14 +909,51 @@
 
   // pola warunkowe: od razu, żeby ukryte pola nie mignęły przed wczytaniem tekstów
   conds = RZ.formConds(form, valueOf);
+  // każde przeliczenie (też przy szkicu i poprawce) przestawia podsumowania
+  // braków w panelu z prawej
+  var condsApply = conds.apply;
+  conds.apply = function () {
+    var r = condsApply();
+    syncSideSums();
+    return r;
+  };
+  syncSideSums();
 
   // Bez ostrzeżenia "Opuścić stronę?" (beforeunload): ten dialog rysuje
   // przeglądarka w swoim języku, a wpisane dane i tak przeżywają w szkicu.
   RZ.noNativeTips(form);
 
+  // podsumowania braków w panelu z prawej (people_summary.go, sum_place
+  // "panel"): z warunkiem części chowają się razem ze swoją kotwicą
+  // w formularzu, którą przełącza n_formconds.js
+  function syncSideSums() {
+    Array.prototype.forEach.call(form.querySelectorAll('.ff-psum-anchor'), function (a) {
+      var s = root.querySelector('.gform-info .ff-psum[data-sum="' + a.dataset.psum + '"]');
+      if (s) s.hidden = a.hidden;
+    });
+    markSumGroups();
+  }
+
+  // markSumGroups podświetla w podsumowaniach grupy części, które gość
+  // właśnie widzi: część z warunkiem (np. wybrana klasa) i niewidoczna
+  // z powodu warunku; części bez warunku się nie podświetlają
+  function markSumGroups() {
+    Array.prototype.forEach.call(root.querySelectorAll('.psum'), function (ps) {
+      var any = false;
+      Array.prototype.forEach.call(ps.querySelectorAll('.psum-grp[data-sec]'), function (g) {
+        var h = form.querySelector('.ff-header[data-sec="' + g.dataset.sec + '"]');
+        var on = !!(h && h.dataset.show && !h.hidden);
+        g.classList.toggle('on', on);
+        if (on) any = true;
+      });
+      ps.classList.toggle('has-on', any);
+    });
+  }
+
   // panel informacyjny na telefonie zwinięty, żeby formularz był od razu widać
+  // (z podsumowaniem braków zostaje otwarty - to ono ma być widać)
   var info = root.querySelector('.gform-info');
-  if (info && window.matchMedia('(max-width: 860px)').matches) info.open = false;
+  if (info && !info.classList.contains('has-sums') && window.matchMedia('(max-width: 860px)').matches) info.open = false;
 
   RZ.loadLocale(root.dataset.lang || 'pl').then(function () {
     // link z maila: zapisane odpowiedzi zamiast szkicu i zapamiętanych danych;

@@ -1,5 +1,5 @@
 {{define "body"}}
-<div class="guest gform{{if .Info}} has-info{{end}}{{with .Density}} density-{{.}}{{end}}" id="gform"
+<div class="guest gform{{if or .Info .Sums}} has-info{{end}}{{with .Density}} density-{{.}}{{end}}" id="gform"
      data-send="{{.SendURL}}" data-draft="{{.DraftKey}}" data-editdays="{{.EditDays}}" data-currency="{{.Currency}}" data-lang="{{.Lang}}"{{with .Live}} data-live="{{.}}"{{end}}{{if .EditToken}}
      data-edit="{{.EditToken}}" data-prefill="{{.Prefill}}"{{end}}>
   {{template "guestwide" .Head}}
@@ -20,10 +20,11 @@
   {{if .EditNote}}<div class="draft-notice" id="gform-edit-note">{{.EditNote}}</div>{{end}}
 
   <div class="gform-body">
-    {{if .Info}}
-    <details class="gform-info" open>
-      <summary>{{T "gform.info"}}</summary>
-      <div class="inner">{{.Info}}</div>
+    {{if or .Info .Sums}}
+    <details class="gform-info{{if .Sums}} has-sums{{end}}" open>
+      <summary>{{if .Info}}{{T "gform.info"}}{{else}}{{T "gform.sum_panel"}}{{end}}</summary>
+      {{with .Sums}}<div class="gform-sums">{{range .}}<div class="ff-psum" data-sum="{{.ID}}">{{template "psum" .Sum}}</div>{{end}}</div>{{end}}
+      {{if .Info}}<div class="inner">{{.Info}}</div>{{end}}
     </details>
     {{end}}
 

@@ -2,11 +2,14 @@
      Te same klasy buduje podgląd w designerze pól (js/n_fields.js). */}}
 {{define "ffield"}}
 {{if eq .Type "header"}}
-  <div class="ff ff-header w12{{with .Line}} ln-{{.}}{{end}}"{{with .LineColor}} style="--lc: {{.}}"{{end}}{{with .ShowIf}} data-show="{{.}}"{{end}}>{{if eq .HeaderLevel "h2"}}<h2>{{.Label}}</h2>{{else if eq .HeaderLevel "h3"}}<h3>{{.Label}}</h3>{{else}}<h4>{{.Label}}</h4>{{end}}</div>
+  <div class="ff ff-header w12{{with .Line}} ln-{{.}}{{end}}"{{with .LineColor}} style="--lc: {{.}}"{{end}}{{with .ShowIf}} data-show="{{.}}"{{end}} data-sec="{{.ID}}">{{if eq .HeaderLevel "h2"}}<h2>{{.Label}}</h2>{{else if eq .HeaderLevel "h3"}}<h3>{{.Label}}</h3>{{else}}<h4>{{.Label}}</h4>{{end}}</div>
 {{else if eq .Type "divider"}}
   <div class="ff ff-divider w12 ln-{{.Line}}"{{with .LineColor}} style="--lc: {{.}}"{{end}}{{with .ShowIf}} data-show="{{.}}"{{end}}><hr></div>
 {{else if eq .Type "paragraph"}}
   <div class="ff ff-paragraph w12"{{with .ShowIf}} data-show="{{.}}"{{end}}><p>{{.Label}}</p></div>
+{{else if eq .Type "peoplesum"}}
+  {{if .SumSide}}{{with .ShowIf}}<div class="ff ff-psum-anchor" data-psum="{{$.ID}}" data-show="{{.}}"></div>{{end}}{{/* podsumowanie w panelu z prawej (n_formpage.html) */}}
+  {{else}}{{with .Sum}}{{if not .Empty}}<div class="ff ff-psum w12" data-sum="{{$.ID}}"{{with $.ShowIf}} data-show="{{.}}"{{end}}>{{template "psum" .}}</div>{{end}}{{end}}{{end}}
 {{else if or (eq .Type "radio-group") (eq .Type "checkbox-group")}}
   <fieldset class="ff ff-group w{{.Width}}" data-name="{{.Name}}" data-type="{{.Type}}" {{if .Required}}data-required{{end}}{{with .ShowIf}} data-show="{{.}}"{{end}}{{with .DependsOn}} data-dep="{{.}}"{{end}}>
     <legend class="ff-l">{{.Label}}{{if .Required}}<i class="req" aria-hidden="true">*</i>{{end}}</legend>
@@ -31,9 +34,9 @@
     {{if .PeopleList}}{{/* lista zapisanych (people_list.go), odświeża js/n_formpage.js */}}
     <div class="ff-people-list" data-slots="{{.Slots}}">
       {{range .Options}}
-      <div class="fpl{{if and (not .People) (not $f.Slots)}} empty{{end}}" data-v="{{.Value}}"{{if $f.DependsOn}} data-when="{{.When}}"{{end}}>
-        <p class="fpl-h"><span>{{if eq (len $f.Options) 1}}{{T "gform.people_title"}}{{else}}{{.Label}}{{end}}</span> <b class="fpl-n">{{len .People}}</b></p>
-        <ul class="fpl-ul">{{range .People}}<li>{{.}}</li>{{end}}{{range .Blanks}}<li class="fpl-slot"></li>{{end}}</ul>
+      <div class="fpl{{if and (not .People) (not $f.Slots)}} empty{{end}}{{if .Blanks}} short{{else if $f.Slots}} full{{end}}" data-v="{{.Value}}"{{if $f.DependsOn}} data-when="{{.When}}"{{end}}>
+        <p class="fpl-h"><span>{{if eq (len $f.Options) 1}}{{T "gform.people_title"}}{{else}}{{.Label}}{{end}}</span> <b class="fpl-n">{{len .People}}{{if $f.Slots}} / {{$f.Slots}}{{end}}</b>{{if $f.Slots}} <em class="fpl-miss">{{if .Blanks}}{{T "gform.people_missing" (len .Blanks)}}{{else}}✓{{end}}</em>{{end}}</p>
+        <ul class="fpl-ul">{{range .People}}<li>{{.}}</li>{{end}}{{range .Blanks}}<li class="fpl-slot">{{T "gform.people_free"}}</li>{{end}}</ul>
       </div>
       {{end}}
     </div>
@@ -73,9 +76,9 @@
     {{if and .PeopleList (eq .Type "number")}}{{/* pola na imiona osób (buduje js/n_formpage.js) i lista osób (people_list.go) */}}
     <div class="ff-pnames" data-max="{{.PeopleMax}}" hidden><p class="ff-pnames-h">{{T "gform.people_who"}}</p><div class="ff-pnames-list"></div></div>
     <div class="ff-people-list" data-slots="{{.Slots}}">
-      <div class="fpl{{if and (not .PeopleNames) (not .Slots)}} empty{{end}}" data-v="" data-n="{{.PeopleN}}">
-        <p class="fpl-h"><span>{{T "gform.people_title"}}</span> <b class="fpl-n">{{.PeopleN}}</b></p>
-        <ul class="fpl-ul">{{range .PeopleNames}}<li>{{.}}</li>{{end}}{{range .PeopleBlanks}}<li class="fpl-slot"></li>{{end}}</ul>
+      <div class="fpl{{if and (not .PeopleNames) (not .Slots)}} empty{{end}}{{if .PeopleBlanks}} short{{else if .Slots}} full{{end}}" data-v="" data-n="{{.PeopleN}}">
+        <p class="fpl-h"><span>{{T "gform.people_title"}}</span> <b class="fpl-n">{{.PeopleN}}{{if .Slots}} / {{.Slots}}{{end}}</b>{{if .Slots}} <em class="fpl-miss">{{if .PeopleBlanks}}{{T "gform.people_missing" (len .PeopleBlanks)}}{{else}}✓{{end}}</em>{{end}}</p>
+        <ul class="fpl-ul">{{range .PeopleNames}}<li>{{.}}</li>{{end}}{{range .PeopleBlanks}}<li class="fpl-slot">{{T "gform.people_free"}}</li>{{end}}</ul>
       </div>
     </div>
     {{end}}
@@ -90,5 +93,35 @@
 <div class="ff-stat{{if .Done}} done{{end}}">
   <span>{{if .Goal}}{{T "gform.stat_goal" .Value .Goal}}{{else}}{{T "gform.stat" .Value}}{{end}}</span>
   {{if .Goal}}<i class="ip-bar{{if .Done}} done{{end}}"><i style="width:{{.Pct}}%"></i></i>{{end}}
+</div>
+{{end}}
+
+{{/* Podsumowanie braków (people_summary.go): czym mniej brakuje, tym więcej
+     szczegółów. To samo wnętrze wysyła /live (renderPeopleSums), podgląd
+     w designerze pól rysuje js/n_fields.js. */}}
+{{define "psum"}}{{$many := gt (len .Groups) 1}}
+<div class="psum psum-{{if .Level}}{{.Level}}{{else}}ok{{end}}">
+  {{with .Section}}<p class="psum-sec">{{.}}</p>{{end}}
+  <p class="psum-h">{{with .Title}}<span class="psum-t">{{.}}</span>{{end}}{{if .Miss}}<b class="psum-miss">{{T "gform.sum_missing" .Miss}}</b>{{else}}<b class="psum-all">✓ {{T "gform.sum_all"}}</b>{{end}}</p>
+  {{range .Groups}}
+  <div class="psum-grp"{{if and $many .Sec}} data-sec="{{.Sec}}"{{end}}>
+    {{if and $many .Label}}<p class="psum-g">{{.Label}}</p>{{end}}
+    {{if eq $.Level "full"}}
+    {{range .Items}}
+    <div class="psum-row">
+      <p class="psum-fn"><span>{{.Label}}</span> <b>{{.N}} / {{.Goal}}</b></p>
+      <ul class="fpl-ul">{{range .Names}}<li>{{.}}</li>{{end}}{{range .Blanks}}<li class="fpl-slot">{{T "gform.people_free"}}</li>{{end}}</ul>
+    </div>
+    {{end}}
+    {{else if eq $.Level "mid"}}
+    <ul class="psum-list">
+      {{range .Items}}<li><span class="psum-fn">{{.Label}}</span><i class="psum-bar"><i style="width:{{.Pct}}%"></i></i><span class="psum-n">{{.N}} / {{.Goal}}</span><b class="psum-k">−{{.Miss}}</b></li>{{end}}
+    </ul>
+    {{else}}
+    <p class="psum-chips">{{range .Items}}<span class="psum-chip">{{.Label}} <b>{{.Miss}}</b></span>{{end}}</p>
+    {{end}}
+  </div>
+  {{end}}
+  {{if and .ShowOK .DoneN}}<p class="psum-done">✓ {{if .Done}}{{T "gform.sum_done"}}: {{range $i, $d := .Done}}{{if $i}}, {{end}}{{$d}}{{end}}{{else}}{{T "gform.sum_done_n" .DoneN}}{{end}}</p>{{end}}
 </div>
 {{end}}

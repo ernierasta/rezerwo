@@ -137,7 +137,7 @@ func TestLineLook(t *testing.T) {
 	}
 	for i, w := range []string{
 		`<div class="ff ff-divider w12 ln-double" style="--lc: #b23b3b"><hr></div>`,
-		`<div class="ff ff-header w12 ln-dashed" style="--lc: #2463A6">`,
+		`<div class="ff ff-header w12 ln-dashed" style="--lc: #2463A6"`,
 	} {
 		var b strings.Builder
 		if err := tm.ExecuteTemplate(&b, "ffield", got[[]int{1, 5}[i]]); err != nil {

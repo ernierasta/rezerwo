@@ -4826,6 +4826,19 @@ h5.subhead a {
 .fd .fd-check span {
   font-size: 14.5px;
 }
+.fd .fd-checks {
+  display: flex;
+  flex-direction: column;
+}
+.fd .fd-checks .fd-check {
+  margin-top: 4px;
+  gap: 6px;
+}
+.fd .fd-checks .fd-check small {
+  display: inline;
+  margin: 0 0 0 4px;
+  font-size: 12.5px;
+}
 .fd .fd-under {
   display: block;
   margin: 3px 0 0 24px;
@@ -5365,6 +5378,26 @@ ul.sum-list.compact b {
   font-weight: 600;
   color: var(--ink);
 }
+.ff-people-list .fpl-miss {
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--danger-ink);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-line);
+}
+.ff-people-list .fpl.full .fpl-miss {
+  color: var(--ok-ink);
+  background: none;
+  border-color: transparent;
+  padding: 0;
+}
+.ff-people-list .fpl.short {
+  padding-left: 10px;
+  border-left: 3px solid var(--danger-ink);
+}
 .ff-people-list .fpl-ul {
   list-style: none;
   margin: 0;
@@ -5397,14 +5430,278 @@ ul.sum-list.compact b {
 }
 .ff-people-list .fpl-ul li.fpl-slot {
   min-width: 120px;
-  border: 1.5px dashed color-mix(in srgb, var(--muted) 80%, transparent);
-  background: rgba(var(--shade), 0.06);
+  border: 1.5px dashed color-mix(in srgb, var(--danger-ink) 70%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 13px;
+  font-style: italic;
 }
 .ff-people-list .fpl-ul li.fpl-slot::before {
-  content: " ";
-  margin: 0;
+  content: "○";
+  color: var(--danger-ink);
+  font-style: normal;
+  font-weight: 400;
 }
 
+.psum {
+  border: 1px solid var(--danger-line);
+  border-left: 4px solid var(--danger-ink);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger-soft) 60%, var(--surface));
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.psum.psum-ok {
+  border-color: color-mix(in srgb, var(--ok-ink) 35%, transparent);
+  border-left-color: var(--ok-ink);
+  background: var(--surface);
+}
+.psum p {
+  margin: 0;
+}
+.psum .psum-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.psum .psum-t {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--ink);
+}
+.psum .psum-miss {
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+.psum .psum-all {
+  color: var(--ok-ink);
+  font-weight: 600;
+}
+.psum .psum-fn {
+  font-size: 14px;
+  color: var(--ink);
+}
+.psum .psum-fn b {
+  color: var(--danger-ink);
+  font-weight: 600;
+  margin-left: 4px;
+}
+.psum .psum-fn small {
+  color: var(--muted);
+}
+.psum .psum-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.psum .psum-row .psum-fn {
+  min-width: 9em;
+  font-weight: 500;
+}
+.psum .psum-row .fpl-ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.psum .psum-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(8em, auto) minmax(60px, 1fr) auto auto;
+  gap: 4px 10px;
+  align-items: center;
+}
+.psum .psum-list li {
+  display: contents;
+}
+.psum .psum-list .psum-n {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.psum .psum-list .psum-k {
+  color: var(--danger-ink);
+  font-weight: 700;
+  text-align: right;
+}
+.psum .psum-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--danger-ink) 18%, transparent);
+  overflow: hidden;
+}
+.psum .psum-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--danger-ink);
+  border-radius: 3px;
+}
+.psum .psum-grp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.psum .psum-g {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--ink) 80%, var(--muted));
+}
+.psum.has-on .psum-grp:not(.on) {
+  opacity: 0.5;
+}
+.psum .psum-grp.on {
+  margin-inline: -6px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1.5px var(--danger-line);
+}
+.psum .psum-grp.on .psum-g {
+  color: var(--danger-ink);
+}
+.psum .psum-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.psum .psum-chip {
+  font-size: 13.5px;
+  padding: 1px 4px 1px 10px;
+  border: 1px solid var(--danger-line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.psum .psum-chip b {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--danger-ink);
+  color: #fff;
+  text-align: center;
+  font-size: 12.5px;
+}
+.psum .psum-done {
+  font-size: 13px;
+  color: var(--ok-ink);
+}
+
+.psum .fpl-ul li {
+  padding: 2px 10px 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.psum .fpl-ul li::before {
+  content: "✓";
+  color: var(--ok-ink);
+  font-weight: 700;
+  margin-right: 5px;
+}
+.psum .fpl-ul li.me {
+  border-color: var(--ok-ink);
+  font-weight: 500;
+}
+.psum .fpl-ul li.me small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.psum .fpl-ul li.fpl-slot {
+  min-width: 120px;
+  border: 1.5px dashed color-mix(in srgb, var(--danger-ink) 70%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 13px;
+  font-style: italic;
+}
+.psum .fpl-ul li.fpl-slot::before {
+  content: "○";
+  color: var(--danger-ink);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.ff-psum-anchor {
+  display: none !important;
+}
+
+.ff-row:has(> .ff-psum-anchor:only-child), .ff-row:not(:has(> *)) {
+  display: none;
+}
+
+.gform-sums {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.gform-sums:not(:has(> .ff-psum:not([hidden]))) {
+  display: none;
+}
+
+.psum-sec {
+  display: none;
+}
+
+.gform-info .psum-sec {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  margin-bottom: -4px;
+}
+
+.gform-info .ff-psum[hidden] {
+  display: none;
+}
+.gform-info .ff-psum .psum {
+  padding: 10px 12px;
+}
+.gform-info .ff-psum .psum-t {
+  font-size: 15px;
+}
+.gform-info .ff-psum .psum-row .psum-fn {
+  min-width: 0;
+}
+.gform-info .ff-psum .fpl-ul li.fpl-slot {
+  min-width: 0;
+}
+.gform-info .ff-psum .psum-list {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.gform-info .ff-psum .psum-bar {
+  display: none;
+}
+
+.gform-info .gform-sums + .inner {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .psum .psum-list {
+    grid-template-columns: 1fr auto auto;
+  }
+  .psum .psum-list .psum-bar {
+    display: none;
+  }
+}
 .ff-pnames {
   margin-top: 8px;
 }

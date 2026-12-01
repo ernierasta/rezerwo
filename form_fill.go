@@ -228,6 +228,10 @@ func FormFillPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, 
 			shown = append(shown, d)
 		}
 		v.Rows = BuildRenderRows(shown, "")
+		if hasPeopleSum(shown) {
+			lists, counts := peopleLists(db, templ, defs)
+			AttachPeopleSums(v.Rows, shown, lists, counts, false)
+		}
 		isPeople := map[string]bool{}
 		for _, d := range people {
 			isPeople[d.S("name")] = true

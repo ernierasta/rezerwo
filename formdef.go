@@ -225,6 +225,12 @@ type RenderField struct {
 	PeopleN      int64
 	PeopleBlanks []struct{}
 	PeopleMax    int64
+	// Def - indeks pola w definicji; Sum - element "Podsumowanie braków"
+	// (people_summary.go)
+	Def int
+	Sum *PeopleSum
+	// SumSide - podsumowanie stoi w panelu z prawej, tu tylko kotwica
+	SumSide bool
 }
 
 // IsInput mówi, czy pole zbiera odpowiedź.
@@ -358,6 +364,7 @@ func renderField(d FormDefField, idx int) RenderField {
 		After:       d.S("post"),
 	}
 	f.ID = fmt.Sprintf("f%d", idx)
+	f.Def = idx
 	if f.Type == "header" {
 		switch f.Subtype {
 		case "h1", "h2":
@@ -477,7 +484,7 @@ func filterFormFields[L FormFieldType](l []L) []L {
 }
 
 func isTypeIgnored(t string) bool {
-	return slices.Contains([]string{"header", "paragraph", "divider", "button", "hidden"}, t)
+	return slices.Contains([]string{"header", "paragraph", "divider", "button", "hidden", PEOPLESUM}, t)
 }
 
 type FormAnswersJson struct {

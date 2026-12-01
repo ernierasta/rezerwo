@@ -47,6 +47,9 @@
   // VIP - pole "Bilety VIP" formularza zamówienia (vip.go): liczba biletów
   // i nazwa firmy, najwyżej jedno w formularzu
   var VIP = 'vipField';
+  // podsumowanie braków (people_summary.go), SUMLIMIT jak w Go
+  var PEOPLESUM = 'peoplesum';
+  var SUMLIMIT = 6;
   // pola, które gość może dokładać przyciskiem "+" (multiOK w addons.go)
   var MULTI_OK = ['text', 'textarea', 'select'];
   var CHOICE = ['select', 'radio-group', 'checkbox-group'];
@@ -183,6 +186,7 @@
     fields.forEach(function (x) {
       if (x.show_if && x.show_if.field === old) x.show_if.field = nu;
       if (x.depends_on === old) x.depends_on = nu;
+      if (x.sum_fields) x.sum_fields = x.sum_fields.map(function (n) { return n === old ? nu : n; });
     });
   }
 
@@ -537,6 +541,9 @@
         case 'divider':
           f = {type: 'divider', line: 'solid', access: false};
           break;
+        case PEOPLESUM:
+          f = {type: PEOPLESUM, label: t('fields.new.peoplesum'), access: false};
+          break;
         default:
           return null;
       }
@@ -639,6 +646,8 @@
         return '<div class="ff ff-divider' + cls + lineCls(f) + '"' + attrs + lineStyle(f) + '><hr></div>';
       case 'paragraph':
         return '<div class="ff ff-paragraph' + cls + '"' + attrs + '><p>' + label + '</p></div>';
+      case PEOPLESUM:
+        return '<div class="ff ff-psum' + cls + '"' + attrs + '>' + psumHTML(f) + '</div>';
       case 'radio-group':
       case 'checkbox-group':
         var it = f.type === 'radio-group' ? 'radio' : 'checkbox';
@@ -710,6 +719,7 @@
     if (isAddons && hasSuffix(f, PERSEAT)) b.push('<b>' + esc(t('fields.perseat_badge')) + '</b>');
     if (reqFromOk(f) && !f.required && f.required_from > 0) b.push('<b>' + esc(t('fields.required_from_badge', f.required_from)) + '</b>');
     if (isAddons && hasSuffix(f, MULTI) && f.type !== 'multiplierField') b.push('<b>' + esc(t('fields.multi_badge')) + '</b>');
+    if (f.type === PEOPLESUM && f.sum_place === 'panel') b.push('<b class="panel">' + esc(t('fields.psum_place_badge')) + '</b>');
     if (!isAddons && f.people_list && peopleType(f)) b.push('<b class="mgr">✓ ' + esc(t('fields.people_list_badge')) + '</b>');
     if (!isAddons && f.mgr_people && f.type === 'checkbox-group') b.push('<b class="mgr">' + esc(t('fields.mgr_people_badge')) + '</b>');
     if (!isAddons && f.mgr_hidden && !f.mgr_people && !role) b.push('<b class="mgr">' + esc(t('fields.mgr_hidden_badge')) + '</b>');
@@ -873,9 +883,12 @@
       h += row(t('fields.kind'), '<select class="inp" data-convert>' + o + '</select>');
     }
 
-    var labelName = type === 'header' ? t('fields.header_text') : type === 'paragraph' ? t('fields.paragraph_text') : t('fields.label');
+    var labelName = type === 'header' ? t('fields.header_text') : type === 'paragraph' ? t('fields.paragraph_text') :
+      type === PEOPLESUM ? t('fields.psum_title') : t('fields.label');
     if (type !== 'divider') h += row(labelName, richEditor(f.label || ''));
     if (type === 'divider') h += lineHTML(f);
+
+    if (type === PEOPLESUM) h += psumPropsHTML(f);
 
     if (type === 'header') {
       var lv = f.subtype === 'h3' ? 'h3' : (f.subtype === 'h4' || f.subtype === 'h5') ? 'h4' : 'h2';
@@ -1019,6 +1032,148 @@
       h += '<small class="fd-under muted">' + esc(t('fields.mgr_hidden_hint')) + '</small>';
     }
     return h + '</div>';
+  }
+
+  // --- podsumowanie braków (people_summary.go) -----------------------------
+
+
+  // psumCands - pola, które podsumowanie może objąć: lista zapisanych z celem
+  function psumCands() {
+    return fields.filter(function (x) { return peopleType(x) && x.people_list && Number(x.panel_goal) > 0 && x.name; });
+  }
+
+  // psumScope - pola, które podsumowanie f może objąć: cały formularz albo
+  // jego część (sum_scope "section", od nagłówka do nagłówka)
+  function psumScope(f) {
+    var sec = 0, mine = -1, inSec = {};
+    fields.forEach(function (x) {
+      if (x.type === 'header') sec++;
+      if (x === f) mine = sec;
+      inSec[x._id] = sec;
+    });
+    return psumCands().filter(function (x) { return f.sum_scope !== 'section' || inSec[x._id] === mine; });
+  }
+
+  // psumFields - pola objęte podsumowaniem f (wybrane z psumScope)
+  function psumFields(f) {
+    return psumScope(f).filter(function (x) {
+      return !f.sum_fields || !f.sum_fields.length || f.sum_fields.indexOf(x.name) >= 0;
+    });
+  }
+
+  // psumShort - krótka nazwa funkcji jak shortLabel w people_summary.go
+  function psumShort(label) {
+    var m = /^\s*<(b|strong)>([\s\S]*?)<\/(?:b|strong)>/i.exec(label || '');
+    if (m) {
+      var b = plain(m[2]).replace(/^[\s–:,-]+|[\s–:,-]+$/g, '');
+      if (b) return b;
+    }
+    var s = plain(label);
+    [' – ', ' - ', ' — '].forEach(function (sep) { var i = s.indexOf(sep); if (i > 0) s = s.slice(0, i); });
+    return s.trim();
+  }
+
+  // psumLevel - poziom szczegółów jak sumLevel w people_summary.go
+  function psumLevel(f, miss) {
+    if (['full', 'mid', 'short'].indexOf(f.sum_detail) >= 0) return f.sum_detail;
+    var l = Number(f.sum_limit) > 0 ? Number(f.sum_limit) : SUMLIMIT;
+    return miss <= l ? 'full' : miss <= 3 * l ? 'mid' : 'short';
+  }
+
+  // psumHTML - podgląd podsumowania z dzisiejszym stanem odpowiedzi (bez
+  // imion - te widać dopiero na stronie formularza); układ jak BuildPeopleSum
+  // i szablon "psum" w tmpl/n_formfield.html
+  function psumHTML(f) {
+    var title = cleanHTML(f.label);
+    var head = '<p class="psum-h">' + (title ? '<span class="psum-t">' + title + '</span>' : '');
+    var cover = {};
+    psumFields(f).forEach(function (x) { cover[x._id] = true; });
+    if (!Object.keys(cover).length) {
+      return '<div class="psum">' + head + '</p><p class="muted small">' + esc(t('fields.psum_none')) + '</p></div>';
+    }
+    var groups = [], done = [], miss = 0, sect = '';
+    var onlySec = f.sum_scope === 'section';
+    fields.forEach(function (x) {
+      if (x.type === 'header') { sect = psumShort(x.label); return; }
+      if (!cover[x._id]) return;
+      var goal = Number(x.panel_goal);
+      var s = stats[x._orig] || {};
+      var fl = psumShort(x.label);
+      var multi = x.type !== 'number' && (x.values || []).length > 1;
+      var items = x.type === 'number' ? [{label: fl, n: Math.floor(parseFloat(s.v) || 0)}] :
+        (x.values || []).map(function (o) { return {label: multi ? o.label : fl, n: (s.o && s.o[o.label]) || 0}; });
+      var gl = multi ? (sect && !onlySec ? sect + ' · ' + fl : fl) : sect;
+      items.forEach(function (it) {
+        if (it.n >= goal) { done.push(it.label); return; }
+        it.goal = goal;
+        it.miss = goal - it.n;
+        var g = groups[groups.length - 1];
+        if (!g || g.label !== gl) { g = {label: gl, miss: 0, items: []}; groups.push(g); }
+        g.items.push(it);
+        g.miss += it.miss;
+        miss += it.miss;
+      });
+    });
+    var lvl = miss ? psumLevel(f, miss) : '';
+    var many = groups.length > 1;
+    var h = '<div class="psum psum-' + (lvl || 'ok') + '">' + head +
+      (miss ? '<b class="psum-miss">' + esc(t('gform.sum_missing', miss)) + '</b>' : '<b class="psum-all">✓ ' + esc(t('gform.sum_all')) + '</b>') + '</p>';
+    groups.forEach(function (g) {
+      h += '<div class="psum-grp">' + (many && g.label ? '<p class="psum-g">' + esc(g.label) + '</p>' : '');
+      if (lvl === 'full') {
+        g.items.forEach(function (it) {
+          var li = '';
+          for (var i = 0; i < it.n; i++) li += '<li>…</li>';
+          for (var k = 0; k < it.miss; k++) li += '<li class="fpl-slot">' + esc(t('gform.people_free')) + '</li>';
+          h += '<div class="psum-row"><p class="psum-fn"><span>' + esc(it.label) + '</span> <b>' + it.n + ' / ' + it.goal + '</b></p><ul class="fpl-ul">' + li + '</ul></div>';
+        });
+      } else if (lvl === 'mid') {
+        h += '<ul class="psum-list">' + g.items.map(function (it) {
+          return '<li><span class="psum-fn">' + esc(it.label) + '</span><i class="psum-bar"><i style="width:' + Math.floor(it.n * 100 / it.goal) + '%"></i></i>' +
+            '<span class="psum-n">' + it.n + ' / ' + it.goal + '</span><b class="psum-k">−' + it.miss + '</b></li>';
+        }).join('') + '</ul>';
+      } else {
+        h += '<p class="psum-chips">' + g.items.map(function (it) {
+          return '<span class="psum-chip">' + esc(it.label) + ' <b>' + it.miss + '</b></span>';
+        }).join('') + '</p>';
+      }
+      h += '</div>';
+    });
+    if (!f.sum_hide_done && done.length) {
+      h += '<p class="psum-done">✓ ' + esc(done.length <= 8 ? t('gform.sum_done') + ': ' + done.join(', ') : t('gform.sum_done_n', done.length)) + '</p>';
+    }
+    return h + '</div>';
+  }
+
+  // psumPropsHTML - ustawienia podsumowania: pola, szczegóły, obsadzone
+  function psumPropsHTML(f) {
+    var c = psumCands();
+    var h = '<p class="muted small">' + esc(t('fields.psum_hint')) + '</p>';
+    if (!c.length) return h + '<p class="fd-under muted">' + esc(t('fields.psum_none')) + '</p>';
+    h += row(t('fields.psum_place'), '<div class="seg" data-pseg="sum_place">' + [['', 'form'], ['panel', 'panel']].map(function (v) {
+      return '<button type="button" data-v="' + v[0] + '"' + ((f.sum_place === 'panel' ? 'panel' : 'form') === v[1] ? ' class="on"' : '') + '>' + esc(t('fields.psum_place_' + v[1])) + '</button>';
+    }).join('') + '</div>', t('fields.psum_place_hint'));
+    var sc = f.sum_scope === 'section' ? 'section' : 'all';
+    h += row(t('fields.psum_scope'), '<div class="seg" data-pseg="sum_scope">' + [['', 'all'], ['section', 'section']].map(function (v) {
+      return '<button type="button" data-v="' + v[0] + '"' + (sc === v[1] ? ' class="on"' : '') + '>' + esc(t('fields.psum_scope_' + v[1])) + '</button>';
+    }).join('') + '</div>', t('fields.psum_scope_hint'));
+    var mine = psumFields(f).map(function (x) { return x.name; });
+    c = psumScope(f);
+    if (!c.length) return h + '<p class="fd-under muted">' + esc(t('fields.psum_none_section')) + '</p>';
+    h += row(t('fields.psum_fields'), '<div class="fd-checks">' + c.map(function (x) {
+      return '<label class="check fd-check"><input type="checkbox" data-sumfield value="' + esc(x.name) + '"' + (mine.indexOf(x.name) >= 0 ? ' checked' : '') + '><span>' +
+        esc(psumShort(x.label) || x.name) + ' <small class="muted">(' + esc(t('fields.psum_goal', x.panel_goal)) + ')</small></span></label>';
+    }).join('') + '</div>', t('fields.psum_fields_hint'));
+    var d = ['full', 'mid', 'short'].indexOf(f.sum_detail) >= 0 ? f.sum_detail : 'auto';
+    h += row(t('fields.psum_detail'), '<div class="seg" data-seg="sum_detail">' + ['auto', 'full', 'mid', 'short'].map(function (v) {
+      return '<button type="button" data-v="' + v + '"' + (d === v ? ' class="on"' : '') + '>' + esc(t('fields.psum_detail_' + v)) + '</button>';
+    }).join('') + '</div>', t('fields.psum_detail_hint_' + d));
+    if (d === 'auto') {
+      h += row(t('fields.psum_limit'), inp('sum_limit', f.sum_limit || '', 'type="number" min="1" max="200" step="1" inputmode="numeric" placeholder="' + SUMLIMIT + '"'),
+        t('fields.psum_limit_hint', [Number(f.sum_limit) > 0 ? Number(f.sum_limit) : SUMLIMIT, 3 * (Number(f.sum_limit) > 0 ? Number(f.sum_limit) : SUMLIMIT)]));
+    }
+    h += check('sum_hide_done', f.sum_hide_done, t('fields.psum_hide_done'));
+    return h;
   }
 
   // peopleType - pole, które może mieć listę zapisanych: pole wyboru (osoby
@@ -1742,6 +1897,15 @@
       changed('', true);
       return;
     }
+    if (el.matches('[data-sumfield]')) {
+      var picked = Array.prototype.filter.call(props.querySelectorAll('[data-sumfield]'), function (c) { return c.checked; })
+        .map(function (c) { return c.value; });
+      // wszystkie zaznaczone = bez listy (obejmie też pola dodane później)
+      if (picked.length && picked.length < props.querySelectorAll('[data-sumfield]').length) f.sum_fields = picked;
+      else delete f.sum_fields;
+      changed('', true);
+      return;
+    }
     if (el.matches('[data-depsel]')) {
       if (el.value) f.depends_on = el.value; else delete f.depends_on;
       changed('', true);
@@ -1783,6 +1947,7 @@
       case '_panel':
         f.panel = el.checked;
         break;
+      case 'sum_hide_done':
       case 'people_list':
       case 'people_slots':
       case 'mgr_people':

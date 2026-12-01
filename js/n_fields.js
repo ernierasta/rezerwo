@@ -1140,7 +1140,9 @@
       h += '</div>';
     });
     if (!f.sum_hide_done && done.length) {
-      h += '<p class="psum-done">✓ ' + esc(done.length <= 8 ? t('gform.sum_done') + ': ' + done.join(', ') : t('gform.sum_done_n', done.length)) + '</p>';
+      var dl = (f.sum_done_label || '').trim();
+      h += '<p class="psum-done">✓ ' + esc(dl ? dl + ': ' + (done.length <= 8 ? done.join(', ') : done.length) :
+        done.length <= 8 ? t('gform.sum_done') + ': ' + done.join(', ') : t('gform.sum_done_n', done.length)) + '</p>';
     }
     return h + '</div>';
   }
@@ -1173,6 +1175,10 @@
         t('fields.psum_limit_hint', [Number(f.sum_limit) > 0 ? Number(f.sum_limit) : SUMLIMIT, 3 * (Number(f.sum_limit) > 0 ? Number(f.sum_limit) : SUMLIMIT)]));
     }
     h += check('sum_hide_done', f.sum_hide_done, t('fields.psum_hide_done'));
+    if (!f.sum_hide_done) {
+      h += row(t('fields.psum_done_label'), inp('sum_done_label', f.sum_done_label || '', 'maxlength="80" placeholder="' + esc(t('gform.sum_done')) + '"'),
+        t('fields.psum_done_label_hint'));
+    }
     return h;
   }
 

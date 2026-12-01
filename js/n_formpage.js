@@ -936,17 +936,27 @@
 
   // markSumGroups podświetla w podsumowaniach grupy części, które gość
   // właśnie widzi: część z warunkiem (np. wybrana klasa) i niewidoczna
-  // z powodu warunku; części bez warunku się nie podświetlają
+  // z powodu warunku; części bez warunku się nie podświetlają. Widoczna część,
+  // w której niczego nie brakuje, pokazuje swój wiersz "wszystko obsadzone";
+  // gdy widać tylko takie części, braki innych szarzeją, a całość zielenieje
   function markSumGroups() {
+    function seen(id) {
+      var h = form.querySelector('.ff-header[data-sec="' + id + '"]');
+      return !!(h && h.dataset.show && !h.hidden);
+    }
     Array.prototype.forEach.call(root.querySelectorAll('.psum'), function (ps) {
-      var any = false;
+      var any = false, ok = false, many = ps.querySelectorAll('.psum-grp').length > 1;
       Array.prototype.forEach.call(ps.querySelectorAll('.psum-grp[data-sec]'), function (g) {
-        var h = form.querySelector('.ff-header[data-sec="' + g.dataset.sec + '"]');
-        var on = !!(h && h.dataset.show && !h.hidden);
-        g.classList.toggle('on', on);
+        var on = seen(g.dataset.sec);
+        g.classList.toggle('on', on && many);
         if (on) any = true;
       });
-      ps.classList.toggle('has-on', any);
+      Array.prototype.forEach.call(ps.querySelectorAll('.psum-secok'), function (p) {
+        p.hidden = !seen(p.dataset.sec);
+        if (!p.hidden) ok = true;
+      });
+      ps.classList.toggle('has-on', any && many);
+      ps.classList.toggle('sec-ok', ok && !any);
     });
   }
 

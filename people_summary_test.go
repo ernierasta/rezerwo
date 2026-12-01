@@ -175,3 +175,35 @@ func TestPeopleSumPanel(t *testing.T) {
 		}
 	}
 }
+
+// Część z warunkiem, w której niczego nie brakuje (np. 4. klasa), trafia do
+// OKSecs - strona pokazuje przy niej "wszystko obsadzone" i szarzy braki
+// innych części; sum_done_label zmienia tekst wiersza z obsadzonymi.
+func TestPeopleSumOKSections(t *testing.T) {
+	if err := LoadLocales(); err != nil {
+		t.Fatal(err)
+	}
+	defs, _ := ParseFormDef(`[
+	 {"type":"checkbox-group","name":"klasa","label":"Klasa","values":[{"label":"3"},{"label":"4"}]},
+	 {"type":"peoplesum","label":"Braki","sum_done_label":"Mamy już"},
+	 {"type":"header","label":"Klasa 3","show_if":{"field":"klasa","values":["3"]}},
+	 {"type":"checkbox-group","name":"k3","label":"Sala","people_list":true,"panel_goal":2,"values":[{"label":"Tak"}]},
+	 {"type":"header","label":"<b>4. klasa</b> – funkcje","show_if":{"field":"klasa","values":["4"]}},
+	 {"type":"checkbox-group","name":"k4","label":"Bufet","people_list":true,"panel_goal":1,"values":[{"label":"Tak"}]},
+	 {"type":"header","label":"Bez warunku"},
+	 {"type":"checkbox-group","name":"x","label":"Kasa","people_list":true,"panel_goal":1,"values":[{"label":"Tak"}]}
+	]`)
+	lists := map[string]map[string][]string{"k3": {"Tak": {}}, "k4": {"Tak": {"Ala"}}, "x": {"Tak": {"Ola"}}}
+	ps := BuildPeopleSum(defs, 1, lists, nil)
+	if len(ps.OKSecs) != 1 || ps.OKSecs[0].ID != "f4" || ps.OKSecs[0].Label != "4. klasa" {
+		t.Fatalf("ok sections = %+v", ps.OKSecs)
+	}
+	rows := BuildRenderRows(defs, "")
+	AttachPeopleSums(rows, defs, lists, nil, false)
+	html := renderPeopleSums("pl", "", rows)["f1"]
+	for _, want := range []string{`class="psum-secok" data-sec="f4" hidden>✓ 4. klasa: wszystko obsadzone`, "✓ Mamy już: Bufet, Kasa", `class="psum-grp" data-sec="f2"`} {
+		if !strings.Contains(html, want) {
+			t.Errorf("psum without %q:\n%s", want, html)
+		}
+	}
+}

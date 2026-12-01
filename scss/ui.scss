@@ -3103,6 +3103,21 @@ ul.sum-list {
     }
   }
   .psum-done { font-size: 13px; color: var(--ok-ink); }
+
+  // gość widzi tylko części, w których niczego nie brakuje (np. wybrana
+  // 4. klasa, markSumGroups): zielony wiersz, braki innych części szare
+  .psum-secok {
+    font-weight: 600;
+    color: var(--ok-ink);
+    &[hidden] { display: none; }
+  }
+  &.sec-ok {
+    border-color: color-mix(in srgb, var(--ok-ink) 35%, transparent);
+    border-left-color: var(--ok-ink);
+    background: color-mix(in srgb, var(--ok-ink) 8%, var(--surface));
+    .psum-secok { font-size: 15px; }
+    .psum-miss, .psum-grp { filter: grayscale(1); opacity: .45; }
+  }
 }
 .psum .fpl-ul li { @include person-pill; }
 // podsumowanie w panelu z prawej (sum_place "panel"): kotwica w formularzu

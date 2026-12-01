@@ -103,8 +103,9 @@
 <div class="psum psum-{{if .Level}}{{.Level}}{{else}}ok{{end}}">
   {{with .Section}}<p class="psum-sec">{{.}}</p>{{end}}
   <p class="psum-h">{{with .Title}}<span class="psum-t">{{.}}</span>{{end}}{{if .Miss}}<b class="psum-miss">{{T "gform.sum_missing" .Miss}}</b>{{else}}<b class="psum-all">✓ {{T "gform.sum_all"}}</b>{{end}}</p>
+  {{range .OKSecs}}<p class="psum-secok" data-sec="{{.ID}}" hidden>✓ {{with .Label}}{{.}}: {{end}}{{T "gform.sum_all"}}</p>{{end}}
   {{range .Groups}}
-  <div class="psum-grp"{{if and $many .Sec}} data-sec="{{.Sec}}"{{end}}>
+  <div class="psum-grp"{{with .Sec}} data-sec="{{.}}"{{end}}>
     {{if and $many .Label}}<p class="psum-g">{{.Label}}</p>{{end}}
     {{if eq $.Level "full"}}
     {{range .Items}}
@@ -122,6 +123,6 @@
     {{end}}
   </div>
   {{end}}
-  {{if and .ShowOK .DoneN}}<p class="psum-done">✓ {{if .Done}}{{T "gform.sum_done"}}: {{range $i, $d := .Done}}{{if $i}}, {{end}}{{$d}}{{end}}{{else}}{{T "gform.sum_done_n" .DoneN}}{{end}}</p>{{end}}
+  {{if and .ShowOK .DoneN}}<p class="psum-done">✓ {{if .DoneLabel}}{{.DoneLabel}}: {{if .Done}}{{range $i, $d := .Done}}{{if $i}}, {{end}}{{$d}}{{end}}{{else}}{{.DoneN}}{{end}}{{else if .Done}}{{T "gform.sum_done"}}: {{range $i, $d := .Done}}{{if $i}}, {{end}}{{$d}}{{end}}{{else}}{{T "gform.sum_done_n" .DoneN}}{{end}}</p>{{end}}
 </div>
 {{end}}

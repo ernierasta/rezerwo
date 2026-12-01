@@ -16,6 +16,8 @@ package main
 //	sum_limit    przy "auto": do tylu braków szczegółowo (domyślnie
 //	             SUMLIMIT), do 3× tyle wierszami, powyżej skrótowo
 //	sum_hide_done true - bez wiersza z obsadzonymi funkcjami
+//	sum_done_label własny tekst tego wiersza zamiast "obsadzone" (przed
+//	             dwukropkiem i nazwami albo liczbą funkcji)
 //	sum_place    "panel" - w panelu z prawej strony gościa (przyklejonym,
 //	             widać go przy przewijaniu) zamiast w formularzu; w formularzu
 //	             zostaje niewidoczna kotwica z warunkiem części, a panel
@@ -26,7 +28,10 @@ package main
 // z kilkoma opcjami to osobna grupa, w której funkcjami są opcje.
 //
 // Grupa części z warunkiem (np. "Klasa = 1") podświetla się na stronie, gdy
-// ta część jest widoczna - bez osobnych ustawień (js/n_formpage.js).
+// ta część jest widoczna - bez osobnych ustawień (js/n_formpage.js). Gdy
+// widać tylko części, w których niczego nie brakuje (OKSecs), braki innych
+// części szarzeją, a podsumowanie robi się zielone z wierszem "4. klasa:
+// wszystko obsadzone".
 //
 // Poziomy szczegółów: full - każda niepełna funkcja z imionami zapisanych
 // i czerwonymi wolnymi miejscami; mid - funkcja, stan i ile brakuje w jednym
@@ -88,6 +93,17 @@ type PeopleSum struct {
 	// w panelu z prawej - w formularzu nagłówek części stoi tuż nad)
 	Section string
 	ShowOK  bool // pokazać wiersz z obsadzonymi
+	// DoneLabel - własny tekst wiersza z obsadzonymi (sum_done_label)
+	DoneLabel string
+	// OKSecs - części z warunkiem, objęte podsumowaniem, w których niczego
+	// nie brakuje (js/n_formpage.js pokazuje je, gdy gość je widzi)
+	OKSecs []SumSec
+}
+
+// SumSec - część formularza (nagłówek) w podsumowaniu.
+type SumSec struct {
+	ID    string // RenderField.ID nagłówka
+	Label string
 }
 
 // sumCandidate - pole, które może trafić do podsumowania.
@@ -157,7 +173,8 @@ func shortLabel(label string) string {
 // w której stoi element.
 func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]string, counts map[string]int64) PeopleSum {
 	d := defs[at]
-	ps := PeopleSum{Title: SafeLabel(d.S("label")), ShowOK: !d.B("sum_hide_done"), Empty: true}
+	ps := PeopleSum{Title: SafeLabel(d.S("label")), ShowOK: !d.B("sum_hide_done"), Empty: true,
+		DoneLabel: strings.TrimSpace(d.S("sum_done_label"))}
 	want := sumFieldNames(d)
 	// część formularza elementu: numer nagłówka przed nim
 	section := func(i int) int {
@@ -184,10 +201,16 @@ func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]s
 
 	var done []string
 	head, headID, sec := "", "", 0
+	// części z warunkiem objęte podsumowaniem: czy coś w nich brakuje
+	var condSecs []SumSec
+	secMiss := map[string]bool{}
+	headCond, headUsed := false, false
 	for i, f := range defs {
 		if f.S("type") == "header" {
 			head = shortLabel(f.S("label"))
 			headID = fmt.Sprintf("f%d", i) // RenderField.ID nagłówka
+			_, headCond = f["show_if"]
+			headUsed = false
 			sec++
 			continue
 		}
@@ -196,6 +219,10 @@ func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]s
 			continue
 		}
 		ps.Empty = false
+		if headCond && !headUsed {
+			headUsed = true
+			condSecs = append(condSecs, SumSec{ID: headID, Label: head})
+		}
 		goal := intOf(f["panel_goal"])
 		flabel := shortLabel(f.S("label"))
 		m := lists[name]
@@ -236,6 +263,7 @@ func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]s
 				continue
 			}
 			it.Miss = goal - it.N
+			secMiss[headID] = true
 			it.Pct = pct(it.N, goal)
 			it.Blanks = make([]struct{}, it.Miss)
 			if k := len(ps.Groups); k == 0 || ps.Groups[k-1].Label != glabel || ps.Groups[k-1].Sec != headID {
@@ -249,6 +277,11 @@ func BuildPeopleSum(defs []FormDefField, at int, lists map[string]map[string][]s
 	}
 	if ps.Miss > 0 {
 		ps.Level = sumLevel(d, ps.Miss)
+		for _, c := range condSecs {
+			if !secMiss[c.ID] {
+				ps.OKSecs = append(ps.OKSecs, c)
+			}
+		}
 	}
 	ps.DoneN = int64(len(done))
 	if len(done) <= SUMDONEMAX {

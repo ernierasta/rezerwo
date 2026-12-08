@@ -189,6 +189,8 @@
       </div>
     </div>
 
+    {{/* Powiązanie formularz-impreza ukryte (na razie nic nie daje); zapis w Go zostaje */}}
+    {{if false}}
     <!-- Powiązana impreza -->
     <div class="sec" data-sec="impreza" data-cfg>
       <div class="sec-h">{{template "secico" "impreza"}}<b>{{T "form.sec.event"}}</b><span>{{.SumEvent}}</span><a class="act" href="#impreza">{{T "common.change"}}</a></div>
@@ -202,6 +204,7 @@
         <div class="sec-f"><button class="btn" data-save="event">{{T "common.save"}}</button><button class="btn quiet" data-cancel>{{T "common.cancel"}}</button><small class="msg"></small></div>
       </div>
     </div>
+    {{end}}
 
     <!-- Odpowiedzi -->
     <div class="sec" data-sec="odpowiedzi">

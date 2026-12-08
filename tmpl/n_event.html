@@ -18,7 +18,7 @@
 
     <!-- Podstawowe -->
     <div class="sec" data-sec="podstawowe" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.basic"}}</b><span>{{.SumBasic}}</span><a class="act" href="#podstawowe">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "podstawowe"}}<b>{{T "event.sec.basic"}}</b><span>{{.SumBasic}}</span><a class="act" href="#podstawowe">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="grid2">
           <div class="f"><label for="f-name">{{T "field.name"}}</label>
@@ -40,7 +40,7 @@
 
     <!-- Terminy -->
     <div class="sec" data-sec="terminy" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.dates"}}</b><span class="num">{{.SumDates}}</span><a class="act" href="#terminy">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "terminy"}}<b>{{T "event.sec.dates"}}</b><span class="num">{{.SumDates}}</span><a class="act" href="#terminy">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="grid2">
           <div class="f"><label for="f-date">{{T "field.date"}}</label><input type="date" class="inp" id="f-date" data-field="date" value="{{.DateVal}}"></div>
@@ -54,7 +54,7 @@
 
     <!-- Sala i ceny -->
     <div class="sec" data-sec="sala" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.room"}}</b><span>{{.SumRoom}}</span><a class="act" href="#sala">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "sala"}}<b>{{T "event.sec.room"}}</b><span>{{.SumRoom}}</span><a class="act" href="#sala">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="grid2">
           <div class="f"><label for="f-price">{{T "field.price"}}</label><input type="number" class="inp" id="f-price" data-field="price" value="{{.Price}}"></div>
@@ -81,7 +81,7 @@
 
     <!-- Wygląd (strona dla gości) -->
     <div class="sec" data-sec="strona" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.guest_page"}}</b><span>{{.SumGuest}}</span><a class="act" href="#strona">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "strona"}}<b>{{T "event.sec.guest_page"}}</b><span>{{.SumGuest}}</span><a class="act" href="#strona">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="grp">
           {{template "themepick" .}}
@@ -144,7 +144,7 @@
 
     <!-- Sponsorzy (sponsors.go, js/n_sponsors.js) -->
     <div class="sec" data-sec="sponsorzy" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.sponsors"}}</b><span>{{.SumSponsors}}</span><a class="act" href="#sponsorzy">{{if .Sponsors.Rows}}{{T "common.change"}}{{else}}{{T "common.set"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "sponsorzy"}}<b>{{T "event.sec.sponsors"}}</b><span>{{.SumSponsors}}</span><a class="act" href="#sponsorzy">{{if .Sponsors.Rows}}{{T "common.change"}}{{else}}{{T "common.set"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         <div class="spk" data-base="{{.Sponsors.Base}}">
           <input type="hidden" data-field="sponsors_rows" value="{{.Sponsors.RowsJSON}}">
@@ -190,7 +190,7 @@
 
     <!-- Mail dla gościa -->
     <div class="sec" data-sec="mail-gosc" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.mail_guest"}}</b><span {{if .MissMailGuest}}class="miss"{{end}}>{{.SumMailGuest}}</span><a class="act" href="#mail-gosc">{{if .MissMailGuest}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "mail-gosc"}}<b>{{T "event.sec.mail_guest"}}</b><span {{if .MissMailGuest}}class="miss"{{end}}>{{.SumMailGuest}}</span><a class="act" href="#mail-gosc">{{if .MissMailGuest}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         <div class="f"><label for="f-mail-guest">{{T "field.thankyou_mail"}}</label>
           <div class="pick">
@@ -208,7 +208,7 @@
 
     <!-- Mail do administratora -->
     <div class="sec" data-sec="mail-admin" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.mail_admin"}}</b><span {{if .MissMailAdmin}}class="miss"{{end}}>{{.SumMailAdmin}}</span><a class="act" href="#mail-admin">{{if .MissMailAdmin}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "mail-admin"}}<b>{{T "event.sec.mail_admin"}}</b><span {{if .MissMailAdmin}}class="miss"{{end}}>{{.SumMailAdmin}}</span><a class="act" href="#mail-admin">{{if .MissMailAdmin}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         <div class="f"><label for="f-mail-admin">{{T "field.admin_mail"}}</label>
           <div class="pick">
@@ -226,7 +226,7 @@
 
     <!-- Konto bankowe -->
     <div class="sec" data-sec="konto" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.bank"}}</b><span class="num {{if .MissBank}}miss{{end}}">{{.SumBank}}</span><a class="act" href="#konto">{{if .MissBank}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "konto"}}<b>{{T "event.sec.bank"}}</b><span class="num {{if .MissBank}}miss{{end}}">{{.SumBank}}</span><a class="act" href="#konto">{{if .MissBank}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         <div class="f"><label for="f-bank">{{T "field.bank_account"}}</label>
           <div class="pick">
@@ -247,7 +247,7 @@
 
     <!-- Formularze -->
     <div class="sec" data-sec="formularze" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.forms"}}</b><span>{{.SumForms}}</span><a class="act" href="#formularze">{{if .Forms}}{{T "common.change"}}{{else}}{{T "common.set"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "formularze"}}<b>{{T "event.sec.forms"}}</b><span>{{.SumForms}}</span><a class="act" href="#formularze">{{if .Forms}}{{T "common.change"}}{{else}}{{T "common.set"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         {{if .FormChoices}}
         <small class="grp-hint">{{T "event.forms.hint"}}</small>
@@ -265,7 +265,7 @@
 
     <!-- Formularz zamówienia (orderform.go): dane osoby, dodatki, teksty -->
     <div class="sec" data-sec="dodatki" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.addons"}}</b><span>{{.SumAddons}}</span><a class="act" href="#dodatki">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "dodatki"}}<b>{{T "event.sec.addons"}}</b><span>{{.SumAddons}}</span><a class="act" href="#dodatki">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <p class="muted">{{T "orderform.hint"}}</p>
         <div class="wide" style="margin-top:12px">
@@ -289,7 +289,7 @@
 
     <!-- Ustawienia -->
     <div class="sec" data-sec="ustawienia" data-cfg>
-      <div class="sec-h"><b>{{T "event.sec.settings"}}</b><span>{{.SumSettings}}</span><a class="act" href="#ustawienia">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "ustawienia"}}<b>{{T "event.sec.settings"}}</b><span>{{.SumSettings}}</span><a class="act" href="#ustawienia">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="check"><input type="checkbox" id="f-draft" data-field="draft" {{if .Draft}}checked{{end}}><label for="f-draft">{{T "field.draft"}}</label></div>
         <div class="check" style="margin-top:8px"><input type="checkbox" id="f-sharable" data-field="sharable" {{if .Sharable}}checked{{end}}><label for="f-sharable">{{T "field.sharable"}}</label></div>
@@ -308,7 +308,7 @@
     <!-- Raporty: stan sprzedaży, zestawienie wpłat, dodatki, pierwsze
          zamówienia; pełny raport rezerwacji na osobnej stronie -->
     <div class="sec" data-sec="raporty">
-      <div class="sec-h"><b>{{T "event.sec.reports"}}</b><span><span class="num">{{.SumRes}}</span>{{if .Report}} · <span class="num">{{.SumReport}}</span>{{end}}</span><a class="act" href="#raporty">{{T "common.show"}}</a></div>
+      <div class="sec-h">{{template "secico" "raporty"}}<b>{{T "event.sec.reports"}}</b><span><span class="num">{{.SumRes}}</span>{{if .Report}} · <span class="num">{{.SumReport}}</span>{{end}}</span><a class="act" href="#raporty">{{T "common.show"}}</a></div>
       <div class="sec-b" hidden>
         <div class="report-go">
           <a class="btn" href="/admin/events/{{.ID}}/reservations">{{T "event.full_report"}} →</a>

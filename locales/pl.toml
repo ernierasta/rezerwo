@@ -179,7 +179,7 @@ none = "Nie masz jeszcze żadnego formularza."
 open = "otwórz"
 
 [event.sec]
-sponsors = "Sponsorzy"
+sponsors = "Stopka - loga sponsorów"
 basic = "Podstawowe"
 dates = "Terminy"
 room = "Sala i ceny"

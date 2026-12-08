@@ -177,7 +177,7 @@ none = "You have no forms yet."
 open = "open"
 
 [event.sec]
-sponsors = "Sponsors"
+sponsors = "Footer - sponsor logos"
 basic = "Basics"
 dates = "Dates"
 room = "Room and prices"

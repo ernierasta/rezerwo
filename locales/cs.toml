@@ -177,7 +177,7 @@ none = "Zatím nemáte žádný formulář."
 open = "otevřít"
 
 [event.sec]
-sponsors = "Sponzoři"
+sponsors = "Patička - loga sponzorů"
 basic = "Základní"
 dates = "Termíny"
 room = "Sál a ceny"

@@ -310,6 +310,30 @@ textarea.inp { min-height: 80px; }
   }
 }
 
+// ikonka sekcji (szablon "secico") - po niej oko szybciej trafia do sekcji niż
+// po samych nazwach
+.secs .sec-h { grid-template-columns: 24px 200px minmax(0, 1fr) auto; column-gap: 14px; }
+.sec-ico {
+  align-self: start;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--blue-deep);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+// telefon: podsumowanie pod nazwą sekcji
+@media (max-width: 560px) {
+  .secs .sec-h {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    row-gap: 2px;
+
+    > span { grid-area: 2 / 2 / auto / -1; }
+    .act { grid-area: 1 / 3; }
+  }
+}
+
 .sec-f {
   display: flex;
   gap: 8px;

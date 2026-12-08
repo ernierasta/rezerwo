@@ -17,7 +17,7 @@
 
     <!-- Podstawowe -->
     <div class="sec" data-sec="podstawowe">
-      <div class="sec-h"><b>{{T "form.sec.basic"}}</b><span>{{.SumBasic}}</span><a class="act" href="#podstawowe">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "podstawowe"}}<b>{{T "form.sec.basic"}}</b><span>{{.SumBasic}}</span><a class="act" href="#podstawowe">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="grid2">
           <div class="f"><label for="f-name">{{T "field.name"}}</label><input class="inp" id="f-name" data-field="name" value="{{.Name}}"><small>{{T "lpage.name_hint"}}</small></div>
@@ -40,7 +40,7 @@
 
     <!-- Wygląd -->
     <div class="sec" data-sec="wyglad">
-      <div class="sec-h"><b>{{T "lpage.sec_look"}}</b><span>{{.SumLook}}</span><a class="act" href="#wyglad">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "wyglad"}}<b>{{T "lpage.sec_look"}}</b><span>{{.SumLook}}</span><a class="act" href="#wyglad">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         {{template "themepick" .}}
         <div style="margin-top:18px">{{template "bannerpick" .Banner}}</div>
@@ -52,7 +52,7 @@
 
     <!-- Przyciski (js/n_linkpage.js) -->
     <div class="sec" data-sec="przyciski">
-      <div class="sec-h"><b>{{T "lpage.sec_buttons"}}</b><span{{if .MissButtons}} class="miss"{{end}}>{{.SumButtons}}</span><a class="act" href="#przyciski">{{if .MissButtons}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "przyciski"}}<b>{{T "lpage.sec_buttons"}}</b><span{{if .MissButtons}} class="miss"{{end}}>{{.SumButtons}}</span><a class="act" href="#przyciski">{{if .MissButtons}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         <p class="muted">{{T "lpage.buttons_hint"}}</p>
         <input type="hidden" data-field="buttons" id="lp-buttons" value="{{.Buttons}}">
@@ -64,7 +64,7 @@
 
     <!-- Kod QR -->
     <div class="sec" data-sec="qr">
-      <div class="sec-h"><b>{{T "lpage.sec_qr"}}</b><span>{{T "lpage.qr_sum"}}</span><a class="act" href="#qr">{{T "common.show"}}</a></div>
+      <div class="sec-h">{{template "secico" "qr"}}<b>{{T "lpage.sec_qr"}}</b><span>{{T "lpage.qr_sum"}}</span><a class="act" href="#qr">{{T "common.show"}}</a></div>
       <div class="sec-b" hidden>
         <div class="lp-qr">
           <img id="lp-qr" src="/api/pages/{{.ID}}/qr.svg" alt="{{T "lpage.sec_qr"}}" width="240" height="240">

@@ -20,7 +20,7 @@
 
     <!-- Podstawowe -->
     <div class="sec" data-sec="podstawowe" data-cfg>
-      <div class="sec-h"><b>{{T "form.sec.basic"}}</b><span>{{.SumBasic}}</span><a class="act" href="#podstawowe">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "podstawowe"}}<b>{{T "form.sec.basic"}}</b><span>{{.SumBasic}}</span><a class="act" href="#podstawowe">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="grid2">
           <div class="f"><label for="f-name">{{T "field.name"}}</label><input class="inp" id="f-name" data-field="name" value="{{.Name}}"></div>
@@ -52,7 +52,7 @@
 
     <!-- Pola: własny designer (forms_fields.go) -->
     <div class="sec" data-sec="pola" data-cfg>
-      <div class="sec-h"><b>{{T "form.sec.fields"}}</b><span>{{.SumFields}}</span><a class="act" href="#pola">{{T "common.show"}}</a></div>
+      <div class="sec-h">{{template "secico" "pola"}}<b>{{T "form.sec.fields"}}</b><span>{{.SumFields}}</span><a class="act" href="#pola">{{T "common.show"}}</a></div>
       <div class="sec-b" hidden>
         {{if .FieldList}}
         <table class="tbl fields-sum">
@@ -70,7 +70,7 @@
 
     <!-- Strona -->
     <div class="sec" data-sec="strona" data-cfg>
-      <div class="sec-h"><b>{{T "form.sec.page"}}</b><span>{{.SumPage}}</span><a class="act" href="#strona">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "strona"}}<b>{{T "form.sec.page"}}</b><span>{{.SumPage}}</span><a class="act" href="#strona">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         {{template "themepick" .}}
         <div class="f" style="margin-top:16px"><label>{{T "density.label"}}</label>
@@ -106,7 +106,7 @@
 
     <!-- Mail po wysłaniu -->
     <div class="sec" data-sec="mail-gosc" data-cfg>
-      <div class="sec-h"><b>{{T "form.sec.mail_guest"}}</b><span {{if .MissMailGuest}}class="miss"{{end}}>{{.SumMailGuest}}</span><a class="act" href="#mail-gosc">{{if .MissMailGuest}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "mail-gosc"}}<b>{{T "form.sec.mail_guest"}}</b><span {{if .MissMailGuest}}class="miss"{{end}}>{{.SumMailGuest}}</span><a class="act" href="#mail-gosc">{{if .MissMailGuest}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         <div class="f"><label for="f-mail-guest">{{T "form.sec.mail_guest"}}</label>
           <div class="pick">
@@ -125,7 +125,7 @@
     {{if .HasPeople}}
     <!-- Mail do osób dopisanych przez menedżera (form_fill.go) -->
     <div class="sec" data-sec="mail-menedzer" data-cfg>
-      <div class="sec-h"><b>{{T "form.sec.mail_mgr"}}</b><span>{{.SumMailMgr}}</span><a class="act" href="#mail-menedzer">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "mail-menedzer"}}<b>{{T "form.sec.mail_mgr"}}</b><span>{{.SumMailMgr}}</span><a class="act" href="#mail-menedzer">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="check"><input type="checkbox" id="f-mgr-mail" data-field="mgr_mail" {{if .MgrMail}}checked{{end}}><label for="f-mgr-mail">{{T "form.mgr_mail_on"}}</label></div>
         <div class="f" style="margin-top:12px"><label for="f-mail-mgr">{{T "form.mgr_mail_tmpl"}}</label>
@@ -145,7 +145,7 @@
 
     <!-- Mail do administratora -->
     <div class="sec" data-sec="mail-admin" data-cfg>
-      <div class="sec-h"><b>{{T "form.sec.mail_admin"}}</b><span {{if .MissMailAdmin}}class="miss"{{end}}>{{.SumMailAdmin}}</span><a class="act" href="#mail-admin">{{if .MissMailAdmin}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "mail-admin"}}<b>{{T "form.sec.mail_admin"}}</b><span {{if .MissMailAdmin}}class="miss"{{end}}>{{.SumMailAdmin}}</span><a class="act" href="#mail-admin">{{if .MissMailAdmin}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         <div class="f"><label for="f-mail-admin">{{T "form.sec.mail_admin"}}</label>
           <div class="pick">
@@ -163,7 +163,7 @@
 
     <!-- Konto bankowe i pole kwoty -->
     <div class="sec" data-sec="konto" data-cfg>
-      <div class="sec-h"><b>{{T "form.sec.bank"}}</b><span class="num {{if .MissBank}}miss{{end}}">{{.SumBank}}</span><a class="act" href="#konto">{{if .MissBank}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
+      <div class="sec-h">{{template "secico" "konto"}}<b>{{T "form.sec.bank"}}</b><span class="num {{if .MissBank}}miss{{end}}">{{.SumBank}}</span><a class="act" href="#konto">{{if .MissBank}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>
       <div class="sec-b" hidden>
         <div class="grid2">
           <div class="f"><label for="f-bank">{{T "field.bank_account"}}</label>
@@ -191,7 +191,7 @@
 
     <!-- Powiązana impreza -->
     <div class="sec" data-sec="impreza" data-cfg>
-      <div class="sec-h"><b>{{T "form.sec.event"}}</b><span>{{.SumEvent}}</span><a class="act" href="#impreza">{{T "common.change"}}</a></div>
+      <div class="sec-h">{{template "secico" "impreza"}}<b>{{T "form.sec.event"}}</b><span>{{.SumEvent}}</span><a class="act" href="#impreza">{{T "common.change"}}</a></div>
       <div class="sec-b" hidden>
         <div class="f"><label for="f-event">{{T "field.related_event"}}</label>
           <select class="inp" id="f-event" data-field="events_id_fk">
@@ -205,7 +205,7 @@
 
     <!-- Odpowiedzi -->
     <div class="sec" data-sec="odpowiedzi">
-      <div class="sec-h"><b>{{T "form.sec.answers"}}</b><span class="num">{{.SumAnswers}}</span><a class="act" href="/admin/forms/{{.ID}}/answers">{{T "common.show"}}</a></div>
+      <div class="sec-h">{{template "secico" "odpowiedzi"}}<b>{{T "form.sec.answers"}}</b><span class="num">{{.SumAnswers}}</span><a class="act" href="/admin/forms/{{.ID}}/answers">{{T "common.show"}}</a></div>
     </div>
 
   </div>

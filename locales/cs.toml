@@ -393,7 +393,7 @@ few = "Tento stůl nelze smazat: u jeho míst jsou %d rezervace. Nejdřív je sm
 many = "Tento stůl nelze smazat: u jeho míst je %d rezervací. Nejdřív je smažte."
 
 [dz]
-hint = "Nábytek přetahujte myší, vybírejte rámečkem nebo s Ctrl. Klávesa Delete smaže vybrané."
+hint = "Nábytek přetahujte myší, vybírejte rámečkem nebo s Ctrl. Dvojklik na stůl, objekt nebo nápis otevře úpravy. Klávesa Delete smaže vybrané."
 add = "Přidat"
 table = "Stůl"
 seats_at_table = "Počet míst u stolu"
@@ -423,6 +423,13 @@ grid = "Mřížka"
 grid_show = "Zobrazit mřížku"
 grid_snap = "Přichytávat k mřížce"
 seats = "Míst v sále: %d"
+edit = "Upravit"
+edit_none = "Vyberte stůl, objekt nebo nápis"
+edit_seats_hint = "Židle u stolu se přizpůsobí počtu míst. Přebytečné se smažou hned, ty s rezervací zůstanou."
+text = "Text"
+color = "Barva"
+seats_short = "Místa"
+seats_kept = "Stůl %d: židle s rezervací nelze smazat, zůstává míst: %d"
 
 [dz.shape]
 rect = "obdélníkový"

@@ -71,7 +71,7 @@ function SaveRoom() {
       method: "POST",
       url: "/api/furnit",
       data: JSON.stringify(current)
-    }));
+    }).done(function() { child.removeData("unsaved"); }));
   });
 
   var btn = $("#save");
@@ -112,7 +112,7 @@ function ReloadDesigner() {
 
 // NewChair returns chair element, left/top are css position
 function NewChair(nr, left, top) {
-  return $('<div class="chair ui-widget-content" furniture="chair" id="chair-'+nr+'" name="'+nr+'" style="top: '+top+'px; left: '+left+'px; position: absolute;"><p>'+nr+'</p></div>');
+  return $('<div class="chair ui-widget-content" furniture="chair" id="chair-'+nr+'" name="'+nr+'" style="top: '+top+'px; left: '+left+'px; position: absolute;"><p>'+nr+'</p></div>').data("unsaved", true);
 }
 
 
@@ -535,7 +535,7 @@ function AddObject() {
   var color = $("#object-color").val();
   var label = $("#object-label").val();
   obj = $('<div class="object ui-widget-content" furniture="object" id="object-'+Designer.objectNr+'" name="'+Designer.objectNr+'" style="width: '+width+'px; height: '+height+'px;position: absolute; background: '+color+';"><p>'+label+'</p></div>');
-  $("#room").append(obj);
+  $("#room").append(obj.data("unsaved", true));
   InitFurniture(obj);
   Designer.objectNr++;
 }
@@ -544,34 +544,41 @@ function AddLabel() {
   var color = $("#label-color").val();
   var label = $("#label-title").val();
   labelObj = $('<div class="label ui-widget-content" furniture="label" id="label-'+Designer.labelNr+'" name="'+Designer.labelNr+'" style="position: absolute; color: '+color+';"><p>'+label+'</p></div>');
-  $("#room").append(labelObj);
+  $("#room").append(labelObj.data("unsaved", true));
   InitFurniture(labelObj);
   Designer.labelNr++;
 }
 
-// DeleteFurnitures kasuje zaznaczone meble. Element znika z planu dopiero, gdy
+// RemoveFurniture kasuje mebel na serwerze i z planu; mebla jeszcze
+// niezapisanego serwer nie zna, więc znika tylko z planu. Element znika z planu dopiero, gdy
 // serwer potwierdzi kasowanie - krzesła z rezerwacjami są chronione i wtedy
 // serwer odmawia (patrz DesignerDeleteObject w main.go).
+function RemoveFurniture(el) {
+  if (el.data("unsaved")) {
+    el.remove();
+    return $.Deferred().resolve();
+  }
+  return $.ajax({
+    method: "POST",
+    url: "/api/furdel",
+    data: JSON.stringify({
+      event_id: Number($("#event-id").val()),
+      room_id: Number($("#room-id").val()),
+      name: Number(el.attr('name')),
+      type: el.attr('furniture')
+    })
+  }).done(function() { el.remove(); });
+}
+
+// DeleteFurnitures kasuje zaznaczone meble
 function DeleteFurnitures() {
+  CloseEdit();
   $("#room > .ui-selected").each(function(i, obj) {
     var el = $(this);
-    $.ajax({
-      method: "POST",
-      url: "/api/furdel",
-      data: JSON.stringify({
-        event_id: Number($("#event-id").val()),
-        room_id: Number($("#room-id").val()),
-        name: Number(el.attr('name')),
-        type: el.attr('furniture')
-      }),
-      success: function() {
-        el.remove();
-      },
-      error: function(xhr) {
-        var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : RZ.t("designer.delete_failed");
-        el.removeClass("ui-selected");
-        RZ.toast(msg);
-      }
+    RemoveFurniture(el).fail(function(xhr) {
+      var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : RZ.t("designer.delete_failed");
+      el.removeClass("ui-selected");
+      RZ.toast(msg);
     });
   });
 }
@@ -623,23 +630,29 @@ function DistToBox(x, y, b) {
   return Math.hypot(dx, dy);
 }
 
-// ChangeTableType changes type (orientation) of selected tables, other selected
-// furnitures are ignored. Table center is kept, custom size is reset to size
-// of new type and chairs around table are placed again for the new shape
-// (the same chair elements, so numbers, prices and disabled state are kept).
-function ChangeTableType() {
-  var newType = $("#table-change-shape").val();
-  var tables = $("#room > .table.ui-selected");
-  if (!newType || !tables.length) {
-    return;
-  }
+// PinFurnitures gives new (still floating in page flow) furnitures absolute
+// position, so they stay in place when another one is changed
+function PinFurnitures() {
   var inner = RoomInner();
-  var all = $("#room .table");
-  var boxes = all.map(function() { return BoxInRoom($(this), inner); }).get();
+  $("#room > div").filter(function() { return $(this).css("position") !== "absolute"; })
+    .map(function() { return {el: $(this), box: BoxInRoom($(this), inner)}; }).get()
+    .forEach(function(f) {
+      f.el.css({
+        position: "absolute",
+        left: Math.round(f.box.left) - (parseFloat(f.el.css("margin-left")) || 0),
+        top: Math.round(f.box.top) - (parseFloat(f.el.css("margin-top")) || 0)
+      });
+    });
+}
 
-  // assign chairs to nearest tables, before anything moves
+// ChairsOfTables returns chairs (sorted by number) standing at each of given
+// tables; every chair belongs only to the nearest table in the room
+function ChairsOfTables(tables) {
+  var inner = RoomInner();
+  var all = $("#room > .table");
+  var boxes = all.map(function() { return BoxInRoom($(this), inner); }).get();
   var chairsOf = boxes.map(function() { return []; });
-  $("#room .chair").each(function() {
+  $("#room > .chair").each(function() {
     var c = BoxInRoom($(this), inner);
     var cx = c.left + c.width/2, cy = c.top + c.height/2;
     var best = -1, bestDist = CHAIR_ASSIGN_DIST;
@@ -654,48 +667,266 @@ function ChangeTableType() {
       chairsOf[best].push($(this));
     }
   });
+  return tables.map(function() {
+    return [chairsOf[all.index(this)].sort(function(a, b) { return Number(a.attr("name")) - Number(b.attr("name")); })];
+  }).get();
+}
 
-  tables.each(function() {
-    var table = $(this);
-    var i = all.index(this);
-    var old = boxes[i];
-    var capacity = table.attr("capacity");
-    table.removeClass(table.attr("orientation")+"-"+capacity)
-      .addClass(newType+"-"+capacity)
-      .attr("orientation", newType)
-      .css({width: "", height: ""});
-    InitResizable(table);
+// FitRectTable sets inline size of rectangular table without css class for its
+// number of seats (designer.scss has only even numbers up to 30)
+function FitRectTable(table) {
+  var capacity = Number(table.attr("capacity"));
+  var orientation = table.attr("orientation");
+  if (IsRoundTable(orientation) || (capacity % 2 === 0 && capacity <= 30)) {
+    return;
+  }
+  var len = Math.ceil(capacity/2) * CHAIR_PITCH - CHAIR_GAP;
+  table.css(orientation === "vertical" ? {width: CHAIR_SIZE, height: len} : {width: len, height: CHAIR_SIZE});
+}
 
-    var w = table.outerWidth(), h = table.outerHeight();
-    var left = Math.round(old.left + (old.width - w)/2);
-    var top = Math.round(old.top + (old.height - h)/2);
-    table.css({
-      position: "absolute",
-      left: left - (parseFloat(table.css("margin-left")) || 0),
-      top: top - (parseFloat(table.css("margin-top")) || 0)
-    });
+// ReshapeTable changes type (orientation) and number of seats of table. Table
+// center is kept, custom size is reset to size of the new type and given chairs
+// are placed again around the table (the same chair elements, so numbers,
+// prices and disabled state are kept).
+function ReshapeTable(table, newType, capacity, chairs) {
+  var old = BoxInRoom(table, RoomInner());
+  table.removeClass(table.attr("orientation")+"-"+table.attr("capacity"))
+    .addClass(newType+"-"+capacity)
+    .attr({orientation: newType, capacity: capacity})
+    .css({width: "", height: ""});
+  FitRectTable(table);
+  InitResizable(table);
 
-    var chairs = chairsOf[i].sort(function(a, b) { return Number(a.attr("name")) - Number(b.attr("name")); });
-    var positions = [];
-    if (chairs.length) {
-      positions = IsRoundTable(newType) ?
-        ChairPositionsEllipse(left, top, w, h, newType, chairs.length) :
-        ChairPositionsRect(left, top, newType, chairs.length);
+  var w = table.outerWidth(), h = table.outerHeight();
+  var left = Math.round(old.left + (old.width - w)/2);
+  var top = Math.round(old.top + (old.height - h)/2);
+  table.css({
+    position: "absolute",
+    left: left - (parseFloat(table.css("margin-left")) || 0),
+    top: top - (parseFloat(table.css("margin-top")) || 0)
+  });
+
+  var positions = [];
+  if (chairs.length) {
+    positions = IsRoundTable(newType) ?
+      ChairPositionsEllipse(left, top, w, h, newType, chairs.length) :
+      ChairPositionsRect(left, top, newType, chairs.length);
+  }
+
+  // table with chairs outside of room is moved inside, ROOM_WALL_GAP from wall
+  var groupBoxes = [{left: left, top: top, width: w, height: h}].concat(positions.map(function(p) {
+    return {left: p.left, top: p.top, width: CHAIR_SIZE, height: CHAIR_SIZE};
+  }));
+  var shift = ShiftIntoRoom(groupBoxes);
+  if (shift.left || shift.top) {
+    table.css({left: parseFloat(table.css("left")) + shift.left, top: parseFloat(table.css("top")) + shift.top});
+  }
+
+  chairs.forEach(function(chair, k) {
+    chair.css({position: "absolute", left: positions[k].left + shift.left - CHAIR_MARGIN, top: positions[k].top + shift.top - CHAIR_MARGIN});
+  });
+}
+
+// ChangeTableType changes type of selected tables, other selected furnitures
+// are ignored
+function ChangeTableType() {
+  var newType = $("#table-change-shape").val();
+  var tables = $("#room > .table.ui-selected");
+  if (!newType || !tables.length) {
+    return;
+  }
+  PinFurnitures();
+  var chairsOf = ChairsOfTables(tables); // before anything moves
+  tables.each(function(i) {
+    ReshapeTable($(this), newType, Number($(this).attr("capacity")), chairsOf[i]);
+  });
+}
+
+// Edycja istniejących elementów: okienko #dz-edit przy elemencie na planie
+// (podwójne kliknięcie albo przycisk „Edytuj” dla zaznaczonych). Przy kilku
+// elementach zmieniają się tylko pola, które użytkownik ruszył.
+
+var Edit = null; // {type, els, init: wartości pól przy otwarciu}
+var EditWork = Promise.resolve(); // trwające kasowanie krzeseł, zapis sali na nie czeka
+
+function EditValues(el) {
+  var size = InlineSize(el);
+  var type = el.attr("furniture");
+  return {
+    text: el.children("p").text(),
+    color: getHexColor(el.css(type === "label" ? "color" : "backgroundColor")),
+    width: String(size.width || Math.round(el.outerWidth())),
+    height: String(size.height || Math.round(el.outerHeight())),
+    seats: el.attr("capacity") || "",
+    shape: el.attr("orientation") || ""
+  };
+}
+
+// OpenEdit opens editing of els (furnitures of one type)
+function OpenEdit(els) {
+  CloseEdit();
+  var type = els.first().attr("furniture");
+  var all = els.map(function() { return EditValues($(this)); }).get();
+  var form = $("#dz-edit");
+  Edit = {type: type, els: els, init: {}};
+  form.find("[data-for]").each(function() {
+    $(this).prop("hidden", $(this).attr("data-for").split(" ").indexOf(type) < 0);
+  });
+  form.find("[data-edit]").each(function() {
+    var key = $(this).attr("data-edit");
+    var same = all.every(function(v) { return v[key] === all[0][key]; });
+    // różne wartości = puste pole (kolor nie może być pusty)
+    $(this).val(same || key === "color" ? all[0][key] : "");
+    Edit.init[key] = $(this).val();
+  });
+  // napis bez tekstu byłby niewidoczny
+  form.find("[data-edit=text]").prop("required", type === "label" && els.length === 1);
+  form.find(".dz-edit-title").text(RZ.t("dz." + type) +
+    (els.length > 1 ? " × " + els.length : type === "table" ? " " + els.attr("name") : ""));
+  form.prop("hidden", false);
+  PlaceEdit();
+  form.find("[data-edit]:visible").first().trigger("focus").trigger("select");
+}
+
+function CloseEdit() {
+  Edit = null;
+  $("#dz-edit").prop("hidden", true);
+}
+
+// PlaceEdit puts the form next to the edited element, inside the window
+function PlaceEdit() {
+  if (!Edit) {
+    return;
+  }
+  var gap = 12;
+  var form = $("#dz-edit")[0];
+  var b = Edit.els[0].getBoundingClientRect();
+  var left = b.right + gap;
+  if (left + form.offsetWidth > window.innerWidth - gap) {
+    left = b.left - gap - form.offsetWidth;
+  }
+  var fit = function(v, size, win) { return Math.max(gap, Math.min(v, win - size - gap)); };
+  form.style.left = fit(left, form.offsetWidth, window.innerWidth) + "px";
+  form.style.top = fit(b.top, form.offsetHeight, window.innerHeight) + "px";
+}
+
+// EditSelected edits selected furnitures of one type (the first one found),
+// chairs have nothing to edit here
+function EditSelected() {
+  var types = ["table", "object", "label"];
+  for (var i = 0; i < types.length; i++) {
+    var els = $("#room > ." + types[i] + ".ui-selected");
+    if (els.length) {
+      OpenEdit(els);
+      return;
     }
+  }
+  RZ.toast(RZ.t("dz.edit_none"));
+}
 
-    // table with chairs outside of room is moved inside, ROOM_WALL_GAP from wall
-    var groupBoxes = [{left: left, top: top, width: w, height: h}].concat(positions.map(function(p) {
-      return {left: p.left, top: p.top, width: CHAIR_SIZE, height: CHAIR_SIZE};
-    }));
-    var shift = ShiftIntoRoom(groupBoxes);
-    if (shift.left || shift.top) {
-      table.css({left: parseFloat(table.css("left")) + shift.left, top: parseFloat(table.css("top")) + shift.top});
+// ApplyEdit writes the open form to furnitures on the plan; returns promise,
+// rejected when a field is wrong. Without open form it changes nothing.
+function ApplyEdit() {
+  var edit = Edit;
+  if (!edit) {
+    return EditWork;
+  }
+  var changed = {}, bad = null;
+  $("#dz-edit [data-edit]").each(function() {
+    if ($(this).closest("[hidden]").length || bad) {
+      return;
     }
+    var err = RZ.inputError(this);
+    if (err) {
+      bad = this;
+      RZ.toast(err);
+      return;
+    }
+    var key = $(this).attr("data-edit");
+    var val = key === "text" ? this.value.trim() : this.value;
+    // wyczyszczona liczba albo kształt = bez zmian
+    if (val !== edit.init[key] && (val !== "" || key === "text")) {
+      changed[key] = val;
+    }
+  });
+  if (bad) {
+    bad.focus();
+    return Promise.reject(new Error("invalid field"));
+  }
+  CloseEdit();
+  if ($.isEmptyObject(changed)) {
+    return EditWork;
+  }
+  MarkDirty();
+  if (edit.type === "table") {
+    EditWork = Promise.all([EditWork, EditTables(edit.els, changed)]);
+    return EditWork;
+  }
+  edit.els.each(function() {
+    var el = $(this);
+    // kilka napisów naraz: pusty tekst by je ukrył
+    if ("text" in changed && (changed.text || edit.type === "object")) {
+      el.children("p").text(changed.text);
+    }
+    if (changed.color) { el.css(edit.type === "label" ? "color" : "background", changed.color); }
+    if (changed.width) { el.css("width", Number(changed.width)); }
+    if (changed.height) { el.css("height", Number(changed.height)); }
+  });
+  return EditWork;
+}
 
-    chairs.forEach(function(chair, k) {
-      chair.css({position: "absolute", left: positions[k].left + shift.left - CHAIR_MARGIN, top: positions[k].top + shift.top - CHAIR_MARGIN});
+// EditTables changes shape and number of seats. Chairs at the table follow the
+// new number: missing are added, surplus deleted (never those with reservation,
+// the server refuses). Table without chairs stays without them.
+function EditTables(tables, changed) {
+  PinFurnitures();
+  var chairsOf = ChairsOfTables(tables);
+  var work = Promise.resolve();
+  tables.each(function(i) {
+    var table = $(this), chairs = chairsOf[i];
+    var type = changed.shape || table.attr("orientation");
+    if (!changed.seats) {
+      ReshapeTable(table, type, Number(table.attr("capacity")), chairs);
+      return;
+    }
+    work = work.then(function() {
+      var seats = Number(changed.seats);
+      return RemoveSurplus(chairs, seats).then(function(left) {
+        if (left.length > seats) {
+          seats = left.length;
+          RZ.toast(RZ.t("dz.seats_kept", [table.attr("name"), seats]));
+        }
+        while (left.length && left.length < seats) {
+          var chair = NewChair(Designer.chairNr++, 0, 0);
+          table.after(chair);
+          InitFurniture(chair);
+          left.push(chair);
+        }
+        ReshapeTable(table, type, seats, left);
+      });
     });
   });
+  return work;
+}
+
+// RemoveSurplus deletes chairs above count, from the highest number, those with
+// reservation in this event are tried last. Returns promise of chairs left.
+function RemoveSurplus(chairs, count) {
+  var left = chairs.slice();
+  var taken = function(c) { return /(^| )st-/.test(c.attr("class")) ? 1 : 0; };
+  var queue = chairs.slice().reverse().sort(function(a, b) { return taken(a) - taken(b); });
+  var next = function() {
+    if (left.length <= count || !queue.length) {
+      return Promise.resolve(left);
+    }
+    var chair = queue.shift();
+    return new Promise(function(resolve) {
+      RemoveFurniture(chair).done(function() {
+        left.splice(left.indexOf(chair), 1);
+      }).always(function() { resolve(); }); // not jqXHR, it is thenable
+    }).then(next);
+  };
+  return next();
 }
 
 var ROOM_WALL_GAP = 5; // gap between room wall and furniture moved inside room
@@ -773,7 +1004,7 @@ $(function() {
   // enable deleting with "Delete" or "Backspace" key on keyboard
   $('html').keyup(function(e){
     // do not delete furnitures while editing inputs
-    if ($(e.target).is("input, textarea, select")) {
+    if ($(e.target).is("input, textarea, select") || $(e.target).closest("#dz-edit").length) {
       return;
     }
     if(e.keyCode == 46 || e.keyCode == 8) {
@@ -797,7 +1028,11 @@ $(function() {
   }
 
   // przyciski panelu narzędzi
-  $("#save").on("click", SaveRoom);
+  // otwarte okienko edycji najpierw trafia na plan
+  var afterEdit = function(fn) {
+    return function() { ApplyEdit().then(fn, function() {}); };
+  };
+  $("#save").on("click", afterEdit(SaveRoom));
   $("#delete").on("click", DeleteFurnitures);
   $("#spawn-chairs").on("click", function() { SpawnChairs(); MarkDirty(); });
   $("#rotate").on("click", function() { Rotate(); MarkDirty(); });
@@ -808,8 +1043,23 @@ $(function() {
   $("#set-room-size").on("click", SetRoomSize);
   $("#select-tables").on("click", function(e) { SelectAll("table", e); });
   $("#select-chairs").on("click", function(e) { SelectAll("chair", e); });
-  $("#renumber-tables").on("click", function() { Renumber("table"); });
-  $("#renumber-chairs").on("click", function() { Renumber("chair"); });
+  $("#renumber-tables").on("click", afterEdit(function() { Renumber("table"); }));
+  $("#renumber-chairs").on("click", afterEdit(function() { Renumber("chair"); }));
+
+  // edycja elementów na planie
+  $("#room").on("dblclick", "> .table, > .object, > .label", function() { OpenEdit($(this)); });
+  $("#edit").on("click", EditSelected);
+  $("#dz-edit").on("submit", function(e) {
+    e.preventDefault();
+    ApplyEdit().catch(function() {});
+  });
+  $("#dz-edit-cancel").on("click", CloseEdit);
+  $(document).on("keydown", function(e) {
+    if (e.key === "Escape") { CloseEdit(); }
+  });
+  $("#room").on("dragstop resizestop", PlaceEdit);
+  window.addEventListener("resize", PlaceEdit);
+  window.addEventListener("scroll", PlaceEdit, true); // także przewijanie planu
 
   // niezapisane zmiany: przesunięcie, zmiana rozmiaru, dodanie mebla
   $("#room").on("dragstop resizestop", MarkDirty);
@@ -834,7 +1084,8 @@ $(function() {
     var capacity = $("#chairs-ammount").val();
     var orientation = $("#table-shape").val() || "vertical";
     var table = $('<div id="table-'+table_nr+'" name='+table_nr+' furniture="table" orientation="'+orientation+'" class="ui-widget-content table '+orientation+'-'+capacity+'" capacity='+capacity+'><p>'+table_nr+'</p></div>');
-    $("#room").append(table);
+    $("#room").append(table.data("unsaved", true));
+    FitRectTable(table);
     InitFurniture(table);
     table_nr++;
   });

@@ -64,6 +64,7 @@
         <summary>{{T "dz.selected"}}</summary>
         <p class="dz-note">{{T "dz.select_hint"}}</p>
         <div class="dz-btns">
+          <button class="btn quiet sm" id="edit" type="button">{{T "dz.edit"}}</button>
           <button class="btn quiet sm" id="spawn-chairs" type="button">{{T "dz.spawn"}}</button>
           <button class="btn quiet sm" id="rotate" type="button">{{T "dz.rotate"}}</button>
           <button class="btn quiet sm" id="chair-toggle-disabled" type="button">{{T "dz.toggle_disabled"}}</button>
@@ -139,6 +140,41 @@
       </div>
     </div>
   </div>
+
+  <form class="dz-edit" id="dz-edit" novalidate autocomplete="off" hidden>
+    <b class="dz-edit-title"></b>
+    <div class="dz-row" data-for="object label">
+      <label for="dz-edit-text">{{T "dz.text"}}</label>
+      <input class="inp" id="dz-edit-text" data-edit="text" type="text">
+      <input class="inp color" data-edit="color" type="color" title="{{T "dz.color"}}" aria-label="{{T "dz.color"}}">
+    </div>
+    <div class="dz-row" data-for="object">
+      <label for="dz-edit-width">{{T "dz.size"}}</label>
+      <input class="inp" id="dz-edit-width" data-edit="width" type="number" min="10" title="{{T "dz.width"}}">
+      <span class="muted">×</span>
+      <input class="inp" data-edit="height" type="number" min="10" title="{{T "dz.height"}}" aria-label="{{T "dz.height"}}">
+    </div>
+    <div class="dz-row" data-for="table">
+      <label for="dz-edit-seats">{{T "dz.seats_short"}}</label>
+      <input class="inp" id="dz-edit-seats" data-edit="seats" type="number" min="1" max="44" title="{{T "dz.seats_at_table"}}">
+    </div>
+    <div class="dz-row" data-for="table">
+      <label for="dz-edit-shape">{{T "dz.change_shape"}}</label>
+      <select class="inp" id="dz-edit-shape" data-edit="shape">
+        <option value="" hidden></option>
+        <option value="vertical">{{T "dz.shape.rect_v"}}</option>
+        <option value="horizontal">{{T "dz.shape.rect_h"}}</option>
+        <option value="round">{{T "dz.shape.round"}}</option>
+        <option value="oval-vertical">{{T "dz.shape.oval_v"}}</option>
+        <option value="oval-horizontal">{{T "dz.shape.oval_h"}}</option>
+      </select>
+    </div>
+    <p class="dz-note" data-for="table">{{T "dz.edit_seats_hint"}}</p>
+    <div class="dz-btns">
+      <button class="btn sm" type="submit">{{T "common.change"}}</button>
+      <button class="btn quiet sm" id="dz-edit-cancel" type="button">{{T "common.cancel"}}</button>
+    </div>
+  </form>
 </div>
 {{end}}
 {{define "scripts"}}

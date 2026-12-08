@@ -390,7 +390,7 @@ one = "This table cannot be deleted: its seats have %d reservation. Delete it fi
 other = "This table cannot be deleted: its seats have %d reservations. Delete them first."
 
 [dz]
-hint = "Drag furniture with the mouse, select with a frame or with Ctrl. The Delete key removes the selection."
+hint = "Drag furniture with the mouse, select with a frame or with Ctrl. Double-click a table, object or label to edit it. The Delete key removes the selection."
 add = "Add"
 table = "Table"
 seats_at_table = "Seats at the table"
@@ -420,6 +420,13 @@ grid = "Grid"
 grid_show = "Show grid"
 grid_snap = "Snap to grid"
 seats = "Seats in the room: %d"
+edit = "Edit"
+edit_none = "Select a table, object or label"
+edit_seats_hint = "Chairs at the table follow the number of seats. Surplus chairs are deleted right away, those with a reservation stay."
+text = "Text"
+color = "Colour"
+seats_short = "Seats"
+seats_kept = "Table %d: chairs with a reservation can not be deleted, seats left: %d"
 
 [dz.shape]
 rect = "rectangular"

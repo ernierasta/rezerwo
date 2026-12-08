@@ -395,7 +395,7 @@ few = "Tego stołu nie można skasować: przy jego miejscach są %d rezerwacje. 
 many = "Tego stołu nie można skasować: przy jego miejscach jest %d rezerwacji. Najpierw je skasuj."
 
 [dz]
-hint = "Przeciągaj meble myszą, zaznaczaj ramką lub z Ctrl. Klawisz Delete kasuje zaznaczone."
+hint = "Przeciągaj meble myszą, zaznaczaj ramką lub z Ctrl. Podwójne kliknięcie stołu, obiektu lub napisu otwiera edycję. Klawisz Delete kasuje zaznaczone."
 add = "Dodaj"
 table = "Stół"
 seats_at_table = "Liczba miejsc przy stole"
@@ -425,6 +425,13 @@ grid = "Siatka"
 grid_show = "Pokaż siatkę"
 grid_snap = "Przyciągaj do siatki"
 seats = "Miejsc w sali: %d"
+edit = "Edytuj"
+edit_none = "Zaznacz stół, obiekt albo napis"
+edit_seats_hint = "Krzesła przy stole dopasują się do liczby miejsc. Nadmiarowe są kasowane od razu, te z rezerwacją zostają."
+text = "Tekst"
+color = "Kolor"
+seats_short = "Miejsca"
+seats_kept = "Stół %d: krzeseł z rezerwacją nie można skasować, zostaje miejsc: %d"
 
 [dz.shape]
 rect = "prostokątny"

@@ -37,19 +37,35 @@
   max-height: calc(100vh - 24px);
   overflow-y: auto;
 }
-.dz-tools .inp {
+.dz-tools .check {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.dz-tools .inp, .dz-edit .inp {
   min-height: 32px;
   padding: 4px 8px;
   font-size: 14px;
 }
-.dz-tools .inp.color {
+.dz-tools .inp.color, .dz-edit .inp.color {
   width: 38px;
   padding: 2px;
   flex: none;
 }
-.dz-tools .check {
-  margin-top: 6px;
-  font-size: 14px;
+
+.dz-edit {
+  position: fixed;
+  z-index: 60;
+  width: min(290px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(var(--shade), 0.18);
+  padding: 12px 14px 14px;
+  font-size: 14.5px;
+}
+.dz-edit[hidden], .dz-edit [hidden] {
+  display: none;
 }
 
 .dz-g {

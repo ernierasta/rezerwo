@@ -1,6 +1,6 @@
 package main
 
-// Testy haseł i logowania na KOPII bazy w tmp/ (copyDBForTest).
+// Testy haseł i logowania na świeżej bazie (newTestDB).
 
 import (
 	"bytes"
@@ -14,10 +14,8 @@ import (
 const testUser = "admin@zori.cz"
 
 func TestPasswordHashing(t *testing.T) {
-	path := copyDBForTest(t)
-	db := DBInit(path)
-	db.MustConnect()
-	defer db.Close()
+	db := newTestDB(t)
+	addUser(t, db, testUser, "test")
 
 	// jak w starej bazie: jawne hasło
 	if err := db.UserSetPass(testUser, "tajne123"); err != nil {
@@ -57,10 +55,8 @@ func TestPasswordHashing(t *testing.T) {
 }
 
 func TestLoginRememberDoesNotLeak(t *testing.T) {
-	path := copyDBForTest(t)
-	db := DBInit(path)
-	db.MustConnect()
-	defer db.Close()
+	db := newTestDB(t)
+	addUser(t, db, testUser, "test")
 	db.UserSetPass(testUser, "tajne123")
 
 	cs := sessions.NewCookieStore([]byte("0123456789abcdef0123456789abcdef"))

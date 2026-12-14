@@ -19,6 +19,7 @@
     <div class="r">
       <a href="/admin">{{T "nav.events"}}</a>
       {{if not .NoOrg}}<a href="/admin/catalogs">{{T "nav.catalogs"}}</a>{{end}}
+      <a href="/admin/help">{{T "nav.help"}}</a>
       {{if not manager}}<a href="/admin/managers">{{T "nav.managers"}}</a>{{end}}
       {{if super}}<a href="/admin/super">{{T "nav.super"}}</a>{{end}}
       {{if .OrgName}}<span class="muted">{{.OrgName}}</span>{{end}}

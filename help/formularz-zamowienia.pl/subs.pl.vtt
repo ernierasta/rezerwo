@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00:00.071 --> 00:00:03.547
+Po wybraniu miejsc gość wypełnia formularz zamówienia.
+
+00:00:03.547 --> 00:00:08.311
+Poza danymi kontaktowymi możesz w nim o coś zapytać albo sprzedać dodatek,
+
+00:00:08.311 --> 00:00:09.598
+na przykład kolację.
+
+00:00:10.100 --> 00:00:13.918
+W sekcji „Formularz zamówienia” widać listę pól.
+
+00:00:13.918 --> 00:00:16.066
+Kliknij „Edytuj formularz”.
+
+00:00:18.053 --> 00:00:24.548
+E-mail, imię i nazwisko są zawsze i zawsze wymagane, bo na nie idzie potwierdzenie.
+
+00:00:24.548 --> 00:00:28.617
+Telefon i uwagi możesz usunąć albo zmienić ich opis.
+
+00:00:29.117 --> 00:00:31.912
+Dodatek płatny to pole „Ilość × cena”.
+
+00:00:31.912 --> 00:00:34.118
+Kliknij je w palecie po lewej.
+
+00:00:34.118 --> 00:00:38.605
+Pole pojawi się w formularzu, a po prawej są jego ustawienia.
+
+00:00:39.109 --> 00:00:44.756
+Wpisz nazwę, na przykład „Kolacja, liczba osób”, cenę za sztukę i walutę.
+
+00:00:44.756 --> 00:00:50.248
+Gość wpisze ilość, a kwota sama doliczy się do zamówienia i do kodu QR.
+
+00:00:51.201 --> 00:00:54.638
+Pytanie z wyborem dodasz polem „Jedna z opcji”.
+
+00:00:54.638 --> 00:00:58.442
+Wpisz pytanie i odpowiedzi, na przykład rodzaj menu.
+
+00:01:03.580 --> 00:01:06.862
+Zaznacz „Powtarzaj dla każdego miejsca”: gość,
+
+00:01:06.862 --> 00:01:11.714
+który zamawia cztery miejsca, wybierze menu dla każdej osoby osobno.
+
+00:01:11.714 --> 00:01:12.927
+Zapisz formularz.
+
+00:01:13.430 --> 00:01:20.123
+Sprawdź formularz oczami gościa: wybierz dwa miejsca na stronie rezerwacji i kliknij „Zamawiam”.
+
+00:01:20.993 --> 00:01:23.198
+Pod danymi gościa są nowe pola.
+
+00:01:23.198 --> 00:01:25.973
+Menu trzeba wybrać dla każdego miejsca,
+
+00:01:25.973 --> 00:01:30.810
+a po wpisaniu liczby osób na kolację suma zamówienia od razu rośnie.
+
+00:01:31.312 --> 00:01:34.518
+Gość wypełnia dane, wybiera menu i zamawia.
+
+00:01:34.518 --> 00:01:37.127
+Kolacja trafia do kwoty do zapłaty.
+
+00:01:48.584 --> 00:01:55.928
+Odpowiedzi gości zbierają się w raporcie imprezy: ile osób wybrało które menu i ile zamówiono kolacji,
+
+00:01:55.928 --> 00:01:56.936
+razem z kwotą.
+
+00:01:56.936 --> 00:01:59.888
+Zestawienie pobierzesz też jako plik CSV.

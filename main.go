@@ -69,6 +69,8 @@ func main() {
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/reservations/notes", ReservationNotesAPI(db, cookieStore)).Methods("PATCH")
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/reservations/mail", ReservationsMailAPI(db, mailConf, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/admin/catalogs", CatalogsPage(db, cookieStore))
+	rtr.HandleFunc("/admin/help", HelpPage(db, cookieStore))
+	rtr.HandleFunc("/admin/help/{slug:[a-z0-9-]+}", HelpVideoPage(db, cookieStore))
 	rtr.HandleFunc("/admin/mails/{id:[0-9]+}", MailPage(db, cookieStore))
 	rtr.HandleFunc("/admin/accounts/{id:[0-9]+}", AccountPage(db, cookieStore))
 	rtr.HandleFunc("/api/mails", MailCreateAPI(db, cookieStore)).Methods("POST")
@@ -138,6 +140,7 @@ func main() {
 	handleStatic("js")
 	handleStatic("css")
 	handleStatic("img")
+	handleStatic(HELPDIR) // filmy instruktażowe (help.go)
 	handleStatic("media") //user data
 	http.Handle("/", rtr)
 	http.HandleFunc("/order/status", ReservationOrderStatusHTML(db, mailConf))

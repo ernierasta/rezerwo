@@ -857,7 +857,7 @@ func AnswersMailAPI(db *DB, mailConf MailConfig, cs *sessions.CookieStore) func(
 			status = http.StatusTeapot
 		}
 		jsonMsg(w, status, map[string]interface{}{
-			"msg":    fmt.Sprintf("sent %d of %d", sent, len(m.IDs)),
+			"msg":    T(PanelLang(r), "common.mails_sent", sent, len(m.IDs)),
 			"sent":   sent,
 			"failed": failed,
 			"rows":   answersRefreshed(db, user, templ, PanelLang(r)),

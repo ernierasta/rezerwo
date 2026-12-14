@@ -412,7 +412,7 @@ func ReservationsMailAPI(db *DB, mailConf MailConfig, cs *sessions.CookieStore) 
 			status = http.StatusTeapot
 		}
 		jsonMsg(w, status, map[string]interface{}{
-			"msg":    fmt.Sprintf("sent %d of %d", sent, len(order)),
+			"msg":    T(PanelLang(r), "common.mails_sent", sent, len(order)),
 			"sent":   sent,
 			"failed": failed,
 			"rows":   reservationRows(db, user, event),

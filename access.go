@@ -112,6 +112,7 @@ var accessRules = []accessRule{
 	rule(`^/admin/?$`, "", "", needAny),
 	rule(`^/admin/start$`, "", "", needAny),
 	rule(`^/admin/managers$`, "", "", needAny),
+	rule(`^/admin/help(/[a-z0-9-]+)?$`, "", "", needAny),
 
 	rule(`^/admin/events/(\d+)$`, "", ACCEVENT, needResults),
 	rule(`^/admin/events/(\d+)/reservations$`, "", ACCEVENT, needResults),

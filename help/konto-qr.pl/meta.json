@@ -1,0 +1,42 @@
+{
+ "slug": "konto-qr",
+ "lang": "pl",
+ "title": "Konto bankowe i kod QR do płatności",
+ "desc": "Jak wprowadzić konto dla kodów QR? Gdzie je wybrać w imprezie i w mailach i jak sprawdzić, że wszędzie jest właściwe.",
+ "order": 20,
+ "duration": 182.7,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 11.26,
+   "title": "Czego brakuje"
+  },
+  {
+   "t": 18.29,
+   "title": "Nowe konto"
+  },
+  {
+   "t": 50.12,
+   "title": "Konto w imprezie"
+  },
+  {
+   "t": 83.57,
+   "title": "Kod QR w mailu"
+  },
+  {
+   "t": 125.53,
+   "title": "Inne maile"
+  },
+  {
+   "t": 139.23,
+   "title": "Gdzie konto jest użyte"
+  },
+  {
+   "t": 148.95,
+   "title": "Próbne zamówienie"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T13:42:08.951Z"
+}

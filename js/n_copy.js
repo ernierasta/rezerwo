@@ -19,6 +19,12 @@
     return String(name).replace(/(\d{4})/, function (y) { return String(Number(y) + 1); });
   }
 
+  // nazwa kopii (sali, maila) dla nowej edycji: rok w nazwie +1, a bez roku
+  // dopisany rok nowej imprezy - żeby kopia nie nazywała się jak oryginał
+  function copyName(name, year) {
+    return /\d{4}/.test(name) ? nextName(name) : name + ' ' + year;
+  }
+
   function field(label, input) {
     var f = document.createElement('div');
     f.className = 'f';
@@ -81,6 +87,7 @@
     roomsLbl.textContent = RZ.t('copy.rooms');
     roomsWrap.appendChild(roomsLbl);
 
+    var year = function () { return (date.value || '').slice(0, 4) || String(new Date().getFullYear() + 1); };
     var roomRows = [];
     (info.room_ids || []).forEach(function (id) {
       var room = (info.all_rooms || []).filter(function (r) { return r.id === id; })[0] || {id: id, name: '#' + id};
@@ -101,13 +108,13 @@
       });
       row.appendChild(sel);
 
-      var copyName = input(room.name + ' ' + new Date().getFullYear());
-      copyName.hidden = true;
-      sel.addEventListener('change', function () { copyName.hidden = sel.value !== 'copy'; });
-      row.appendChild(copyName);
+      var roomName = input(copyName(room.name, year()));
+      roomName.hidden = true;
+      sel.addEventListener('change', function () { roomName.hidden = sel.value !== 'copy'; });
+      row.appendChild(roomName);
 
       roomsWrap.appendChild(row);
-      roomRows.push({id: room.id, sel: sel, name: copyName});
+      roomRows.push({id: room.id, sel: sel, name: roomName});
     });
     dlg.appendChild(roomsWrap);
 
@@ -116,7 +123,9 @@
     mailsWrap.style.marginTop = '14px';
     var mailBox = document.createElement('input');
     mailBox.type = 'checkbox';
+    mailBox.id = 'copy-mails';
     var mailLbl = document.createElement('label');
+    mailLbl.htmlFor = 'copy-mails';
     mailLbl.textContent = RZ.t('copy.mails');
     var check = document.createElement('div');
     check.className = 'check';
@@ -124,8 +133,8 @@
     check.appendChild(mailLbl);
     mailsWrap.appendChild(check);
 
-    var thankName = input(info.thankyou ? nextName(info.thankyou.name) : '');
-    var adminName = input(info.admin ? nextName(info.admin.name) : '');
+    var thankName = input(info.thankyou ? copyName(info.thankyou.name, year()) : '');
+    var adminName = input(info.admin ? copyName(info.admin.name, year()) : '');
     var mailNames = document.createElement('div');
     mailNames.className = 'grid2';
     mailNames.hidden = true;

@@ -1,0 +1,61 @@
+{{define "head"}}
+<link href="/css/rrweb-replay.min.css" rel="stylesheet">
+{{end}}
+{{define "body"}}
+<div class="doc help" id="help-video" data-dir="/help/{{.Video.Dir}}/" data-lang="{{.Video.Lang}}">
+  {{template "up" .}}
+  <div class="dh"><h3>{{.Video.Title}}</h3></div>
+  {{if .Video.Desc}}<p class="dsub">{{.Video.Desc}}</p>{{end}}
+
+  <div class="hv" id="hv" tabindex="0">
+    <div class="hv-screen" id="hv-screen">
+      <div class="hv-stage" id="hv-stage"></div>
+      <div class="hv-subs" id="hv-subs" lang="{{.Video.Lang}}"></div>
+      <button class="hv-big" id="hv-big" type="button" aria-label="{{T "help.play"}}">
+        <svg viewBox="0 0 24 24" width="40" height="40"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      </button>
+      <div class="hv-load" id="hv-load">…</div>
+    </div>
+    <div class="hv-bar">
+      <button type="button" id="hv-play" class="hv-b" aria-label="{{T "help.play"}}">
+        <svg class="i-play" viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" width="22" height="22"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+      </button>
+      <span class="hv-time num" id="hv-time">0:00 / {{.Video.Length}}</span>
+      <div class="hv-prog" id="hv-prog" role="slider" aria-label="{{T "help.progress"}}" tabindex="-1">
+        <div class="hv-fill" id="hv-fill"></div><div class="hv-ticks" id="hv-ticks"></div>
+        <div class="hv-tip" id="hv-tip" hidden></div>
+      </div>
+      <button type="button" id="hv-speed" class="hv-b hv-t" aria-label="{{T "help.speed"}}">1×</button>
+      <button type="button" id="hv-cc" class="hv-b hv-t on" aria-label="{{T "help.subs"}}">CC</button>
+      <button type="button" id="hv-fs" class="hv-b" aria-label="{{T "help.fullscreen"}}">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      </button>
+    </div>
+  </div>
+
+  {{if .Video.Chapters}}
+  <h4>{{T "help.chapters"}}</h4>
+  <ol class="hv-chap" id="hv-chap">
+    {{range .Video.Chapters}}<li><button type="button" data-t="{{.T}}">{{.Title}}</button></li>{{end}}
+  </ol>
+  {{end}}
+
+  {{if gt (len .Videos) 1}}
+  <h4>{{T "help.more"}}</h4>
+  <div class="help-list">
+    {{range .Videos}}{{if ne .Slug $.Video.Slug}}
+    <a class="help-card" href="/admin/help/{{.Slug}}">
+      <span class="help-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+      <span class="help-t"><b>{{.Title}}</b>{{if .Desc}}<small>{{.Desc}}</small>{{end}}</span>
+      <small class="num help-len">{{.Length}}</small>
+    </a>
+    {{end}}{{end}}
+  </div>
+  {{end}}
+</div>
+{{end}}
+{{define "scripts"}}
+<script src="/js/rrweb-replay.min.js"></script>
+<script src="{{asset "/js/n_help.js"}}"></script>
+{{end}}

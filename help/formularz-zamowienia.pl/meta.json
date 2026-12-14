@@ -1,0 +1,34 @@
+{
+ "slug": "formularz-zamowienia",
+ "lang": "pl",
+ "title": "Formularz zamówienia i dodatki",
+ "desc": "Jak zapytać gości o coś przy zamówieniu albo sprzedać dodatek, na przykład kolację? Pola formularza, dopłaty i zestawienie odpowiedzi.",
+ "order": 50,
+ "duration": 122.19,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 10.1,
+   "title": "Pola formularza"
+  },
+  {
+   "t": 29.12,
+   "title": "Płatny dodatek"
+  },
+  {
+   "t": 51.2,
+   "title": "Pytanie dla każdego miejsca"
+  },
+  {
+   "t": 73.43,
+   "title": "Sprawdzenie u gościa"
+  },
+  {
+   "t": 108.58,
+   "title": "Zestawienie odpowiedzi"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T13:48:02.906Z"
+}

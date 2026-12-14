@@ -13,6 +13,8 @@ logout = "Log out"
 super = "Superadmin"
 
 # --- label next to the name on the detail page ("Name  EVENT") -------------
+help = "Video tutorials"
+
 [kind]
 event = "Event"
 form = "Form"
@@ -108,6 +110,7 @@ all = "All"
 yes = "yes"
 no = "no"
 unsaved_warning = "You have unsaved changes. Leave the page?"
+mails_sent = "Mails sent: %d of %d."
 
 [home]
 events = "Events"
@@ -377,6 +380,7 @@ varsymbol_number = "The variabilní symbol must be a number."
 edit = "Edit account"
 event_message = "Start of the message for the recipient"
 event_message_hint = "The surname and first name are appended (e.g. BALL2026_NOWAK_JAN), the same in the QR code and in the payment details. At most 60 characters in total."
+used_mail = "mail \"%s\""
 
 [designer]
 delete_failed = "Could not delete"
@@ -1558,3 +1562,17 @@ as_super_target = "You can not switch to another superadmin's account."
 [count.manager]
 one = "%d manager"
 other = "%d managers"
+
+# --- filmy instruktażowe (help.go) ---
+[help]
+title = "Video tutorials"
+hint = "Short narrated videos: how to do a specific thing in the panel and where else to check that everything is set up right."
+only_pl = "The videos are in Polish only for now."
+none = "There are no videos yet."
+play = "Play"
+progress = "Progress"
+speed = "Speed"
+subs = "Subtitles"
+fullscreen = "Full screen"
+chapters = "Chapters"
+more = "More videos"

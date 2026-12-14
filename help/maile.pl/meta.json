@@ -1,0 +1,30 @@
+{
+ "slug": "maile",
+ "lang": "pl",
+ "title": "Maile po zamówieniu: dla gościa i dla organizatora",
+ "desc": "Co dostaje gość po zamówieniu i jak to zmienić? Dane zamówienia w treści, bilety PDF, mail próbny i powiadomienie o każdym zamówieniu.",
+ "order": 40,
+ "duration": 101.08,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 10.36,
+   "title": "Mail dla gościa"
+  },
+  {
+   "t": 32.37,
+   "title": "Bilety PDF"
+  },
+  {
+   "t": 43.64,
+   "title": "Podgląd i mail próbny"
+  },
+  {
+   "t": 64.3,
+   "title": "Powiadomienie dla organizatora"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T13:45:50.260Z"
+}

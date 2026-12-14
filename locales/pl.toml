@@ -15,6 +15,8 @@ logout = "Wyloguj"
 super = "Superadmin"
 
 # --- podpis przy nazwie na stronie szczegółów ("Nazwa  IMPREZA") ----------
+help = "Filmy instruktażowe"
+
 [kind]
 event = "Impreza"
 form = "Formularz"
@@ -110,6 +112,7 @@ all = "Wszystkie"
 yes = "tak"
 no = "nie"
 unsaved_warning = "Masz niezapisane zmiany. Opuścić stronę?"
+mails_sent = "Wysłane maile: %d z %d."
 
 [home]
 events = "Imprezy"
@@ -380,6 +383,7 @@ varsymbol_number = "Variabilní symbol musi być liczbą."
 edit = "Edytuj konto"
 event_message = "Początek wiadomości dla odbiorcy"
 event_message_hint = "Do wiadomości zostanie dopisane nazwisko i imię (np. BAL2026_NOWAK_JAN), tak samo w kodzie QR i w danych do przelewu. Razem najwyżej 60 znaków."
+used_mail = "mail „%s”"
 
 [designer]
 delete_failed = "Nie udało się skasować"
@@ -1576,3 +1580,17 @@ as_super_target = "Na konto innego superadmina nie można się przełączyć."
 one = "%d menedżer"
 few = "%d menedżerów"
 many = "%d menedżerów"
+
+# --- filmy instruktażowe (help.go) ---
+[help]
+title = "Filmy instruktażowe"
+hint = "Krótkie filmy z lektorem: jak zrobić konkretną rzecz w panelu i gdzie jeszcze sprawdzić, że wszystko jest ustawione dobrze."
+only_pl = "Filmy są na razie tylko po polsku."
+none = "Nie ma jeszcze żadnych filmów."
+play = "Odtwórz"
+progress = "Postęp"
+speed = "Prędkość"
+subs = "Napisy"
+fullscreen = "Pełny ekran"
+chapters = "Rozdziały"
+more = "Inne filmy"

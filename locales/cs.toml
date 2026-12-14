@@ -13,6 +13,8 @@ logout = "Odhlásit"
 super = "Superadmin"
 
 # --- podpis przy názvu na stránce detailů ("Název  AKCE") ------------------
+help = "Návodná videa"
+
 [kind]
 event = "Akce"
 form = "Formulář"
@@ -108,6 +110,7 @@ all = "Vše"
 yes = "ano"
 no = "ne"
 unsaved_warning = "Máte neuložené změny. Opustit stránku?"
+mails_sent = "Odeslané e-maily: %d z %d."
 
 [home]
 events = "Akce"
@@ -378,6 +381,7 @@ varsymbol_number = "Variabilní symbol musí být číslo."
 edit = "Upravit účet"
 event_message = "Začátek zprávy pro příjemce"
 event_message_hint = "Ke zprávě se přidá příjmení a jméno (např. PLES2026_NOVAK_JAN), stejně v QR kódu i v údajích k platbě. Celkem nejvýše 60 znaků."
+used_mail = "e-mail „%s“"
 
 [designer]
 delete_failed = "Nepodařilo se smazat"
@@ -1574,3 +1578,17 @@ as_super_target = "Na účet jiného superadmina se nelze přepnout."
 one = "%d správce"
 few = "%d správci"
 many = "%d správců"
+
+# --- filmy instruktażowe (help.go) ---
+[help]
+title = "Návodná videa"
+hint = "Krátká videa s komentářem: jak v panelu udělat konkrétní věc a kde ještě zkontrolovat, že je vše nastavené správně."
+only_pl = "Videa jsou zatím jen v polštině."
+none = "Zatím tu nejsou žádná videa."
+play = "Přehrát"
+progress = "Průběh"
+speed = "Rychlost"
+subs = "Titulky"
+fullscreen = "Celá obrazovka"
+chapters = "Kapitoly"
+more = "Další videa"

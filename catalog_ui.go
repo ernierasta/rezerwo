@@ -338,7 +338,7 @@ func AccountPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r
 			Bank:      acc.BankID.String,
 			Currency:  acc.Currency,
 			VarSymbol: varsym,
-			UsedBy:    accountUsedBy(db, user, acc.ID),
+			UsedBy:    accountUsedBy(db, user, acc, lang),
 		}
 		vars.Back, vars.BackLabel = backLink(r, lang, "catalog.accounts")
 		vars.UpURL, vars.UpLabel = upLink(r, db, user, lang)
@@ -352,15 +352,18 @@ func adminAccount(w http.ResponseWriter, r *http.Request, db *DB, cs *sessions.C
 	})
 }
 
-func accountUsedBy(db *DB, user User, accID int64) []string {
+// accountUsedBy - imprezy i formularze z tym kontem oraz maile (i teksty
+// "Po zamówieniu"), które odwołują się do niego po nazwie.
+func accountUsedBy(db *DB, user User, acc BankAccount, lang string) []string {
 	var used []string
+	accID := acc.ID
 
 	events, err := db.EventGetAllByUserID(user.ID)
 	if err != nil {
 		log.Printf("accountUsedBy: events: %v", err)
 	}
 	for _, e := range events {
-		if e.BankAccountsID.Int64 == accID {
+		if e.BankAccountsID.Int64 == accID || textUsesAccount(e.OrderedNoteText, acc.Name) {
 			used = append(used, e.Name)
 		}
 	}
@@ -372,6 +375,16 @@ func accountUsedBy(db *DB, user User, accID int64) []string {
 	for _, t := range templs {
 		if t.BankAccountID.Int64 == accID {
 			used = append(used, t.Name)
+		}
+	}
+
+	mails, err := db.NotificationGetAllForUser(user.ID)
+	if err != nil {
+		log.Printf("accountUsedBy: mails: %v", err)
+	}
+	for _, m := range mails {
+		if textUsesAccount(m.Text, acc.Name) {
+			used = append(used, T(lang, "account.used_mail", m.Name))
 		}
 	}
 	return used
@@ -406,6 +419,7 @@ func AccountSaveAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter
 			return
 		}
 
+		oldName := acc.Name
 		if name := strings.TrimSpace(m.Name); name != "" {
 			acc.Name = name
 		}
@@ -430,6 +444,14 @@ func AccountSaveAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter
 			log.Printf("AccountSaveAPI: %v", err)
 			jsonMsg(w, http.StatusTeapot, map[string]string{"msg": T(lang, "common.save_error") + ": " + err.Error()})
 			return
+		}
+
+		// maile wskazują konto nazwą - po zmianie nazwy poprawiamy je, żeby
+		// kod QR i dane do przelewu nie zniknęły z nich po cichu
+		if acc.Name != oldName {
+			if _, err := db.AccountRefsRename(acc.UserID, oldName, acc.Name); err != nil {
+				log.Printf("AccountSaveAPI: rename refs %q -> %q: %v", oldName, acc.Name, err)
+			}
 		}
 
 		resp := map[string]interface{}{"msg": "saved", "title": acc.Name}

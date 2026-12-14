@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:00.039 --> 00:00:03.604
+Goście zamawiają miejsca, a Ty sprawdzasz wpłaty.
+
+00:00:03.604 --> 00:00:10.078
+Pokażemy, gdzie widać stan sprzedaży, jak oznaczyć zapłatę i jak przypomnieć o płatności.
+
+00:00:10.579 --> 00:00:16.129
+Już na liście imprez pasek pokazuje, ile miejsc jest zapłaconych i zamówionych.
+
+00:00:16.129 --> 00:00:17.253
+Kliknij imprezę.
+
+00:00:17.752 --> 00:00:23.023
+W imprezie, w sekcji „Raporty”, jest podsumowanie: zapłacone,
+
+00:00:23.023 --> 00:00:28.726
+zamówione i wolne miejsca, kwoty według cen i ostatnie zamówienia.
+
+00:00:29.227 --> 00:00:32.508
+Wszystkie zamówienia są w pełnym raporcie.
+
+00:00:32.508 --> 00:00:37.585
+Każdy wiersz to jedno zamówienie: osoba, miejsca, status i kwota.
+
+00:00:38.087 --> 00:00:41.126
+Przyciski nad tabelą filtrują zamówienia.
+
+00:00:41.126 --> 00:00:44.314
+„Zamówione” to te, które czekają na wpłatę,
+
+00:00:44.314 --> 00:00:48.909
+a „Bez wpłaty ponad 7 dni” od razu pokazuje, komu przypomnieć.
+
+00:00:49.409 --> 00:00:55.639
+Zaznacz te zamówienia, wybierz mail „Przypomnienie o płatności” i kliknij „Wyślij mail”.
+
+00:00:55.639 --> 00:00:59.886
+Każdy gość dostanie przypomnienie ze swoją kwotą i kodem QR.
+
+00:01:00.388 --> 00:01:05.084
+Gdy wpłata przyjdzie na konto, wyszukaj gościa po nazwisku.
+
+00:01:05.084 --> 00:01:10.655
+Wiadomość z przelewu, na przykład BAL2027 i nazwisko, łatwo dopasować.
+
+00:01:11.159 --> 00:01:14.895
+Zaznacz zamówienie i kliknij „Oznacz jako zapłacone”.
+
+00:01:14.895 --> 00:01:19.265
+Po prawej widać szczegóły zamówienia i historię zmian statusu.
+
+00:01:20.178 --> 00:01:24.019
+Próbne zamówienie albo takie, którego gość nie opłaci,
+
+00:01:24.019 --> 00:01:27.362
+usuniesz tak samo: zaznacz je i kliknij „Usuń”.
+
+00:01:27.362 --> 00:01:29.994
+Miejsca od razu wracają do sprzedaży.
+
+00:01:30.494 --> 00:01:36.163
+Widok „Miejsca” pokazuje każde miejsce osobno, na przykład do listy przy wejściu.
+
+00:01:36.163 --> 00:01:38.892
+Przycisk CSV pobiera tabelę do arkusza.

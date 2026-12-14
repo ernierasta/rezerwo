@@ -1,0 +1,30 @@
+{
+ "slug": "nowa-edycja",
+ "lang": "pl",
+ "title": "Kolejna edycja imprezy",
+ "desc": "Ta sama impreza za rok? Jak ją skopiować ze wszystkimi ustawieniami, co jest wspólne z poprzednią edycją i jak porównać sprzedaż.",
+ "order": 70,
+ "duration": 82.98,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 12.01,
+   "title": "Kopiowanie"
+  },
+  {
+   "t": 44.48,
+   "title": "Co sprawdzić"
+  },
+  {
+   "t": 54.74,
+   "title": "Szkic"
+  },
+  {
+   "t": 64.5,
+   "title": "Porównanie edycji"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T13:51:18.093Z"
+}

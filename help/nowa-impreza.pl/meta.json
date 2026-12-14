@@ -1,0 +1,38 @@
+{
+ "slug": "nowa-impreza",
+ "lang": "pl",
+ "title": "Nowa impreza od zera",
+ "desc": "Jak przygotować imprezę do sprzedaży biletów? Terminy, sala ze stołami, cena, konto do przelewów i mail dla gości.",
+ "order": 10,
+ "duration": 215.07,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 9.98,
+   "title": "Nowa impreza"
+  },
+  {
+   "t": 27.34,
+   "title": "Terminy"
+  },
+  {
+   "t": 42.86,
+   "title": "Sala"
+  },
+  {
+   "t": 141.67,
+   "title": "Konto bankowe"
+  },
+  {
+   "t": 166.74,
+   "title": "Mail dla gościa"
+  },
+  {
+   "t": 190,
+   "title": "Gotowe"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T13:38:53.525Z"
+}

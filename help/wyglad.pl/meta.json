@@ -1,0 +1,30 @@
+{
+ "slug": "wyglad",
+ "lang": "pl",
+ "title": "Wygląd strony rezerwacji",
+ "desc": "Jak zmienić to, co widzą goście? Kolory strony, baner, nagłówek, opis imprezy i komunikaty, a potem podgląd.",
+ "order": 60,
+ "duration": 94.01,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 9.21,
+   "title": "Kolory"
+  },
+  {
+   "t": 18.64,
+   "title": "Baner i nagłówek"
+  },
+  {
+   "t": 38.97,
+   "title": "Opis i komunikaty"
+  },
+  {
+   "t": 72.01,
+   "title": "Podgląd"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T13:49:45.991Z"
+}

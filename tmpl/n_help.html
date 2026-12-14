@@ -1,0 +1,19 @@
+{{define "body"}}
+<div class="doc start help" id="help">
+  <div class="dh"><h3>{{T "help.title"}}</h3></div>
+  <p class="dsub">{{T "help.hint"}}</p>
+  {{if .Other}}<p class="muted small">{{T "help.only_pl"}}</p>{{end}}
+
+  <div class="help-list">
+    {{range $i, $v := .Videos}}
+    <a class="help-card" href="/admin/help/{{.Slug}}">
+      <span class="help-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+      <span class="help-t"><b>{{.Title}}</b>{{if .Desc}}<small>{{.Desc}}</small>{{end}}</span>
+      <small class="num help-len">{{.Length}}</small>
+    </a>
+    {{else}}
+    <div class="empty">{{T "help.none"}}</div>
+    {{end}}
+  </div>
+</div>
+{{end}}

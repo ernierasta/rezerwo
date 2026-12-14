@@ -27,15 +27,50 @@ type helpChapter struct {
 }
 
 type helpVideo struct {
-	Slug     string        `json:"slug"`
-	Lang     string        `json:"lang"`
-	Title    string        `json:"title"`
-	Desc     string        `json:"desc"`
-	Order    int           `json:"order"`
+	Slug  string `json:"slug"`
+	Lang  string `json:"lang"`
+	Title string `json:"title"`
+	Desc  string `json:"desc"`
+	Order int    `json:"order"`
+	// Group - seria: "forms" = formularze, puste = imprezy i rezerwacje
+	Group    string        `json:"group"`
 	Duration float64       `json:"duration"`
 	Chapters []helpChapter `json:"chapters"`
 	// Dir - katalog nagrania pod /help/ (slug.lang)
 	Dir string `json:"-"`
+}
+
+// HELPGROUPS - kolejność serii na liście filmów (help.group_<key> w locales)
+var HELPGROUPS = []string{"events", "forms"}
+
+// GroupKey - seria filmu; filmy bez "group" w meta.json należą do imprez
+func (v helpVideo) GroupKey() string {
+	if v.Group == "forms" {
+		return "forms"
+	}
+	return "events"
+}
+
+type helpGroup struct {
+	Key    string
+	Videos []helpVideo
+}
+
+// helpGroups - filmy podzielone na serie (bez filmu skip), puste serie pominięte
+func helpGroups(videos []helpVideo, skip string) []helpGroup {
+	var out []helpGroup
+	for _, k := range HELPGROUPS {
+		g := helpGroup{Key: k}
+		for _, v := range videos {
+			if v.GroupKey() == k && v.Slug != skip {
+				g.Videos = append(g.Videos, v)
+			}
+		}
+		if len(g.Videos) > 0 {
+			out = append(out, g)
+		}
+	}
+	return out
 }
 
 // Length - czas trwania "3:25"
@@ -84,6 +119,7 @@ func helpVideos(lang string) []helpVideo {
 type nHelpVars struct {
 	NPage
 	Videos []helpVideo
+	Groups []helpGroup
 	Video  helpVideo
 	// Other - filmy w innym języku niż panel (na razie wszystkie po polsku)
 	Other bool
@@ -101,12 +137,13 @@ func HelpPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r *h
 			NPage:  NPage{Title: T(lang, "help.title"), Crumb: T(lang, "help.title"), OrgName: orgName(user)},
 			Videos: helpVideos(lang),
 		}
+		vars.Groups = helpGroups(vars.Videos, "")
 		for _, v := range vars.Videos {
 			if v.Lang != lang {
 				vars.Other = true
 			}
 		}
-		nRender(w, r, lang, vars, "tmpl/n_help.html")
+		nRender(w, r, lang, vars, "tmpl/n_help.html", "tmpl/n_help_cards.html")
 	}
 }
 
@@ -132,8 +169,9 @@ func HelpVideoPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter,
 			http.Redirect(w, r, "/admin/help", http.StatusSeeOther)
 			return
 		}
+		vars.Groups = helpGroups(vars.Videos, slug)
 		vars.Title, vars.Crumb = vars.Video.Title, vars.Video.Title
 		vars.Other = vars.Video.Lang != lang
-		nRender(w, r, lang, vars, "tmpl/n_help_video.html")
+		nRender(w, r, lang, vars, "tmpl/n_help_video.html", "tmpl/n_help_cards.html")
 	}
 }

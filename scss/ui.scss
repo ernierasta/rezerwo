@@ -4080,6 +4080,28 @@ body.n .about {
   .help-t { display: grid; gap: 2px; min-width: 0; }
   .help-t b { font-weight: 600; }
   .help-t small, .help-len { color: var(--muted); font-size: 14px; }
+
+  // serie filmów (n_help_cards.html): imprezy na niebiesko, formularze na
+  // zielono, żeby było od razu widać, czego film dotyczy
+  .help-group { margin-top: 30px; }
+  .help-group h4 { margin-top: 0; display: flex; align-items: center; gap: 8px; }
+  .help-group > p { margin-top: 2px; }
+  .help-group .help-list { margin-top: 12px; }
+  .help-gi { color: var(--blue-deep); flex: none; }
+  .help-group.g-forms {
+    padding: 16px 16px 18px;
+    margin-left: -16px; margin-right: -16px;
+    border-left: 4px solid var(--ok-ink);
+    border-radius: 0 12px 12px 0;
+    background: color-mix(in srgb, var(--leaf) 35%, transparent);
+
+    .help-gi { color: var(--ok-ink); }
+    .help-play { background: var(--ok-ink); }
+    .help-card:hover { border-color: var(--ok-ink); }
+  }
+  h4.help-more { margin-top: 40px; font-size: 22px; }
+  h4.help-more + .help-group { margin-top: 14px; }
+  .dh .help-kind.g-forms { border-color: var(--ok-ink); color: var(--ok-ink); background: var(--leaf); }
 }
 
 // odtwarzacz: nagranie DOM (rrweb) w skali, lektor, napisy, rozdziały

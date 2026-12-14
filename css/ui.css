@@ -7100,6 +7100,54 @@ body.n .about section + section {
   color: var(--muted);
   font-size: 14px;
 }
+.help .help-group {
+  margin-top: 30px;
+}
+.help .help-group h4 {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.help .help-group > p {
+  margin-top: 2px;
+}
+.help .help-group .help-list {
+  margin-top: 12px;
+}
+.help .help-gi {
+  color: var(--blue-deep);
+  flex: none;
+}
+.help .help-group.g-forms {
+  padding: 16px 16px 18px;
+  margin-left: -16px;
+  margin-right: -16px;
+  border-left: 4px solid var(--ok-ink);
+  border-radius: 0 12px 12px 0;
+  background: color-mix(in srgb, var(--leaf) 35%, transparent);
+}
+.help .help-group.g-forms .help-gi {
+  color: var(--ok-ink);
+}
+.help .help-group.g-forms .help-play {
+  background: var(--ok-ink);
+}
+.help .help-group.g-forms .help-card:hover {
+  border-color: var(--ok-ink);
+}
+.help h4.help-more {
+  margin-top: 40px;
+  font-size: 22px;
+}
+.help h4.help-more + .help-group {
+  margin-top: 14px;
+}
+.help .dh .help-kind.g-forms {
+  border-color: var(--ok-ink);
+  color: var(--ok-ink);
+  background: var(--leaf);
+}
 
 .hv {
   margin-top: 18px;

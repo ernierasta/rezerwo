@@ -1,0 +1,43 @@
+{
+ "slug": "formularz-triki",
+ "lang": "pl",
+ "title": "Triki edytora: Inne, płatne pola, stan zapisów",
+ "desc": "Mniej typowe ustawienia pól: opcja „Inne”, pole z ceną i kwotą do zapłaty, stan zapisów przy polu, lista zapisanych osób, zmiana wielu pól naraz i panel informacyjny.",
+ "order": 130,
+ "group": "forms",
+ "duration": 158.95,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 9.12,
+   "title": "Opcja „Inne”"
+  },
+  {
+   "t": 18.54,
+   "title": "Pole z ceną"
+  },
+  {
+   "t": 46.01,
+   "title": "Stan zapisów przy polu"
+  },
+  {
+   "t": 63.54,
+   "title": "Lista zapisanych"
+  },
+  {
+   "t": 86.46,
+   "title": "Wiele pól naraz"
+  },
+  {
+   "t": 113.69,
+   "title": "Panel informacyjny"
+  },
+  {
+   "t": 130.82,
+   "title": "U gościa"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T18:12:05.315Z"
+}

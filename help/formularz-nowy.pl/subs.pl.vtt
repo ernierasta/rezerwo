@@ -1,0 +1,154 @@
+WEBVTT
+
+00:00:00.016 --> 00:00:04.732
+Formularzem zbierzesz zgłoszenia: zapisy, ankiety albo deklaracje.
+
+00:00:04.732 --> 00:00:08.877
+Zrobimy formularz zapisów na wycieczkę ze zwykłymi polami.
+
+00:00:09.378 --> 00:00:15.109
+Na stronie głównej panelu, przy liście formularzy, kliknij „Nowy formularz”.
+
+00:00:15.109 --> 00:00:18.351
+Wpisz nazwę i wybierz start z danymi osoby.
+
+00:00:18.872 --> 00:00:22.339
+Język formularza to język, który zobaczą goście.
+
+00:00:22.339 --> 00:00:26.167
+Kliknij „Utwórz formularz”, a otworzy się edytor pól.
+
+00:00:26.668 --> 00:00:28.210
+Edytor ma trzy części.
+
+00:00:28.210 --> 00:00:31.365
+Po lewej rodzaje pól, w środku formularz tak,
+
+00:00:31.365 --> 00:00:35.711
+jak zobaczy go gość, a po prawej ustawienia zaznaczonego pola.
+
+00:00:36.212 --> 00:00:38.612
+Imię, nazwisko i e-mail już są.
+
+00:00:38.612 --> 00:00:43.721
+Z nich powstaje lista zgłoszeń, a na e-mail pójdzie potwierdzenie.
+
+00:00:44.226 --> 00:00:47.501
+Kliknij pole, żeby zobaczyć jego ustawienia.
+
+00:00:47.501 --> 00:00:51.596
+Ustaw imieniu, nazwisku i e-mailowi szerokość „połowa”.
+
+00:00:51.596 --> 00:00:55.765
+Węższe pola stają obok siebie, a formularz jest krótszy.
+
+00:00:57.858 --> 00:01:01.961
+Kliknięcie w rodzaj pola po lewej dodaje je pod zaznaczonym.
+
+00:01:01.961 --> 00:01:08.048
+Dodaj telefon, też na pół szerokości, i wpisz przykład, który gość zobaczy w pustym polu.
+
+00:01:08.548 --> 00:01:11.259
+Pole „Liczba” przyjmie tylko liczbę.
+
+00:01:11.259 --> 00:01:18.038
+Nazwij je „Liczba osób”, zaznacz „Pole wymagane” i ustaw zakres od jednej do sześciu osób.
+
+00:01:20.815 --> 00:01:24.069
+Opis pod polem to krótka podpowiedź dla gościa.
+
+00:01:24.069 --> 00:01:27.737
+Gwiazdka przy nazwie pokazuje, że pole jest wymagane.
+
+00:01:28.238 --> 00:01:30.740
+Pole „Data” ma wygodny kalendarz.
+
+00:01:30.740 --> 00:01:34.531
+Dodamy datę urodzenia, potrzebną do ubezpieczenia.
+
+00:01:39.578 --> 00:01:42.780
+Lista wyboru jest dobra przy wielu opcjach.
+
+00:01:42.780 --> 00:01:48.813
+Opcje wpiszesz po kolei, a dłuższą listę wkleisz naraz przyciskiem „Wklej listę”.
+
+00:02:02.810 --> 00:02:06.864
+Kiedy opcji jest kilka, lepiej widać je wszystkie od razu.
+
+00:02:06.864 --> 00:02:09.800
+Pole „Jedna z opcji” pozwala wybrać jedną.
+
+00:02:09.800 --> 00:02:13.224
+„Opcje obok siebie” układają je w jednym wierszu.
+
+00:02:16.648 --> 00:02:19.338
+Kółko przy opcji zaznacza ją na start.
+
+00:02:19.338 --> 00:02:23.018
+Zaznacz „Dwuosobowy”, bo tak wybiera większość osób.
+
+00:02:23.519 --> 00:02:27.316
+„Kilka opcji” pozwala zaznaczyć więcej niż jedną.
+
+00:02:27.316 --> 00:02:30.416
+Enter w ostatniej opcji dodaje następną.
+
+00:02:39.002 --> 00:02:41.365
+Na koniec „Długi tekst” na uwagi.
+
+00:02:41.365 --> 00:02:43.514
+W nim gość napisze kilka zdań.
+
+00:02:50.389 --> 00:02:55.059
+Kolejność zmienisz strzałkami przy polu albo przeciągając je myszą.
+
+00:02:55.059 --> 00:02:58.405
+Przesuńmy datę urodzenia wyżej, do danych osoby.
+
+00:02:58.909 --> 00:03:04.126
+Przycisk „Telefon” u góry pokazuje, jak formularz wygląda na małym ekranie.
+
+00:03:04.126 --> 00:03:07.186
+Na telefonie każde pole zajmuje cały wiersz.
+
+00:03:07.686 --> 00:03:11.831
+Zmiany nie są jeszcze zapisane: widać to obok przycisku.
+
+00:03:11.831 --> 00:03:13.089
+Kliknij „Zapisz”.
+
+00:03:13.589 --> 00:03:17.467
+„Otwórz jako gość” pokazuje prawdziwą stronę formularza.
+
+00:03:17.467 --> 00:03:20.030
+Wypełnijmy go tak, jak zrobi to gość.
+
+00:03:20.533 --> 00:03:23.470
+Gość wpisuje swoje dane i wybiera opcje.
+
+00:03:23.470 --> 00:03:26.554
+Datę może wpisać albo wybrać z kalendarza.
+
+00:03:26.554 --> 00:03:32.575
+Panel po prawej pokazuje, ile osób już się zapisało; jak go zmienić albo wyłączyć,
+
+00:03:32.575 --> 00:03:34.705
+zobaczysz w filmie o trikach.
+
+00:03:35.943 --> 00:03:40.307
+Kliknięcie „Wyślij” bez wymaganego pola pokaże przy nim komunikat.
+
+00:03:40.307 --> 00:03:44.143
+Wszystko jest wypełnione, więc zgłoszenie trafi do panelu.
+
+00:03:44.643 --> 00:03:49.015
+Zgłoszenie od razu widać w panelu, w odpowiedziach formularza.
+
+00:03:49.015 --> 00:03:53.669
+O nich, o mailu dla gościa i o zamykaniu zapisów jest osobny film.
+
+00:03:54.171 --> 00:03:59.632
+W kolejnym filmie: pola, które pokazują się dopiero po wybraniu odpowiedzi,
+
+00:03:59.632 --> 00:04:03.273
+opcje zależne od innego pola i inne triki edytora.

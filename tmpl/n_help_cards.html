@@ -1,0 +1,21 @@
+{{/* lista filmów podzielona na serie (help.go, helpGroups): imprezy i formularze */}}
+{{define "helpgroups"}}
+{{range .}}
+<section class="help-group g-{{.Key}}">
+  <h4>{{if eq .Key "forms"}}{{template "helpico-forms"}}{{else}}{{template "helpico-events"}}{{end}}{{T (printf "help.group_%s" .Key)}}</h4>
+  <p class="muted small">{{T (printf "help.group_%s_hint" .Key)}}</p>
+  <div class="help-list">
+    {{range .Videos}}
+    <a class="help-card" href="/admin/help/{{.Slug}}">
+      <span class="help-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+      <span class="help-t"><b>{{.Title}}</b>{{if .Desc}}<small>{{.Desc}}</small>{{end}}</span>
+      <small class="num help-len">{{.Length}}</small>
+    </a>
+    {{end}}
+  </div>
+</section>
+{{end}}
+{{end}}
+
+{{define "helpico-events"}}<svg class="help-gi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z M10 8v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>{{end}}
+{{define "helpico-forms"}}<svg class="help-gi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>{{end}}

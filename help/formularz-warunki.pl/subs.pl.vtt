@@ -1,0 +1,118 @@
+WEBVTT
+
+00:00:00.023 --> 00:00:03.852
+Dobry formularz pyta tylko o to, co dotyczy danej osoby.
+
+00:00:03.852 --> 00:00:08.364
+Pokażemy pola, które pojawiają się dopiero po wybraniu odpowiedzi,
+
+00:00:08.364 --> 00:00:10.483
+i opcje zależne od innego pola.
+
+00:00:10.985 --> 00:00:13.719
+Zapytajmy, czy ktoś jedzie z dziećmi.
+
+00:00:13.719 --> 00:00:20.148
+Zaznacz liczbę osób i dodaj pod nią pole „Jedna z opcji” z odpowiedziami „Tak” i „Nie”.
+
+00:00:26.509 --> 00:00:28.435
+Pod nim dodaj liczbę dzieci.
+
+00:00:28.435 --> 00:00:31.461
+To pole ma sens tylko przy odpowiedzi „Tak”.
+
+00:00:35.485 --> 00:00:39.175
+W ustawieniach pola, w części „Kiedy pokazać pole”,
+
+00:00:39.175 --> 00:00:42.141
+wybierz pytanie o dzieci i zaznacz „Tak”.
+
+00:00:42.141 --> 00:00:45.179
+Przy polu pojawia się znaczek z warunkiem.
+
+00:00:45.681 --> 00:00:51.349
+Przycisk „Wypróbuj” zamienia edytor w formularz, który można wypełniać jak gość.
+
+00:00:51.349 --> 00:00:55.530
+Przy „Nie” liczby dzieci nie widać, przy „Tak” się pojawia.
+
+00:00:55.530 --> 00:00:57.655
+Nic się przy tym nie zapisuje.
+
+00:00:59.776 --> 00:01:03.494
+Warunek może dotyczyć całej części formularza.
+
+00:01:03.494 --> 00:01:07.778
+Dodaj pod miejscem zbiórki pytanie „Zostajesz na noc?
+
+00:01:07.778 --> 00:01:10.365
+” z odpowiedziami „Tak” i „Nie”.
+
+00:01:14.836 --> 00:01:17.153
+Pod nim dodaj nagłówek „Nocleg”.
+
+00:01:17.153 --> 00:01:22.584
+Warunek nagłówka dotyczy wszystkich pól pod nim, aż do następnego nagłówka.
+
+00:01:22.584 --> 00:01:25.554
+Wybierz pytanie o nocleg i zaznacz „Tak”.
+
+00:01:28.655 --> 00:01:32.736
+Wybór pokoju jest już pod nagłówkiem, więc należy do tej sekcji.
+
+00:01:32.736 --> 00:01:36.307
+Dodaj pod nim jeszcze pytanie, z kim gość chce mieszkać.
+
+00:01:39.155 --> 00:01:41.624
+Atrakcje i uwagi dotyczą wszystkich,
+
+00:01:41.624 --> 00:01:45.945
+więc zamknij sekcję kolejnym nagłówkiem, tym razem bez warunku.
+
+00:01:45.945 --> 00:01:49.717
+Pola z warunkiem sekcji są w edytorze lekko wyróżnione.
+
+00:01:50.216 --> 00:01:51.729
+Teraz opcje zależne.
+
+00:01:51.729 --> 00:01:54.981
+Godzina zbiórki jest inna w każdym miejscu.
+
+00:01:54.981 --> 00:02:00.350
+Zaznacz miejsce zbiórki i dodaj pod nim listę wyboru „Godzina zbiórki”.
+
+00:02:00.852 --> 00:02:04.772
+W polu „Opcje zależą od pola” wybierz miejsce zbiórki.
+
+00:02:04.772 --> 00:02:08.692
+Opcje dzielą się na grupy, po jednej na każde miejsce,
+
+00:02:08.692 --> 00:02:12.249
+a na końcu są opcje widoczne przy każdym wyborze.
+
+00:02:12.751 --> 00:02:18.319
+Przykładowe opcje usuń i do każdego miejsca dopisz jego godziny: z dworca dwie,
+
+00:02:18.319 --> 00:02:20.505
+z placu i z parkingu po jednej.
+
+00:02:27.174 --> 00:02:30.993
+Dopóki gość nie wybierze miejsca, godziny nie widać.
+
+00:02:30.993 --> 00:02:35.768
+Sprawdźmy: przy placu jest tylko jedna godzina, przy dworcu dwie.
+
+00:02:35.768 --> 00:02:40.101
+A po odpowiedzi „Tak” przy noclegu pojawia się cała sekcja.
+
+00:02:45.678 --> 00:02:51.341
+Pól ukrytych gość nie wypełnia, a w odpowiedziach mają oznaczenie „nie dotyczy”.
+
+00:02:51.341 --> 00:02:53.747
+Wróć do edycji i zapisz formularz.
+
+00:02:54.249 --> 00:02:57.908
+W następnym filmie kolejne triki: opcja „Inne”,
+
+00:02:57.908 --> 00:03:04.135
+płatne pola, panel z liczbą zgłoszeń, lista zapisanych i edycja wielu pól naraz.

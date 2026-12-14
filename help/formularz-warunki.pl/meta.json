@@ -1,0 +1,31 @@
+{
+ "slug": "formularz-warunki",
+ "lang": "pl",
+ "title": "Triki edytora: warunki i zależne opcje",
+ "desc": "Jak pokazać pole albo całą część formularza tylko po wybraniu odpowiedzi? Jak sprawić, żeby opcje jednego pola zależały od innego? I jak to sprawdzić przyciskiem „Wypróbuj”.",
+ "order": 120,
+ "group": "forms",
+ "duration": 186.45,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 10.98,
+   "title": "Pole z warunkiem"
+  },
+  {
+   "t": 45.68,
+   "title": "Wypróbuj"
+  },
+  {
+   "t": 59.78,
+   "title": "Sekcja z warunkiem"
+  },
+  {
+   "t": 110.22,
+   "title": "Opcje zależne od innego pola"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T18:05:44.374Z"
+}

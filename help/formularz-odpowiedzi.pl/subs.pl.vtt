@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00:00.036 --> 00:00:03.328
+Formularz jest gotowy i są pierwsze zgłoszenia.
+
+00:00:03.328 --> 00:00:09.072
+Zobaczmy, gdzie je znaleźć, jak wysłać gościom potwierdzenie i jak zamknąć zapisy.
+
+00:00:09.572 --> 00:00:15.330
+Na stronie formularza są wszystkie jego ustawienia, w sekcjach jak przy imprezie.
+
+00:00:15.330 --> 00:00:17.533
+Na dole jest liczba odpowiedzi.
+
+00:00:17.533 --> 00:00:18.671
+Kliknij „Pokaż”.
+
+00:00:19.173 --> 00:00:21.529
+Każde zgłoszenie to jeden wiersz.
+
+00:00:21.529 --> 00:00:23.742
+Pola, których gość nie widział,
+
+00:00:23.742 --> 00:00:28.382
+bo nie spełnił warunku, mają oznaczenie „n/d”, czyli nie dotyczy.
+
+00:00:28.887 --> 00:00:32.886
+Kliknij wiersz, a po prawej zobaczysz całe zgłoszenie.
+
+00:00:32.886 --> 00:00:37.107
+Wyszukiwarka i filtry w nagłówkach kolumn zawężają listę.
+
+00:00:40.831 --> 00:00:46.258
+Lista „Wszystkie odpowiedzi” pokazuje tylko zgłoszenia z wybraną odpowiedzią,
+
+00:00:46.258 --> 00:00:48.725
+na przykład osoby zostające na noc.
+
+00:00:48.725 --> 00:00:52.249
+Kolumny, których nikt z nich nie widział, znikają.
+
+00:00:52.754 --> 00:00:59.102
+„Zestawienie” liczy odpowiedzi: ile osób wybrało które miejsce zbiórki czy atrakcję.
+
+00:00:59.102 --> 00:01:04.316
+Przyciskiem obok skopiujesz je jako tekst, na przykład do wiadomości.
+
+00:01:04.818 --> 00:01:09.535
+Wszystko pobierzesz jako plik CSV do arkusza kalkulacyjnego.
+
+00:01:09.535 --> 00:01:13.309
+„CSV widoku” zawiera tylko to, co właśnie widać.
+
+00:01:13.812 --> 00:01:19.798
+Zaznacz zgłoszenia polem z lewej, a na dole pojawią się przyciski: oznaczenie wpłaty,
+
+00:01:19.798 --> 00:01:22.403
+mail do zaznaczonych osób i usuwanie.
+
+00:01:24.262 --> 00:01:26.395
+Teraz potwierdzenie dla gościa.
+
+00:01:26.395 --> 00:01:33.276
+Wróć do formularza, w sekcji „Mail po wysłaniu” kliknij „Nowy mail” i wybierz szablon potwierdzenia.
+
+00:01:36.142 --> 00:01:40.426
+Szablon wstawia do maila imię i wszystkie odpowiedzi gościa.
+
+00:01:40.426 --> 00:01:45.996
+Treść możesz zmienić, a przyciskiem „Dane z formularza” dodać pojedyncze pola.
+
+00:01:45.996 --> 00:01:46.853
+Zapisz mail.
+
+00:01:47.354 --> 00:01:49.597
+Mail jest już wybrany w formularzu.
+
+00:01:49.597 --> 00:01:53.058
+Każdy, kto wyśle formularz, dostanie go na swój adres.
+
+00:01:53.058 --> 00:01:57.865
+Obok możesz też ustawić powiadomienie dla organizatora o każdym zgłoszeniu.
+
+00:01:58.367 --> 00:02:01.070
+Zapisy zamkniesz w sekcji „Podstawowe”.
+
+00:02:01.070 --> 00:02:08.139
+Ustaw datę w polu „Zamknij automatycznie”: po tym dniu formularz sam przestanie przyjmować zgłoszenia.
+
+00:02:08.139 --> 00:02:11.466
+Przełącznikiem „Zamknięty” zamkniesz go od razu.
+
+00:02:11.972 --> 00:02:17.973
+Gość, który wyśle formularz drugi raz z tym samym e-mailem, poprawia swoje zgłoszenie.
+
+00:02:17.973 --> 00:02:23.068
+Jeśli chcesz, by było to możliwe tylko z linku z maila, zaznacz tę opcję.
+
+00:02:23.068 --> 00:02:23.556
+Zapisz.
+
+00:02:24.060 --> 00:02:28.750
+Adres formularza jest na górze strony, a obok przycisk „Kopiuj link”.
+
+00:02:28.750 --> 00:02:34.799
+Ten link wysyłasz gościom albo wstawiasz na stronę z linkami, razem z kodem QR na plakat.
+
+00:02:35.301 --> 00:02:37.068
+To wszystko o formularzach.
+
+00:02:37.068 --> 00:02:40.996
+Pozostałe filmy znajdziesz w zakładce „Filmy instruktażowe”.

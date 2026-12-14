@@ -1,0 +1,43 @@
+{
+ "slug": "formularz-nowy",
+ "lang": "pl",
+ "title": "Nowy formularz i zwykłe pola",
+ "desc": "Jak założyć formularz zgłoszeń i dodać do niego pola: tekst, telefon, liczbę, datę, listę i opcje do zaznaczenia. Na koniec próba jako gość.",
+ "order": 110,
+ "group": "forms",
+ "duration": 245.58,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 9.38,
+   "title": "Nowy formularz"
+  },
+  {
+   "t": 44.23,
+   "title": "Szerokość pól"
+  },
+  {
+   "t": 57.86,
+   "title": "Telefon i liczba"
+  },
+  {
+   "t": 99.58,
+   "title": "Pola z opcjami"
+  },
+  {
+   "t": 170.39,
+   "title": "Kolejność i podgląd"
+  },
+  {
+   "t": 193.59,
+   "title": "Próba jako gość"
+  },
+  {
+   "t": 224.64,
+   "title": "Odpowiedzi"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-14T17:59:29.563Z"
+}

@@ -920,12 +920,18 @@
             span.textContent = resp.summary;
             span.classList.toggle('miss', !!resp.missing);
           }
+          // nazwa i podtytuł strony: bez ruszania podpisu rodzaju („Formularz”)
+          // i przycisku „Kopiuj link” obok adresu formularza
           if (resp.title) {
             var h = document.querySelector('.dh h3');
-            if (h) h.textContent = resp.title;
+            if (h) {
+              var kind = h.querySelector('.kind');
+              h.textContent = resp.title;
+              if (kind) h.append(' ', kind);
+            }
           }
           if (resp.subtitle) {
-            var s = document.querySelector('.dsub');
+            var s = document.getElementById('form-link') || document.querySelector('.dsub');
             if (s) s.textContent = resp.subtitle;
           }
           if (opts.onSaved) opts.onSaved(btn.dataset.save, resp);

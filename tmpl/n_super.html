@@ -11,7 +11,7 @@
     <a class="row" href="#o{{.ID}}" data-id="{{.ID}}" data-email="{{.Email}}" data-url="{{.URL}}"
       data-organization="{{.Organization}}" data-name="{{.Name}}" data-surname="{{.Surname}}"
       data-phone="{{.Phone}}" data-alt_email="{{.AltEmail}}">
-      <span>{{if .Organization}}{{.Organization}}{{else}}<i class="muted">{{T "super.no_org_name"}}</i>{{end}}
+      <span>{{if .Organization}}{{.Organization}}{{else}}{{.URL}}{{end}}
         <small class="muted">/{{.URL}}{{if .SharedURL}} · {{T "super.shared"}}{{end}}</small></span>
       <small class="muted">{{.Email}}{{if .AltEmail}} · {{.AltEmail}}{{end}}{{if or .Name .Surname}} · {{.Name}} {{.Surname}}{{end}}{{if .Phone}} · {{.Phone}}{{end}}</small>
       <small class="muted">{{TN "count.event" .Events}}, {{TN "count.form" .Forms}}, {{TN "count.manager" .Managers}}</small>

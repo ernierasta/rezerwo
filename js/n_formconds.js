@@ -6,6 +6,8 @@
 // z opcjami zależnymi ma data-dep="nazwa rodzica", a jego opcje (label.opt
 // albo <option>) data-when="wartość rodzica" (pusty = przy każdym wyborze).
 // Ukryte pole dostaje hidden; wartość zostaje, ale gość jej nie wysyła.
+// Tryb all (administrator poprawia zgłoszenie, form_answer_edit.go): nic nie
+// znika - pola i opcje, których gość by nie widział, dostają klasę cond-out.
 
 (function () {
   'use strict';
@@ -34,11 +36,18 @@
     return !w || parent.indexOf(w) >= 0;
   }
 
-  // RZ.formConds(form, valueOf) - valueOf(ff) zwraca listę wartości pola
-  // (domyślnie fieldValues). Zwraca {apply}; apply() przelicza widoczność
-  // i oddaje true, jeśli coś się zmieniło.
-  RZ.formConds = function (form, valueOf) {
+  // RZ.formConds(form, valueOf, all) - valueOf(ff) zwraca listę wartości pola
+  // (domyślnie fieldValues); all = pokaż wszystko, tylko oznacz (patrz wyżej).
+  // Zwraca {apply}; apply() przelicza widoczność i oddaje true, jeśli coś
+  // się zmieniło.
+  RZ.formConds = function (form, valueOf, all) {
     valueOf = valueOf || fieldValues;
+    // off - gość by tego (pola, opcji) nie widział; setOff ustawia to
+    function off(el) { return all ? el.classList.contains('cond-out') : el.hidden; }
+    function setOff(el, v) {
+      if (all) el.classList.toggle('cond-out', v);
+      else el.hidden = v;
+    }
     var byName = {};
     Array.prototype.forEach.call(form.querySelectorAll('.ff[data-name]'), function (ff) {
       byName[ff.dataset.name] = ff;
@@ -58,7 +67,7 @@
 
     function vals(name) {
       var ff = byName[name];
-      if (!ff || ff.hidden) return [];
+      if (!ff || off(ff)) return [];
       return valueOf(ff).filter(function (v) { return v !== ''; });
     }
 
@@ -66,7 +75,10 @@
     // [czy coś się zmieniło, czy jest co pokazać]
     function filterOpts(x, parent) {
       var changed = false, any = false;
-      if (x.sel) {
+      if (x.sel && all) {
+        // lista zostaje cała; liczy się tylko, czy gość miałby co wybrać
+        any = x.opts.some(function (o) { return allowed(o, parent); });
+      } else if (x.sel) {
         var want = x.opts.filter(function (o) { return allowed(o, parent); });
         var cur = Array.prototype.slice.call(x.sel.querySelectorAll('option[data-when]'));
         if (cur.length !== want.length || cur.some(function (o, i) { return o !== want[i]; })) {
@@ -83,10 +95,10 @@
       } else {
         Array.prototype.forEach.call(x.ff.querySelectorAll('.opt[data-when]'), function (l) {
           var ok = allowed(l, parent);
-          if (l.hidden === ok) {
-            l.hidden = !ok;
+          if (off(l) === ok) {
+            setOff(l, !ok);
             var inp = l.querySelector('input');
-            if (!ok && inp && inp.checked) inp.checked = false;
+            if (!ok && !all && inp && inp.checked) inp.checked = false;
             changed = true;
           }
           if (ok) any = true;
@@ -110,15 +122,15 @@
             if (r[0]) changed = true;
             show = parent.length > 0 && r[1];
           }
-          if (x.ff.hidden === show) {
-            x.ff.hidden = !show;
+          if (off(x.ff) === show) {
+            setOff(x.ff, !show);
             changed = true;
           }
         });
         if (!changed) break;
         changedAny = true;
       }
-      Array.prototype.forEach.call(form.querySelectorAll('.ff-row'), function (row) {
+      if (!all) Array.prototype.forEach.call(form.querySelectorAll('.ff-row'), function (row) {
         var ff = row.querySelectorAll('.ff');
         row.hidden = ff.length > 0 && Array.prototype.every.call(ff, function (f) { return f.hidden; });
       });

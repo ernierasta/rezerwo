@@ -484,7 +484,7 @@
   function errorOf(ff) {
     if (ff.hidden) return '';
     var type = ff.dataset.type;
-    var required = ff.hasAttribute('data-required');
+    var required = ff.hasAttribute('data-required') && !ff.classList.contains('cond-out');
 
     if (type === 'checkbox-group' || type === 'radio-group') {
       var other = ff.querySelector('[data-other]');
@@ -625,6 +625,7 @@
   }
 
   function remember() {
+    if (root.hasAttribute('data-admin')) return; // to nie dane administratora
     var m;
     try { m = JSON.parse(localStorage.getItem(rememberKey) || '{}') || {}; } catch (e) { return; }
     fields.forEach(function (ff) {
@@ -913,7 +914,9 @@
   }
 
   // pola warunkowe: od razu, żeby ukryte pola nie mignęły przed wczytaniem tekstów
-  conds = RZ.formConds(form, valueOf);
+  // administrator (data-admin) widzi i może wypełnić także pola i opcje spoza
+  // warunków - np. przypisać funkcję innej klasy bez zaznaczania tej klasy
+  conds = RZ.formConds(form, valueOf, root.hasAttribute('data-admin'));
   // każde przeliczenie (też przy szkicu i poprawce) przestawia podsumowania
   // braków w panelu z prawej
   var condsApply = conds.apply;

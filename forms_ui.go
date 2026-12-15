@@ -592,6 +592,8 @@ type nAnswerRow struct {
 	// (people_list.go), gdy gość jakieś podał; pierwsza to zgłaszający,
 	// jeśli nie wpisał nikogo innego
 	People map[string][]string `json:"people,omitempty"`
+	// Edits - poprawki administratorów, od najnowszej (form_answer_edit.go)
+	Edits []nAnswerEdit `json:"edits,omitempty"`
 }
 
 type nAnswersResp struct {
@@ -623,6 +625,7 @@ func answerRows(db *DB, user User, templ FormTemplate, sch answerSchema) []nAnsw
 		log.Printf("answerRows: %v", err)
 	}
 
+	edits := answerEdits(db, templ.ID)
 	rows := make([]nAnswerRow, 0, len(forms))
 	for _, f := range forms {
 		last, err := db.FormNotificationLogGetLast(f.ID)
@@ -644,6 +647,7 @@ func answerRows(db *DB, user User, templ FormTemplate, sch answerSchema) []nAnsw
 			LastMail:  last,
 			MailCount: amount,
 			Values:    map[string]string{},
+			Edits:     edits[f.ID],
 		}
 
 		ans, err := db.FormAnswerGetAll(f.ID)

@@ -238,3 +238,12 @@ CREATE TABLE formpeople (
 	name TEXT NOT NULL,
 	UNIQUE(forms_id_fk, formfields_id_fk, idx)
 );
+CREATE TABLE form_edit_log (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	date INTEGER NOT NULL,
+	admin_email TEXT NOT NULL,
+	changes TEXT NOT NULL,
+	forms_id_fk INTEGER NOT NULL,
+	FOREIGN KEY (forms_id_fk) REFERENCES forms(id) ON DELETE CASCADE
+);
+CREATE INDEX form_edit_log_form ON form_edit_log (forms_id_fk);

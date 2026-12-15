@@ -1803,6 +1803,7 @@ var formTemplateDeleteSQL = []string{
 	`DELETE FROM formanswers WHERE forms_id_fk IN (SELECT id FROM forms WHERE formtemplates_id_fk=$1)`,
 	`DELETE FROM formanswers WHERE formfields_id_fk IN (SELECT id FROM formfields WHERE formtemplates_id_fk=$1)`,
 	`DELETE FROM formpeople WHERE forms_id_fk IN (SELECT id FROM forms WHERE formtemplates_id_fk=$1)`,
+	`DELETE FROM form_edit_log WHERE forms_id_fk IN (SELECT id FROM forms WHERE formtemplates_id_fk=$1)`,
 	`DELETE FROM forms WHERE formtemplates_id_fk=$1`,
 	`DELETE FROM formfields WHERE formtemplates_id_fk=$1`,
 	`DELETE FROM manager_access WHERE kind='form' AND item_id=$1`,
@@ -1993,6 +1994,31 @@ func (db *DB) FormModNames(f *Form) error {
 	return err
 }
 
+// FormModEmail - adres e-mail zgłoszenia (poprawka administratora,
+// form_answer_edit.go)
+func (db *DB) FormModEmail(formID, templID int64, email string) error {
+	_, err := db.DB.Exec(`UPDATE forms SET email=$1 WHERE id=$2 AND formtemplates_id_fk=$3`, email, formID, templID)
+	return err
+}
+
+func (db *DB) FormEditLogAdd(l *FormEditLog) (int64, error) {
+	ret, err := db.DB.NamedExec(`INSERT INTO form_edit_log (date, admin_email, changes, forms_id_fk)
+	VALUES(:date, :admin_email, :changes, :forms_id_fk)`, l)
+	if err != nil {
+		return -1, err
+	}
+	return ret.LastInsertId()
+}
+
+// FormEditLogGetForTmpl - poprawki administratorów wszystkich zgłoszeń
+// formularza, od najnowszej.
+func (db *DB) FormEditLogGetForTmpl(templID int64) ([]FormEditLog, error) {
+	ll := []FormEditLog{}
+	err := db.DB.Select(&ll, `SELECT l.* FROM form_edit_log l JOIN forms f ON f.id = l.forms_id_fk
+	WHERE f.formtemplates_id_fk=$1 ORDER BY l.date DESC, l.id DESC`, templID)
+	return ll, err
+}
+
 func (db *DB) FormAdd(f *Form) (int64, error) {
 	ret, err := db.DB.NamedExec(`INSERT INTO forms (name, surname, notes, email, created_date, status, users_id_fk, formtemplates_id_fk, added_by)
 	VALUES(:name, :surname, :notes, :email, :created_date, :status, :users_id_fk, :formtemplates_id_fk, :added_by)`, f)
@@ -2050,6 +2076,9 @@ func (db *DB) FormSetStatus(formID, templateID int64, status string) error {
 
 func (db *DB) FormDel(FormID, TemplateID int64) error {
 	if _, err := db.DB.Exec(`DELETE FROM formpeople WHERE forms_id_fk=(SELECT id FROM forms WHERE id=$1 AND formtemplates_id_fk=$2)`, FormID, TemplateID); err != nil {
+		return err
+	}
+	if _, err := db.DB.Exec(`DELETE FROM form_edit_log WHERE forms_id_fk=(SELECT id FROM forms WHERE id=$1 AND formtemplates_id_fk=$2)`, FormID, TemplateID); err != nil {
 		return err
 	}
 	ret, err := db.DB.Exec(`DELETE FROM forms WHERE id=$1 AND formtemplates_id_fk=$2`, FormID, TemplateID)
@@ -2484,6 +2513,7 @@ func (db *DB) FormDelWithAnswers(formID, tmplID int64) error {
 		`DELETE FROM formnotificationslog WHERE forms_id_fk=$1`,
 		`DELETE FROM formanswers WHERE forms_id_fk=$1`,
 		`DELETE FROM formpeople WHERE forms_id_fk=$1`,
+		`DELETE FROM form_edit_log WHERE forms_id_fk=$1`,
 		`DELETE FROM forms WHERE id=$1`,
 	})
 	if err != nil {

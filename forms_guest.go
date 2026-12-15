@@ -55,6 +55,8 @@ type nFormPageVars struct {
 	EditToken string
 	Prefill   string
 	EditNote  string
+	// Admin - administrator poprawia zgłoszenie z raportu (form_answer_edit.go)
+	Admin *nAdminEdit
 
 	Title    string
 	Lang     string

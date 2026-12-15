@@ -86,7 +86,17 @@
   function columns() {
     var cols = [
       {key: 'name', label: RZ.t('res.person'), text: function (r) { return (r.name + ' ' + r.surname).trim(); },
-        render: function (r) { return document.createTextNode((r.name + ' ' + r.surname).trim()); }},
+        render: function (r) {
+          var name = document.createTextNode((r.name + ' ' + r.surname).trim());
+          if (!r.edits || !r.edits.length) return name;
+          // zgłoszenie poprawione w panelu (form_answer_edit.go)
+          var s = document.createElement('span');
+          s.appendChild(name);
+          var m = node('span', 'muted', ' ✎');
+          m.title = RZ.t('answers.edited');
+          s.appendChild(m);
+          return s;
+        }},
       {key: 'email', label: 'e-mail'},
       {key: 'status', label: RZ.t('res.status'), render: function (r) { return statusHTML(r.status); },
         text: function (r) { return r.status ? RZ.t('status.' + r.status) : ''; }},
@@ -184,6 +194,9 @@
   function updateBar(rows) {
     if (!rows.length) { el.bar.hidden = true; return; }
     el.bar.hidden = false;
+    var one = document.getElementById('ans-edit');
+    one.hidden = rows.length !== 1;
+    if (rows.length === 1) one.href = editURL(rows[0].id);
     var money = sumMoney(rows);
     el.barInfo.textContent = rows.length + (money ? ' · ' + money : '');
   }
@@ -276,6 +289,38 @@
         }
       });
     });
+
+    // poprawka przez administratora (form_answer_edit.go)
+    var edit = document.createElement('a');
+    edit.className = 'btn quiet sm';
+    edit.href = editURL(row.id);
+    edit.textContent = RZ.t('answers.edit');
+    el.detail.appendChild(edit);
+    editHistory(row);
+  }
+
+  function editURL(id) { return '/admin/forms/' + formID + '/answers/' + id + '/edit'; }
+
+  // editHistory - kto i kiedy poprawił zgłoszenie w panelu i co zmienił
+  function editHistory(row) {
+    if (!row.edits || !row.edits.length) return;
+    var box = node('div', 'history');
+    box.appendChild(node('h5', '', RZ.t('answers.edits')));
+    row.edits.forEach(function (e) {
+      var d = new Date(e.date * 1000);
+      var when = dateS(e.date) + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+      var h = node('div', 'kv-row');
+      h.appendChild(node('span', 'muted', when));
+      h.appendChild(node('span', '', e.admin));
+      box.appendChild(h);
+      (e.changes || []).forEach(function (c) {
+        var r = node('div', 'kv-row answer');
+        r.appendChild(node('span', 'muted', c.label));
+        r.appendChild(node('span', '', (c.old || '–') + ' → ' + (c.new || '–')));
+        box.appendChild(r);
+      });
+    });
+    el.detail.appendChild(box);
   }
 
   function hideDetail() {
@@ -746,6 +791,12 @@
       buildBranches();
       wire();
       setView(view);
+      // powrót z poprawki zgłoszenia: #a<id> otwiera je w panelu szczegółów
+      var m = /^#a(\d+)$/.exec(location.hash);
+      if (m) {
+        data.rows.forEach(function (r) { if (r.id === Number(m[1])) showDetail(r); });
+        history.replaceState(null, '', location.pathname + location.search);
+      }
     })
     .catch(function (e) { el.table.textContent = RZ.t('common.save_error') + ': ' + e.message; });
 })();

@@ -1,7 +1,8 @@
 {{define "body"}}
 <div class="guest gform{{if or .Info .Sums}} has-info{{end}}{{with .Density}} density-{{.}}{{end}}" id="gform"
      data-send="{{.SendURL}}" data-draft="{{.DraftKey}}" data-editdays="{{.EditDays}}" data-currency="{{.Currency}}" data-lang="{{.Lang}}"{{with .Live}} data-live="{{.}}"{{end}}{{if .EditToken}}
-     data-edit="{{.EditToken}}" data-prefill="{{.Prefill}}"{{end}}>
+     data-edit="{{.EditToken}}" data-prefill="{{.Prefill}}"{{end}}{{if .Admin}} data-admin{{end}}>
+  {{with .Admin}}<div class="admin-edit-bar"><a class="btn quiet sm" href="{{.Back}}">← {{.BackL}}</a><span>{{.Note}}</span><span class="muted">{{.CondNote}}</span></div>{{end}}
   {{template "guestwide" .Head}}
 
   <header class="gform-h{{if .Head.Wide}} wide{{end}}">
@@ -51,7 +52,7 @@
         <div class="gform-sum">{{T "gform.to_pay"}} <b class="num" id="gform-total">0</b></div>
         {{end}}
         <p class="gform-msg" id="gform-msg" role="alert" hidden></p>
-        <button class="btn big" type="submit" id="gform-submit" {{if .Preview}}disabled{{end}}>{{T "gform.submit"}}</button>
+        <button class="btn big" type="submit" id="gform-submit" {{if .Preview}}disabled{{end}}>{{if .Admin}}{{.Admin.Submit}}{{else}}{{T "gform.submit"}}{{end}}</button>
       </div>
     </form>
   </div>

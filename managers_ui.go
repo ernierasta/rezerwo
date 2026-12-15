@@ -15,6 +15,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	gomail "net/mail"
 	"sort"
 	"strconv"
 	"strings"
@@ -138,7 +139,7 @@ func OrgAltEmailAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter
 		if strings.EqualFold(alt, user.Email) {
 			alt = ""
 		}
-		if alt != "" && !validEmail(alt) {
+		if alt != "" && !validSender(alt) {
 			jsonMsg(w, http.StatusBadRequest, map[string]string{"msg": T(lang, "managers.bad_email"), "field": "alt_email"})
 			return
 		}
@@ -296,6 +297,16 @@ func validEmail(s string) bool {
 	at := strings.LastIndex(s, "@")
 	return at > 0 && at < len(s)-1 && strings.Contains(s[at+1:], ".") &&
 		!strings.ContainsAny(s, " \t\r\n,;<>\"") && utf8.RuneCountInString(s) <= 254
+}
+
+// validSender - adres nadawcy maili organizacji (users.alt_email): sam adres
+// albo "Nazwa <adres>" (tak go czyta Mail.message).
+func validSender(s string) bool {
+	if validEmail(s) {
+		return true
+	}
+	a, err := gomail.ParseAddress(s)
+	return err == nil && a.Name != "" && validEmail(a.Address) && utf8.RuneCountInString(s) <= 254
 }
 
 // managerFromMsg sprawdza dane z formularza i przenosi je do a. Puste hasło

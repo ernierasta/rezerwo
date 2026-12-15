@@ -181,7 +181,7 @@ func orgFromMsg(db *DB, lang string, m nSuperOrgMsg, u *User) (string, string) {
 	if strings.EqualFold(alt, email) {
 		alt = ""
 	}
-	if alt != "" && !validEmail(alt) {
+	if alt != "" && !validSender(alt) {
 		return T(lang, "managers.bad_email"), "alt_email"
 	}
 	org := strings.TrimSpace(m.Organization)

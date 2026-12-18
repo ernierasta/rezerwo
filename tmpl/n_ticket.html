@@ -26,7 +26,7 @@
     <h5>{{T "ticket.themes"}}</h5>
     <small>{{T "ticket.themes_hint"}}</small>
     <div class="tkd-tl" id="tk-themes" role="list">
-      {{range .Themes}}<button type="button" role="listitem" class="tkt" data-v="{{.Key}}" style="--a:{{.Accent}};--i:{{.Ink}};--b1:{{or .Bg.C1 "#ffffff"}};--b2:{{or .Bg.C2 .Bg.C1 "#ffffff"}}">
+      {{range .Themes}}<button type="button" role="listitem" class="tkt" data-v="{{.Key}}" style="--a:{{or .Accent "#1c1c1e"}};--i:{{or .Ink "#1c1c1e"}};--b1:{{or .Bg.C1 "#ffffff"}};--b2:{{or .Bg.C2 .Bg.C1 "#ffffff"}}">
         <span class="tkt-card" aria-hidden="true"><i class="n"></i><i class="t"></i><i class="t s"></i><i class="q"></i></span>
         <span class="tkt-name">{{.Name}}</span>{{if eq .Key $.EventTheme}}<small>{{T "ticket.theme_event"}}</small>{{end}}
       </button>{{end}}

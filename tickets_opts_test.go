@@ -238,15 +238,21 @@ func TestTicketMailDraft(t *testing.T) {
 	}
 }
 
-// Style biletu: po jednym na temat stron gościa, z poprawnymi kolorami
-// (zapisany projekt po Normalize ma te same wartości, więc edytor rozpoznaje styl).
+// Style biletu: domyślny czarno-biały i jasne tematy stron gościa,
+// z poprawnymi kolorami (zapisany projekt po Normalize ma te same wartości,
+// więc edytor rozpoznaje styl).
 func TestTicketThemes(t *testing.T) {
-	if len(ticketThemes) != len(guestThemes) {
-		t.Errorf("themes: %d, guest themes: %d", len(ticketThemes), len(guestThemes))
+	if th := ticketThemes[0]; th.Key != ticketThemeDefault || th.Accent != "" || th.Ink != "" || th.Bg != (TicketBg{}) {
+		t.Errorf("default style: %+v", th)
 	}
-	for i, th := range ticketThemes {
-		if th.Key != guestThemes[i].Key || th.Dark != guestThemes[i].Dark {
-			t.Errorf("theme %d: %+v", i, th)
+	for _, th := range ticketThemes[1:] {
+		if ThemeKey(th.Key) != th.Key {
+			t.Errorf("%s is not a guest theme", th.Key)
+		}
+		for _, g := range guestThemes {
+			if g.Key == th.Key && g.Dark {
+				t.Errorf("dark style %s", th.Key)
+			}
 		}
 		d := TicketDesign{Accent: th.Accent, Ink: th.Ink, Bg: th.Bg}
 		d.Normalize()

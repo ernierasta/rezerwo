@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -317,5 +318,57 @@ func TestTicketImageItem(t *testing.T) {
 	j.Design.Item("img").Img = "brak.png" // brakujący plik: bilet bez obrazka
 	if svg, _, err := TicketPreview(j); err != nil || strings.Contains(svg, `data-k="img"`) {
 		t.Errorf("missing image: %v", err)
+	}
+}
+
+// Wyrównanie: napis do prawej kończy się przy prawym brzegu części,
+// do środka stoi pośrodku; kod QR w części głównej może stanąć z lewej.
+func TestTicketAlign(t *testing.T) {
+	ticketFontsOrSkip(t)
+	d := DefaultTicketDesign("", false)
+	d.Item("name").Align = "r"
+	d.Item("date").Align = "c"
+	d.Item("seat").Align = "l"
+	d.Item("org").Align = "x"
+	d.Normalize()
+	if d.Item("org").Align != "" {
+		t.Errorf("bad align kept")
+	}
+	j := &TicketJob{Design: d, Lang: "pl", Event: "Bal", Date: "2.2.2026", Seats: []TicketSeat{{Number: 1}}}
+	pdf, err := newTicketPDF(gopdf.Rect{W: A4W, H: A4H})
+	if err != nil {
+		t.Fatal(err)
+	}
+	L := layoutTicket(pdf, j, j.Seats[0])
+	line := func(k string) tkLine {
+		for _, b := range L.Blocks {
+			if b.Key == k && len(b.Lines) > 0 {
+				return b.Lines[0]
+			}
+		}
+		t.Fatalf("no %s", k)
+		return tkLine{}
+	}
+	mainX0, mainX1 := ticketPadX, L.StubX-ticketPadX
+	if n := line("name"); math.Abs(n.X+n.W-mainX1) > 0.01 {
+		t.Errorf("name right: %v+%v vs %v", n.X, n.W, mainX1)
+	}
+	if dt := line("date"); math.Abs(dt.X+dt.W/2-(mainX0+mainX1)/2) > 0.01 {
+		t.Errorf("date centre: %v", dt.X)
+	}
+	if s := line("seat"); math.Abs(s.X-(L.StubX+4)) > 0.01 {
+		t.Errorf("seat left: %v", s.X)
+	}
+
+	qr := j.Design.Item("qr")
+	qr.Stub, qr.Align = false, "l"
+	L = layoutTicket(pdf, j, j.Seats[0])
+	for _, b := range L.Blocks {
+		if b.Key == "qr" && math.Abs(b.X-ticketPadX) > 0.01 {
+			t.Errorf("main qr left: %v", b.X)
+		}
+	}
+	if n := line("name"); n.X < ticketPadX+10 {
+		t.Errorf("text not after left qr: %v", n.X)
 	}
 }

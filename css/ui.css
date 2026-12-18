@@ -7816,6 +7816,21 @@ body.n .about section + section {
   text-decoration: underline;
 }
 
+.tki-al button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+}
+.tki-al button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
 .tki-col {
   display: inline-flex;
   align-items: center;

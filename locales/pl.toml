@@ -1711,6 +1711,10 @@ ink = "Kolor napisów"
 ink_hint = "Napisy bez własnego koloru (np. jasne na ciemnym tle)."
 img_none = "Nie wybrano obrazka"
 img_hint = "Banner, logo albo inny obrazek z wgranych. Wielkość to wysokość; szeroki obrazek nie wyjdzie poza swoją część biletu."
+align = "Wyrównanie"
+align_l = "Do lewej"
+align_c = "Do środka"
+align_r = "Do prawej"
 
 [ticket.item]
 img = "Obrazek"

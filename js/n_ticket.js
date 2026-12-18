@@ -119,18 +119,25 @@ document.addEventListener('DOMContentLoaded', function () {
     var sizeLabel = function (v) { return t('ticket.size_' + v); };
 
     if (it.k === 'qr') {
-      b.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
+      var qrow = el('div', 'tki-fmt');
+      qrow.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
+      qrow.appendChild(alignSeg(it));
+      b.appendChild(qrow);
       b.appendChild(el('small', '', t('ticket.qr_hint')));
       return b;
     }
     if (it.k === 'img') {
-      b.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
+      var irow = el('div', 'tki-fmt');
+      irow.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
+      irow.appendChild(alignSeg(it));
+      b.appendChild(irow);
       imgBody(it, b);
       return b;
     }
     var row = el('div', 'tki-fmt');
     row.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
     row.appendChild(styleToggles(it));
+    row.appendChild(alignSeg(it));
     row.appendChild(colorPick(it));
     b.appendChild(row);
 
@@ -182,6 +189,42 @@ document.addEventListener('DOMContentLoaded', function () {
         break;
     }
     return b;
+  }
+
+  // wyrównanie: brak wyboru = jak część biletu (bilet do lewej, odcinek do
+  // środka); kod QR w części głównej stoi z boku, więc tylko lewo/prawo
+  var ALIGN_ICON = {
+    l: 'M2 3h12M2 6.5h8M2 10h12M2 13.5h8',
+    c: 'M2 3h12M4 6.5h8M2 10h12M4 13.5h8',
+    r: 'M2 3h12M6 6.5h8M2 10h12M6 13.5h8'
+  };
+  function alignSeg(it) {
+    var sideQR = it.k === 'qr' && !it.stub;
+    var vals = sideQR ? ['l', 'r'] : ['l', 'c', 'r'];
+    var cur = it.al || (sideQR ? 'r' : (it.stub ? 'c' : 'l'));
+    if (sideQR && cur === 'c') cur = 'r';
+    var w = el('div', 'seg tki-al');
+    w.setAttribute('role', 'radiogroup');
+    w.setAttribute('aria-label', t('ticket.align'));
+    vals.forEach(function (v) {
+      var btn = el('button', v === cur ? 'on' : '');
+      btn.type = 'button';
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', v === cur ? 'true' : 'false');
+      btn.title = t('ticket.align_' + v);
+      btn.setAttribute('aria-label', t('ticket.align_' + v));
+      btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + ALIGN_ICON[v] + '"/></svg>';
+      btn.addEventListener('click', function () {
+        it.al = v;
+        w.querySelectorAll('button').forEach(function (x) {
+          x.classList.toggle('on', x === btn);
+          x.setAttribute('aria-checked', x === btn ? 'true' : 'false');
+        });
+        changed();
+      });
+      w.appendChild(btn);
+    });
+    return w;
   }
 
   // B, I, U - przełączniki kroju napisu

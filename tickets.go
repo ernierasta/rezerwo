@@ -116,6 +116,9 @@ type TicketItem struct {
 	Fields []string `json:"fields,omitempty"`
 	// Img - img: obrazek z katalogu organizacji (banner, logo, ...)
 	Img string `json:"img,omitempty"`
+	// Align - wyrównanie: l, c, r; "" = jak część biletu (bilet do lewej,
+	// odcinek do środka). Kod QR w części głównej stoi z boku: l albo r.
+	Align string `json:"al,omitempty"`
 }
 
 // TicketBg - tło biletu
@@ -205,6 +208,9 @@ func (d *TicketDesign) Normalize() {
 			it.Img = cleanMediaFile(it.Img)
 		} else {
 			it.Img = ""
+		}
+		if it.Align != "l" && it.Align != "c" && it.Align != "r" {
+			it.Align = ""
 		}
 		if it.Label != nil && (it.Key == "seat" || it.Key == "table") {
 			l := strings.TrimSpace(strings.ReplaceAll(*it.Label, "\n", " "))
@@ -659,6 +665,7 @@ type tkBlock struct {
 	X, Y, W, H float64 // obszar elementu (podświetlenie w edytorze)
 	Lines      []tkLine
 	QR         string // treść kodu QR (element qr)
+	Align      string // wyrównanie elementu (TicketItem.Align)
 	// Pic - obrazek (element img), Aspect - jego szerokość / wysokość
 	Pic     []byte
 	PicMime string
@@ -723,14 +730,32 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 	qr := d.Item("qr")
 	if qr.On && !qr.Stub {
 		size := math.Min(ticketQRSize[qr.Size], L.H-2*ticketPadY)
-		L.Blocks = append(L.Blocks, tkBlock{Key: "qr", X: mainX1 - size, Y: (L.H - size) / 2, W: size, H: size, QR: j.itemText(*qr, s)})
-		mainX1 -= size + 4
+		b := tkBlock{Key: "qr", X: mainX1 - size, Y: (L.H - size) / 2, W: size, H: size, QR: j.itemText(*qr, s)}
+		if qr.Align == "l" { // z lewej, napisy za nim
+			b.X = mainX0
+			mainX0 += size + 4
+		} else {
+			mainX1 -= size + 4
+		}
+		L.Blocks = append(L.Blocks, b)
 	}
 
 	cut := map[string]bool{}
 	area := func(stub bool, x0, x1 float64) {
-		center := stub
 		maxW := x1 - x0
+		// alignX - lewy brzeg rzeczy szerokiej na w przy wyrównaniu al
+		alignX := func(al string, w float64) float64 {
+			if al == "" && stub {
+				al = "c"
+			}
+			switch al {
+			case "c":
+				return x0 + (maxW-w)/2
+			case "r":
+				return x1 - w
+			}
+			return x0
+		}
 		avail := L.H - 2*ticketPadY
 		var blocks []tkBlock
 		for _, it := range d.Items {
@@ -739,7 +764,7 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 			}
 			if it.Key == "qr" {
 				size := math.Min(ticketQRSize[it.Size], math.Min(maxW, avail))
-				blocks = append(blocks, tkBlock{Key: "qr", W: size, H: size, QR: j.itemText(it, s)})
+				blocks = append(blocks, tkBlock{Key: "qr", W: size, H: size, QR: j.itemText(it, s), Align: it.Align})
 				continue
 			}
 			if it.Key == "img" {
@@ -756,7 +781,7 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 				if w > maxW {
 					w, h = maxW, maxW/aspect
 				}
-				blocks = append(blocks, tkBlock{Key: "img", W: w, H: h, Pic: pic, PicMime: mime, Aspect: aspect})
+				blocks = append(blocks, tkBlock{Key: "img", W: w, H: h, Pic: pic, PicMime: mime, Aspect: aspect, Align: it.Align})
 				continue
 			}
 			text := j.itemText(it, s)
@@ -778,7 +803,7 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 			if it.Color != "" {
 				c = it.Color
 			}
-			b := tkBlock{Key: it.Key}
+			b := tkBlock{Key: it.Key, Align: it.Align}
 			for _, ln := range wrapText(pdf, text, bold, size, maxW) {
 				b.Lines = append(b.Lines, tkLine{Text: ln, Style: bold, Under: it.Under, Size: size, Color: c, W: textWidth(pdf, ln, bold, size)})
 			}
@@ -825,10 +850,7 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 					cut[b.Key] = true
 					continue
 				}
-				b.X, b.Y = x0, y
-				if center {
-					b.X = x0 + (maxW-b.W)/2
-				}
+				b.X, b.Y = alignX(b.Align, b.W), y
 				L.Blocks = append(L.Blocks, b)
 				y += b.H + ticketGap
 				continue
@@ -859,10 +881,7 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 				continue
 			}
 			for i := range kept {
-				kept[i].X = x0
-				if center {
-					kept[i].X = x0 + (maxW-kept[i].W)/2
-				}
+				kept[i].X = alignX(b.Align, kept[i].W)
 			}
 			b.Lines = kept
 			b.H = y - b.Y

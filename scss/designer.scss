@@ -184,6 +184,21 @@
   transform: translateY(-50%);
 }
 
+// stół z nazwą (furnitures.label): mniejszy napis w jednej linii, na
+// pionowym stole obrócony wzdłuż niego - jak na planie dla gości
+.table.named { position: relative; }
+.table.named > p {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  font-size: 11px;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.table.named[orientation="vertical"] > p,
+.table.named[orientation^="oval-vertical"] > p { transform: translate(-50%, -50%) rotate(-90deg); }
+
 // zaznaczenie (jQuery UI selectable)
 #room .ui-selecting { box-shadow: 0 0 0 2px #A9C0D6; }
 #room .ui-selected {

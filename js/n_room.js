@@ -24,8 +24,9 @@
   }
 
   function seatLabel(g) {
-    var table = g.dataset.table;
-    if (table && table !== '0') return RZ.t('guest.seat', [table, g.dataset.number]);
+    // nazwa stołu (albo jego numer) - ta sama co w opisie miejsca na planie
+    var table = g.dataset.tableName;
+    if (table) return RZ.t('guest.seat', [table, g.dataset.number]);
     return g.dataset.number;
   }
 

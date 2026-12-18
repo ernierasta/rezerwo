@@ -54,7 +54,7 @@ function SaveRoom() {
     if (child.attr('furniture') == "table") {
       // width/height only when resized (inline size), otherwise size comes from css class
       var tsize = InlineSize(child);
-      current = {event_id: Number($("#event-id").val()), room_id: Number($("#room-id").val()), name: Number(child.attr('name')), type: child.attr('furniture'), orientation: child.attr('orientation'),capacity: Number(child.attr('capacity')), x: Math.round(child.offset().left - parent.offset().left - 13), y: Math.round(child.offset().top - parent.offset().top - 13), width: tsize.width, height: tsize.height};
+      current = {event_id: Number($("#event-id").val()), room_id: Number($("#room-id").val()), name: Number(child.attr('name')), type: child.attr('furniture'), orientation: child.attr('orientation'),capacity: Number(child.attr('capacity')), x: Math.round(child.offset().left - parent.offset().left - 13), y: Math.round(child.offset().top - parent.offset().top - 13), width: tsize.width, height: tsize.height, label: child.attr('data-label') || ''};
     } else if (child.attr('furniture') == "chair") {
       current = {event_id: Number($("#event-id").val()), room_id: Number($("#room-id").val()), name: Number(child.attr('name')), type: child.attr('furniture'), orientation: child.attr('orientation'),capacity: Number(child.attr('capacity')), disabled: child.hasClass("disabled"), x: Math.round(child.offset().left - parent.offset().left - 5), y: Math.round(child.offset().top - parent.offset().top - 5)};
     } else if (child.attr('furniture') == "object") {
@@ -754,6 +754,7 @@ function EditValues(el) {
   var type = el.attr("furniture");
   return {
     text: el.children("p").text(),
+    name: el.attr("data-label") || "",
     color: getHexColor(el.css(type === "label" ? "color" : "backgroundColor")),
     width: String(size.width || Math.round(el.outerWidth())),
     height: String(size.height || Math.round(el.outerHeight())),
@@ -843,9 +844,9 @@ function ApplyEdit() {
       return;
     }
     var key = $(this).attr("data-edit");
-    var val = key === "text" ? this.value.trim() : this.value;
+    var val = key === "text" || key === "name" ? this.value.trim() : this.value;
     // wyczyszczona liczba albo kształt = bez zmian
-    if (val !== edit.init[key] && (val !== "" || key === "text")) {
+    if (val !== edit.init[key] && (val !== "" || key === "text" || key === "name")) {
       changed[key] = val;
     }
   });
@@ -879,6 +880,12 @@ function ApplyEdit() {
 // new number: missing are added, surplus deleted (never those with reservation,
 // the server refuses). Table without chairs stays without them.
 function EditTables(tables, changed) {
+  if ("name" in changed) {
+    tables.each(function() { SetTableName($(this), changed.name); });
+  }
+  if (!changed.shape && !changed.seats) {
+    return Promise.resolve(); // sama nazwa: krzesła zostają, gdzie stoją
+  }
   PinFurnitures();
   var chairsOf = ChairsOfTables(tables);
   var work = Promise.resolve();
@@ -907,6 +914,13 @@ function EditTables(tables, changed) {
     });
   });
   return work;
+}
+
+// SetTableName sets table name shown to guests instead of its number
+// ("" = number again); saved as furniture label
+function SetTableName(table, name) {
+  table.attr("data-label", name).toggleClass("named", name !== "")
+    .children("p").text(name || table.attr("name"));
 }
 
 // RemoveSurplus deletes chairs above count, from the highest number, those with

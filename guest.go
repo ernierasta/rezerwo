@@ -9,9 +9,11 @@ import (
 	"fmt"
 	"html/template"
 	"log"
+	"math"
 	"net/http"
 	"strconv"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gorilla/mux"
 	"github.com/gorilla/sessions"
@@ -34,6 +36,13 @@ type nGuestFurniture struct {
 	TextY  float64
 	Table  int64
 	Title  string
+	// Name - napis na stole: jego nazwa (furnitures.label) albo numer;
+	// FontSize i Rotate dopasowują go do stołu (tableText)
+	Name     string
+	FontSize float64
+	Rotate   bool
+	// TableName - nazwa stołu krzesła do opisu miejsca, "" = bez stołu
+	TableName string
 	// LabelInk - kolor podpisu na obiekcie, czytelny na jego tle
 	LabelInk string
 }
@@ -197,8 +206,12 @@ func guestRoom(db *DB, room Room, event Event, lang string) nGuestRoom {
 	sr := buildSVGRoom(db, room, event)
 	gr := nGuestRoom{svgRoom: sr}
 
+	names := map[int64]string{}
 	for _, t := range sr.Tables {
-		gr.Tables = append(gr.Tables, guestFurniture(t, ""))
+		gf := guestFurniture(t, "")
+		gf.Name, gf.FontSize, gf.Rotate, gf.TextY = tableText(t)
+		names[t.Number] = gf.Name
+		gr.Tables = append(gr.Tables, gf)
 	}
 	for _, o := range sr.Objects {
 		gf := guestFurniture(o, "")
@@ -214,34 +227,38 @@ func guestRoom(db *DB, room Room, event Event, lang string) nGuestRoom {
 
 	for _, c := range sr.Chairs {
 		table := tableOfChair(c, sr.Tables)
+		tname := names[table]
 		title := ""
 		switch c.Status {
 		case "free":
 			if event.HideCosts.Bool || c.Price == 0 {
-				title = seatTitle(lang, table, c.Number)
+				title = seatTitle(lang, tname, c.Number)
 			} else {
-				title = seatTitle(lang, table, c.Number) + ", " + FormatMoney(c.Price, c.Currency)
+				title = seatTitle(lang, tname, c.Number) + ", " + FormatMoney(c.Price, c.Currency)
 			}
 		case "taken":
 			if c.State == "marked" {
-				title = seatTitle(lang, table, c.Number) + ", " + T(lang, "guest.held")
+				title = seatTitle(lang, tname, c.Number) + ", " + T(lang, "guest.held")
 			} else {
-				title = seatTitle(lang, table, c.Number) + ", " + T(lang, "guest.taken")
+				title = seatTitle(lang, tname, c.Number) + ", " + T(lang, "guest.taken")
 			}
 		default:
-			title = seatTitle(lang, table, c.Number) + ", " + T(lang, "guest.unavailable")
+			title = seatTitle(lang, tname, c.Number) + ", " + T(lang, "guest.unavailable")
 		}
 
 		gf := guestFurniture(c, title)
 		gf.Table = table
+		gf.TableName = tname
 		gr.Chairs = append(gr.Chairs, gf)
 	}
 
 	return gr
 }
 
-func seatTitle(lang string, table, number int64) string {
-	if table > 0 {
+// seatTitle - opis miejsca ("stół 7, miejsce 5" / "stół Rzym, miejsce 5");
+// table to nazwa albo numer stołu, "" = krzesło bez stołu.
+func seatTitle(lang string, table string, number int64) string {
+	if table != "" {
 		return T(lang, "guest.seat", table, number)
 	}
 	return fmt.Sprintf("%d", number)
@@ -258,6 +275,32 @@ func guestFurniture(f svgFurniture, title string) nGuestFurniture {
 		TextY: f.Y + f.H/2 + 4,
 		Title: title,
 	}
+}
+
+// tableText - napis na stole gościa: nazwa stołu (furnitures.label) albo
+// numer. Długa nazwa dostaje mniejszą czcionkę, żeby zmieściła się na
+// blacie, a na wąskim, pionowym stole jest obrócona wzdłuż niego.
+// Zwraca też linię bazową tekstu (y), wyśrodkowaną dla tej czcionki.
+func tableText(t svgFurniture) (name string, size float64, rotate bool, y float64) {
+	const base, minSize, charW = 11.0, 6.0, 0.6 // charW - średnia szerokość znaku względem czcionki
+	cy := t.Y + t.H/2
+	if t.Label == "" {
+		return strconv.FormatInt(t.Number, 10), base, false, cy + 4
+	}
+	long, short := t.W, t.H
+	if rotate = t.H > t.W; rotate { // pionowy stół: napis wzdłuż niego
+		long, short = t.H, t.W
+	}
+	avail := long - 6
+	if t.Shape == "ellipse" {
+		avail = long * 0.8
+	}
+	size = base
+	if n := float64(utf8.RuneCountInString(t.Label)); n*charW*size > avail {
+		size = math.Max(minSize, math.Floor(avail/(n*charW)*10)/10)
+	}
+	size = math.Min(size, short-2)
+	return t.Label, size, rotate, cy + math.Round(size*0.36*10)/10
 }
 
 // tableOfChair znajduje stół, przy którym stoi krzesło - po najbliższym

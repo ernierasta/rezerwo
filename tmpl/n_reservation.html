@@ -54,12 +54,12 @@
           {{else}}
           <rect class="f-table" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="6"></rect>
           {{end}}
-          <text class="f-num" x="{{.CX}}" y="{{.TextY}}" text-anchor="middle">{{.Number}}</text>
+          <text class="f-num{{if .Label}} f-tname{{end}}" x="{{.CX}}" y="{{.TextY}}" text-anchor="middle"{{if .Rotate}} transform="rotate(-90 {{.CX}} {{.CY}})"{{end}}{{if .Label}} style="font-size: {{.FontSize}}px"{{end}}>{{.Name}}</text>
           </g>
           {{end}}
 
           {{range $r.Chairs}}
-          <g class="chair{{with .State}} st-{{.}}{{end}}" data-number="{{.Number}}" data-room="{{$r.RoomID}}" data-table="{{.Table}}"
+          <g class="chair{{with .State}} st-{{.}}{{end}}" data-number="{{.Number}}" data-room="{{$r.RoomID}}" data-table="{{.Table}}"{{with .TableName}} data-table-name="{{.}}"{{end}}
              data-price="{{.Price}}" data-currency="{{.Currency}}" data-status="{{.Status}}" data-state="{{.State}}">
             <rect class="chair-{{.Status}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="5">
               <title>{{.Title}}</title>

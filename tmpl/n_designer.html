@@ -126,7 +126,7 @@
     <div class="dz-canvas">
       <div id="room" style="width: {{.Room.Width}}px; height: {{.Room.Height}}px; position: relative;">
         {{range .Tables}}
-        <div class="{{.Type}} {{.Orientation.String}}-{{.Capacity.Int64}}" id="{{.Type}}-{{.Number}}" name="{{.Number}}" orientation="{{.Orientation.String}}" furniture="{{.Type}}" capacity="{{.Capacity.Int64}}" style="{{if .Width.Valid}}width: {{.Width.Int64}}px; {{end}}{{if .Height.Valid}}height: {{.Height.Int64}}px; {{end}}top: {{.Y}}px; left: {{.X}}px; position: absolute;"><p>{{.Number}}</p></div>
+        <div class="{{.Type}} {{.Orientation.String}}-{{.Capacity.Int64}}{{if .Label.String}} named{{end}}" id="{{.Type}}-{{.Number}}" name="{{.Number}}" orientation="{{.Orientation.String}}" furniture="{{.Type}}" capacity="{{.Capacity.Int64}}" data-label="{{.Label.String}}" title="{{T "dz.table"}} {{.Number}}" style="{{if .Width.Valid}}width: {{.Width.Int64}}px; {{end}}{{if .Height.Valid}}height: {{.Height.Int64}}px; {{end}}top: {{.Y}}px; left: {{.X}}px; position: absolute;"><p>{{or .Label.String .Number}}</p></div>
         {{end}}
         {{range .Chairs}}
         <div class="{{.Type}}{{if eq .AdminDisabled.Int64 1}} disabled{{end}}{{if .Status.String}} st-{{.Status.String}}{{end}}" id="{{.Type}}-{{.Number}}" name="{{.Number}}" orientation="{{.Orientation.String}}" furniture="{{.Type}}" price="{{.AdminPrice.Int64}}" currency="{{.AdminCurrency.String}}" capacity="{{.Capacity.Int64}}" style="top: {{.Y}}px; left: {{.X}}px; position: absolute;"><p>{{.Number}}</p></div>
@@ -155,6 +155,10 @@
       <input class="inp" data-edit="height" type="number" min="10" title="{{T "dz.height"}}" aria-label="{{T "dz.height"}}">
     </div>
     <div class="dz-row" data-for="table">
+      <label for="dz-edit-name">{{T "dz.table_name"}}</label>
+      <input class="inp" id="dz-edit-name" data-edit="name" type="text" maxlength="40" placeholder="{{T "dz.table_name_ph"}}">
+    </div>
+    <div class="dz-row" data-for="table">
       <label for="dz-edit-seats">{{T "dz.seats_short"}}</label>
       <input class="inp" id="dz-edit-seats" data-edit="seats" type="number" min="1" max="44" title="{{T "dz.seats_at_table"}}">
     </div>
@@ -169,7 +173,7 @@
         <option value="oval-horizontal">{{T "dz.shape.oval_h"}}</option>
       </select>
     </div>
-    <p class="dz-note" data-for="table">{{T "dz.edit_seats_hint"}}</p>
+    <p class="dz-note" data-for="table">{{T "dz.table_name_hint"}} {{T "dz.edit_seats_hint"}}</p>
     <div class="dz-btns">
       <button class="btn sm" type="submit">{{T "common.change"}}</button>
       <button class="btn quiet sm" id="dz-edit-cancel" type="button">{{T "common.cancel"}}</button>

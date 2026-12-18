@@ -267,6 +267,7 @@ func buildSVGRoom(db *DB, room Room, event Event) svgRoom {
 			W:      w,
 			H:      h,
 			Shape:  shape,
+			Label:  strings.TrimSpace(t.Label.String),
 		})
 	}
 

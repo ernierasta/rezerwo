@@ -147,6 +147,29 @@ func FormatDate(lang string, unix int64) string {
 	}
 }
 
+// monthsGen - nazwy miesięcy w dopełniaczu (pl, cs: "2 lutego", "2. února")
+var monthsGen = map[string][]string{
+	"pl": {"stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"},
+	"cs": {"ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"},
+}
+
+// FormatDateLong - data z nazwą miesiąca wg zasad pisowni języka:
+// "2 lutego 2026", "2. února 2026", "2 February 2026".
+func FormatDateLong(lang string, unix int64) string {
+	if unix <= 0 {
+		return ""
+	}
+	t := time.Unix(unix, 0)
+	switch lang {
+	case "cs":
+		return fmt.Sprintf("%d. %s %d", t.Day(), monthsGen["cs"][t.Month()-1], t.Year())
+	case "en":
+		return t.Format("2 January 2006")
+	default:
+		return fmt.Sprintf("%d %s %d", t.Day(), monthsGen["pl"][t.Month()-1], t.Year())
+	}
+}
+
 // FormatDateShort - dzień i miesiąc, do podsumowań ("1.10.").
 func FormatDateShort(lang string, unix int64) string {
 	if unix <= 0 {

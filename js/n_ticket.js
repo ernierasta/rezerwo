@@ -1,8 +1,9 @@
 // n_ticket.js - edytor biletu PDF (tmpl/n_ticket.html, tickets_ui.go).
 //
 // Projekt to JSON TicketDesign (tickets.go): wysokość h, kolor accent,
-// początek nazwy plików file i elementy items [{k, on, size, stub, text,
-// mode}] w kolejności na bilecie. Edytor rysuje karty elementów w dwóch
+// początek nazwy plików file, tło bg {t, c1, c2, dir, img, fade} i elementy
+// items [{k, on, size, stub, text, mode, b, i, u, color, label, fields}]
+// w kolejności na bilecie. Edytor rysuje karty elementów w dwóch
 // kolumnach (część główna i odcinek), a po każdej zmianie prosi serwer
 // o podgląd: ten sam układ co w PDF, więc widać dokładnie gotowy bilet.
 // Kliknięcie elementu na podglądzie pokazuje jego kartę, najechanie na
@@ -115,20 +116,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function body(it) {
     var b = el('div', 'tki-b');
+    var sizeLabel = function (v) { return t('ticket.size_' + v); };
 
     if (it.k === 'qr') {
-      b.appendChild(seg(['s', 'm', 'l', 'xl'], it.size, function (v) { it.size = v; changed(); }, 'ticket.size_'));
+      b.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
       b.appendChild(el('small', '', t('ticket.qr_hint')));
       return b;
     }
-    b.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, 'ticket.size_'));
+    var row = el('div', 'tki-fmt');
+    row.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
+    row.appendChild(styleToggles(it));
+    row.appendChild(colorPick(it));
+    b.appendChild(row);
 
     switch (it.k) {
       case 'name':
+        b.appendChild(textInput(it, data.event, t('ticket.name_own')));
+        b.appendChild(el('small', '', t('ticket.name_hint', data.event)));
+        break;
       case 'org':
-        b.appendChild(textInput(it, it.k === 'name' ? data.event : data.org, t('ticket.own_text')));
+        b.appendChild(textInput(it, data.org, t('ticket.own_text')));
         break;
       case 'date':
+        b.appendChild(seg(['', 'long'], it.mode || '', function (v) { it.mode = v; changed(); }, function (v) {
+          var ex = v === 'long' ? data.date_long : data.date;
+          return t(v === 'long' ? 'ticket.date_long' : 'ticket.date_num') + (ex ? ' · ' + ex : '');
+        }));
         b.appendChild(textInput(it, t('ticket.time_ph'), t('ticket.time')));
         b.appendChild(el('small', '', data.date ? t('ticket.date_hint', data.date) : t('ticket.date_none')));
         break;
@@ -143,8 +156,14 @@ document.addEventListener('DOMContentLoaded', function () {
         b.appendChild(ta);
         break;
       case 'table':
-        b.appendChild(seg(['', 'number'], it.mode || '', function (v) { it.mode = v; changed(); }, 'ticket.table_'));
+        b.appendChild(seg(['', 'number'], it.mode || '', function (v) { it.mode = v; changed(); }, function (v) {
+          return t('ticket.table_' + (v || 'name'));
+        }));
+        b.appendChild(labelInput(it, data.table_label, t('ticket.label_table')));
         b.appendChild(el('small', '', t('ticket.table_hint')));
+        break;
+      case 'addons':
+        addonsBody(it, b);
         break;
       case 'room':
         b.appendChild(el('small', '', t('ticket.room_hint')));
@@ -153,33 +172,135 @@ document.addEventListener('DOMContentLoaded', function () {
         b.appendChild(el('small', '', t('ticket.price_hint')));
         break;
       case 'seat':
+        b.appendChild(labelInput(it, data.seat_label, t('ticket.label_seat')));
         b.appendChild(el('small', '', t('ticket.seat_hint')));
         break;
     }
     return b;
   }
 
-  function textInput(it, ph, label) {
+  // B, I, U - przełączniki kroju napisu
+  function styleToggles(it) {
+    var w = el('div', 'seg tki-st');
+    [['b', 'B', 'ticket.bold'], ['i', 'I', 'ticket.italic'], ['u', 'U', 'ticket.under']].forEach(function (d) {
+      var btn = el('button', 'st-' + d[0] + (it[d[0]] ? ' on' : ''), d[1]);
+      btn.type = 'button';
+      btn.title = t(d[2]);
+      btn.setAttribute('aria-label', t(d[2]));
+      btn.setAttribute('aria-pressed', it[d[0]] ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        it[d[0]] = !it[d[0]];
+        btn.classList.toggle('on', !!it[d[0]]);
+        btn.setAttribute('aria-pressed', it[d[0]] ? 'true' : 'false');
+        changed();
+      });
+      w.appendChild(btn);
+    });
+    return w;
+  }
+
+  // kolor napisu: domyślny (jak cały bilet) albo własny
+  function defaultColor(it) {
+    return (it.k === 'name' || it.k === 'seat') && design.accent ? design.accent : (design.ink || '#1c1c1e');
+  }
+
+  function colorPick(it) {
+    var w = el('div', 'tki-col');
+    var auto = el('button', 'tki-auto' + (it.color ? '' : ' on'), t('ticket.color_auto'));
+    auto.type = 'button';
+    auto.title = t('ticket.color_auto_hint');
+    var inp = document.createElement('input');
+    inp.type = 'color';
+    inp.className = 'tki-cp' + (it.color ? ' on' : '');
+    inp.value = it.color || defaultColor(it);
+    inp.title = t('ticket.color');
+    inp.setAttribute('aria-label', t('ticket.color'));
+    inp.addEventListener('input', function () {
+      it.color = inp.value;
+      auto.classList.remove('on');
+      inp.classList.add('on');
+      changed();
+    });
+    auto.addEventListener('click', function () {
+      it.color = '';
+      inp.value = defaultColor(it);
+      auto.classList.add('on');
+      inp.classList.remove('on');
+      changed();
+    });
+    w.appendChild(inp);
+    w.appendChild(auto);
+    return w;
+  }
+
+  // napis przed numerem miejsca / stołu: brak label = domyślny z języka
+  // imprezy, pusty = sam numer
+  function labelInput(it, def, label) {
+    var w = textInput(it, t('ticket.label_none'), label, 'label');
+    var inp = w.querySelector('input');
+    inp.value = it.label == null ? def : it.label;
+    inp.maxLength = 60;
+    w.appendChild(el('small', '', t('ticket.label_hint', def)));
+    return w;
+  }
+
+  function addonsBody(it, b) {
+    if (!data.addons.length) {
+      b.appendChild(el('small', '', t('ticket.addons_none')));
+      return;
+    }
+    b.appendChild(seg(['', 'value'], it.mode || '', function (v) { it.mode = v; changed(); }, function (v) {
+      return t(v ? 'ticket.addons_value' : 'ticket.addons_label');
+    }));
+    var box = el('div', 'tki-fields');
+    box.appendChild(el('span', 'tki-fl', t('ticket.addons_fields')));
+    var all = data.addons.map(function (f) { return f.name; });
+    var on = function (n) { return !it.fields || !it.fields.length || it.fields.indexOf(n) >= 0; };
+    data.addons.forEach(function (f) {
+      var lab = el('label', 'check');
+      var c = document.createElement('input');
+      c.type = 'checkbox';
+      c.checked = on(f.name);
+      c.addEventListener('change', function () {
+        var picked = all.filter(function (n) {
+          return n === f.name ? c.checked : on(n);
+        });
+        // wszystkie zaznaczone = puste (nowe pola też trafią na bilet)
+        it.fields = picked.length === all.length ? [] : picked;
+        if (!picked.length) it.fields = ['-'];
+        changed();
+      });
+      lab.appendChild(c);
+      lab.appendChild(el('span', '', f.label || f.name));
+      box.appendChild(lab);
+    });
+    b.appendChild(box);
+    b.appendChild(el('small', '', t('ticket.addons_hint')));
+  }
+
+  // textInput - pole tekstowe dla it[key] (domyślnie it.text)
+  function textInput(it, ph, label, key) {
+    key = key || 'text';
     var w = el('div', 'tki-f');
     var l = el('label', '', label);
     var inp = document.createElement('input');
     inp.className = 'inp';
-    inp.value = it.text || '';
+    inp.value = it[key] || '';
     inp.placeholder = ph || '';
     inp.maxLength = 300;
-    inp.id = 'tk-in-' + it.k;
+    inp.id = 'tk-in-' + it.k + '-' + key;
     l.htmlFor = inp.id;
-    inp.addEventListener('input', function () { it.text = inp.value; changed(); });
+    inp.addEventListener('input', function () { it[key] = inp.value; changed(); });
     w.appendChild(l);
     w.appendChild(inp);
     return w;
   }
 
-  function seg(values, cur, onPick, prefix) {
+  function seg(values, cur, onPick, label) {
     var s = el('div', 'seg');
     s.setAttribute('role', 'radiogroup');
     values.forEach(function (v) {
-      var b = el('button', v === cur ? 'on' : '', t(prefix + (v || 'name')));
+      var b = el('button', v === cur ? 'on' : '', label(v));
       b.type = 'button';
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', v === cur ? 'true' : 'false');
@@ -201,18 +322,125 @@ document.addEventListener('DOMContentLoaded', function () {
   var accent = document.getElementById('tk-accent');
   var file = document.getElementById('tk-file');
 
+  var accentOwn = document.getElementById('tk-accent-own');
+  var ink = document.getElementById('tk-ink');
+  var inkAuto = document.getElementById('tk-ink-auto');
+  var themes = document.getElementById('tk-themes');
+
   function syncOpts() {
     heightSeg.querySelectorAll('button').forEach(function (b) {
       b.classList.toggle('on', b.dataset.v === design.h);
     });
+    var known = false;
     accent.querySelectorAll('button').forEach(function (b) {
       var on = b.dataset.v === (design.accent || '');
+      known = known || on;
       b.classList.toggle('on', on);
       b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
+    accentOwn.value = design.accent || '#1c1c1e';
+    accentOwn.classList.toggle('on', !known);
+    ink.value = design.ink || '#1c1c1e';
+    ink.classList.toggle('on', !!design.ink);
+    inkAuto.classList.toggle('on', !design.ink);
+    var cur = currentTheme();
+    themes.querySelectorAll('.tkt').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.v === cur);
+      b.setAttribute('aria-current', b.dataset.v === cur ? 'true' : 'false');
+    });
     file.value = design.file || '';
-    file.placeholder = data.event;
+    var nm = item('name');
+    file.placeholder = nm && nm.on && nm.text ? nm.text : data.event;
+    syncBg();
   }
+
+  // --- tło ---------------------------------------------------------------------------
+
+  var bgBox = document.getElementById('tk-bg');
+  var bgType = document.getElementById('tk-bg-type');
+  var bgC1 = document.getElementById('tk-bg-c1');
+  var bgC2 = document.getElementById('tk-bg-c2');
+  var bgDir = document.getElementById('tk-bg-dir');
+  var bgFade = document.getElementById('tk-bg-fade');
+  var bgName = document.getElementById('tk-bg-name');
+  var bgThumb = document.getElementById('tk-bg-thumb');
+  var bgFile = document.getElementById('tk-bg-file');
+
+  function bg() {
+    if (!design.bg) design.bg = {};
+    return design.bg;
+  }
+
+  function syncBg() {
+    var b = bg(), ty = b.t || '';
+    bgBox.dataset.t = ty;
+    bgType.querySelectorAll('button').forEach(function (x) {
+      x.classList.toggle('on', x.dataset.v === ty);
+      x.setAttribute('aria-checked', x.dataset.v === ty ? 'true' : 'false');
+    });
+    bgDir.querySelectorAll('button').forEach(function (x) {
+      x.classList.toggle('on', x.dataset.v === (b.dir || 'h'));
+    });
+    bgC1.value = b.c1 || (ty === 'color' ? '#fdf6e3' : '#ffffff');
+    bgC2.value = b.c2 || '#dbeafe';
+    bgFade.value = b.fade || 0;
+    document.getElementById('tk-bg-fade-v').textContent = (b.fade || 0) + ' %';
+    bgName.textContent = b.img || t('ticket.bg_img_none');
+    if (b.img) {
+      bgThumb.src = data.media + b.img.split('/').map(encodeURIComponent).join('/');
+      bgThumb.hidden = false;
+    } else {
+      bgThumb.removeAttribute('src');
+      bgThumb.hidden = true;
+    }
+  }
+
+  bgType.addEventListener('click', function (e) {
+    var x = e.target.closest('button');
+    if (!x) return;
+    var b = bg();
+    b.t = x.dataset.v;
+    if (b.t === 'color' && !b.c1) b.c1 = '#fdf6e3';
+    if (b.t === 'grad') {
+      b.c1 = b.c1 || '#ffffff';
+      b.c2 = b.c2 || '#dbeafe';
+      b.dir = b.dir || 'h';
+    }
+    syncBg();
+    changed();
+  });
+  bgDir.addEventListener('click', function (e) {
+    var x = e.target.closest('button');
+    if (!x) return;
+    bg().dir = x.dataset.v;
+    syncBg();
+    changed();
+  });
+  bgC1.addEventListener('input', function () { bg().c1 = bgC1.value; changed(); });
+  bgC2.addEventListener('input', function () { bg().c2 = bgC2.value; changed(); });
+  bgFade.addEventListener('input', function () {
+    bg().fade = parseInt(bgFade.value, 10) || 0;
+    document.getElementById('tk-bg-fade-v').textContent = bg().fade + ' %';
+    changed();
+  });
+  function setBgImg(name) {
+    bg().t = 'img';
+    bg().img = name;
+    syncBg();
+    changed();
+  }
+  document.getElementById('tk-bg-up').addEventListener('click', function () { bgFile.click(); });
+  bgFile.addEventListener('change', function () {
+    var f = bgFile.files && bgFile.files[0];
+    bgFile.value = '';
+    if (!f) return;
+    bgName.textContent = t('banner.uploading');
+    RZ.uploadMedia(f).then(function (r) { setBgImg(r.name); })
+      .catch(function (err) { syncBg(); RZ.toast(err.message); });
+  });
+  document.getElementById('tk-bg-choose').addEventListener('click', function () {
+    RZ.mediaMenu(this, bg().img, function (f) { setBgImg(f.name); });
+  });
 
   heightSeg.addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -225,10 +453,59 @@ document.addEventListener('DOMContentLoaded', function () {
     var b = e.target.closest('button');
     if (!b) return;
     design.accent = b.dataset.v;
-    syncOpts();
-    changed();
+    changed(true);
   });
   file.addEventListener('input', function () { design.file = file.value; changed(); });
+
+  accentOwn.addEventListener('input', function () {
+    design.accent = accentOwn.value;
+    syncOpts();
+    changed(true);
+  });
+  ink.addEventListener('input', function () {
+    design.ink = ink.value;
+    syncOpts();
+    changed(true);
+  });
+  inkAuto.addEventListener('click', function () {
+    design.ink = '';
+    syncOpts();
+    changed(true);
+  });
+
+  // --- gotowe style (tickets_themes.go) ---------------------------------------------
+
+  function sameBg(a, b) {
+    a = a || {};
+    b = b || {};
+    return (a.t || '') === (b.t || '') && (a.c1 || '') === (b.c1 || '') &&
+      (a.c2 || '') === (b.c2 || '') && (a.dir || '') === (b.dir || '');
+  }
+
+  // currentTheme - styl, którego kolory ma projekt ("" = własne)
+  function currentTheme() {
+    for (var i = 0; i < data.themes.length; i++) {
+      var th = data.themes[i];
+      if ((design.accent || '') === th.accent && (design.ink || '') === th.ink && sameBg(design.bg, th.bg)) {
+        var own = design.items.some(function (it) { return it.color; });
+        return own ? '' : th.key;
+      }
+    }
+    return '';
+  }
+
+  themes.addEventListener('click', function (e) {
+    var b = e.target.closest('.tkt');
+    if (!b) return;
+    var th = data.themes.filter(function (x) { return x.key === b.dataset.v; })[0];
+    if (!th) return;
+    design.accent = th.accent;
+    design.ink = th.ink;
+    design.bg = clone(th.bg || {});
+    // własne kolory napisów ustępują kolorom stylu; krój zostaje
+    design.items.forEach(function (it) { it.color = ''; });
+    changed(true);
+  });
 
   document.getElementById('tk-reset').addEventListener('click', function () {
     design = clone(data['default']);

@@ -161,6 +161,19 @@
       }
       return;
     }
+    // Bilety PDF: nowy mail z biletami w załączniku (do wysłania po zapłacie)
+    var tm = e.target.closest('[data-ticket-mail]');
+    if (tm) {
+      e.preventDefault();
+      tm.disabled = true;
+      RZ.postJSON('/api/events/' + eventID + '/ticket/mail', {}).then(function (r) {
+        location.href = '/admin/mails/' + r.id + '?back=' + encodeURIComponent('/admin/events/' + eventID + '#bilety');
+      }).catch(function (err) {
+        tm.disabled = false;
+        RZ.toast(err.message);
+      });
+      return;
+    }
     if (e.target.id === 'room-clear') {
       e.preventDefault();
       var r = document.getElementById('f-rooms');

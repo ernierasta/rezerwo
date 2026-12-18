@@ -21,6 +21,18 @@
     <ul class="tkd-warn" id="tk-warn" hidden></ul>
   </div>
 
+  <!-- gotowe style w kolorach tematów stron gościa (tickets_themes.go) -->
+  <div class="tkd-themes">
+    <h5>{{T "ticket.themes"}}</h5>
+    <small>{{T "ticket.themes_hint"}}</small>
+    <div class="tkd-tl" id="tk-themes" role="list">
+      {{range .Themes}}<button type="button" role="listitem" class="tkt" data-v="{{.Key}}" style="--a:{{.Accent}};--i:{{.Ink}};--b1:{{or .Bg.C1 "#ffffff"}};--b2:{{or .Bg.C2 .Bg.C1 "#ffffff"}}">
+        <span class="tkt-card" aria-hidden="true"><i class="n"></i><i class="t"></i><i class="t s"></i><i class="q"></i></span>
+        <span class="tkt-name">{{.Name}}</span>{{if eq .Key $.EventTheme}}<small>{{T "ticket.theme_event"}}</small>{{end}}
+      </button>{{end}}
+    </div>
+  </div>
+
   <div class="tkd-parts">
     <section class="tkd-part">
       <h5>{{T "ticket.part_main"}}</h5>
@@ -44,15 +56,55 @@
     <div class="f"><label>{{T "ticket.accent"}}</label>
       <div class="tkd-sw" id="tk-accent" role="radiogroup" aria-label="{{T "ticket.accent"}}">
         {{range .Accents}}<button type="button" data-v="{{.}}" style="--sw:{{if .}}{{.}}{{else}}#1c1c1e{{end}}" title="{{if .}}{{.}}{{else}}{{T "ticket.accent_none"}}{{end}}" aria-label="{{if .}}{{.}}{{else}}{{T "ticket.accent_none"}}{{end}}"></button>{{end}}
+        <input type="color" id="tk-accent-own" title="{{T "ticket.accent_own"}}" aria-label="{{T "ticket.accent_own"}}">
       </div>
       <small>{{T "ticket.accent_hint"}}</small></div>
+    <div class="f"><label for="tk-ink">{{T "ticket.ink"}}</label>
+      <div class="tki-col"><input type="color" id="tk-ink"><button type="button" class="tki-auto" id="tk-ink-auto">{{T "ticket.accent_none"}}</button></div>
+      <small>{{T "ticket.ink_hint"}}</small></div>
     <div class="f"><label for="tk-file">{{T "ticket.file"}}</label>
       <input class="inp" id="tk-file" maxlength="200" spellcheck="false">
       <small id="tk-file-hint"></small></div>
   </div>
+  <!-- tło biletu (TicketBg, tickets_bg.go) -->
+  <div class="tkd-bg" id="tk-bg">
+    <div class="f"><label>{{T "ticket.bg"}}</label>
+      <div class="seg" id="tk-bg-type" role="radiogroup" aria-label="{{T "ticket.bg"}}">
+        <button type="button" data-v="" role="radio">{{T "ticket.bg_none"}}</button>
+        <button type="button" data-v="color" role="radio">{{T "ticket.bg_color"}}</button>
+        <button type="button" data-v="grad" role="radio">{{T "ticket.bg_grad"}}</button>
+        <button type="button" data-v="img" role="radio">{{T "ticket.bg_img"}}</button>
+      </div>
+      <small>{{T "ticket.bg_hint"}}</small>
+    </div>
+    <div class="tkd-bg-c">
+      <label class="tkd-bgc"><span>{{T "ticket.bg_c1"}}</span><input type="color" id="tk-bg-c1"></label>
+      <label class="tkd-bgc tkd-g"><span>{{T "ticket.bg_c2"}}</span><input type="color" id="tk-bg-c2"></label>
+      <div class="seg tkd-g" id="tk-bg-dir" aria-label="{{T "ticket.bg_dir"}}">
+        <button type="button" data-v="h" title="{{T "ticket.bg_dir_h"}}" aria-label="{{T "ticket.bg_dir_h"}}">→</button>
+        <button type="button" data-v="v" title="{{T "ticket.bg_dir_v"}}" aria-label="{{T "ticket.bg_dir_v"}}">↓</button>
+        <button type="button" data-v="d" title="{{T "ticket.bg_dir_d"}}" aria-label="{{T "ticket.bg_dir_d"}}">↘</button>
+      </div>
+    </div>
+    <div class="tkd-bg-i">
+      <img id="tk-bg-thumb" alt="" hidden>
+      <div>
+        <div class="bp-btns">
+          <button type="button" class="btn quiet sm" id="tk-bg-up">{{T "banner.upload"}}</button>
+          <button type="button" class="btn quiet sm" id="tk-bg-choose">{{T "banner.choose"}}</button>
+        </div>
+        <small id="tk-bg-name"></small>
+        <label class="tkd-fade"><span>{{T "ticket.bg_fade"}}</span>
+          <input type="range" id="tk-bg-fade" min="0" max="90" step="5"><output id="tk-bg-fade-v"></output></label>
+        <small>{{T "ticket.bg_img_hint"}}</small>
+      </div>
+      <input type="file" id="tk-bg-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    </div>
+  </div>
+
   <p class="tkd-reset"><button type="button" class="link" id="tk-reset">{{T "ticket.reset"}}</button></p>
 
-  <script type="application/json" id="tk-data">{"design": {{.Design}}, "default": {{.Default}}, "event": {{.Name}}, "org": {{.OrgName}}, "date": {{.EventDate}}}</script>
+  <script type="application/json" id="tk-data">{"design": {{.Design}}, "default": {{.Default}}, "event": {{.Name}}, "org": {{.OrgName}}, "date": {{.EventDate}}, "date_long": {{.DateLong}}, "seat_label": {{.SeatLabel}}, "table_label": {{.TableLabel}}, "addons": {{.Addons}}, "media": {{.MediaBase}}, "themes": {{.Themes}}}</script>
 </div>
 {{end}}
 {{define "scripts"}}

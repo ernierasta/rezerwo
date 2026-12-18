@@ -223,7 +223,7 @@ func TestOrderTicketsPDF(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	seats := ticketSeats(db, event, []int{9}, []int64{roomID}, nil, []int{250})
+	seats := ticketSeats(db, event, []int{9}, []int64{roomID}, nil, []int{250}, nil)
 	if len(seats) != 1 || seats[0].TableNo != 4 || seats[0].Table != "Rzym" || seats[0].Room != "Sala" || seats[0].Price != 250 {
 		t.Fatalf("seats: %+v", seats)
 	}

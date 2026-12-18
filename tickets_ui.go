@@ -13,9 +13,12 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/gorilla/sessions"
 )
@@ -46,9 +49,10 @@ func roomSeatTables(db *DB, room Room, event Event) (map[int64]seatTable, []int6
 	return out, nums
 }
 
-// ticketSeats - miejsca zamówienia z salą i stołem. Sala po ID (roomIDs),
-// a bez niego po nazwie spośród sal imprezy.
-func ticketSeats(db *DB, event Event, nums []int, roomIDs []int64, roomNames []string, prices []int) []TicketSeat {
+// ticketSeats - miejsca zamówienia z salą, stołem i dodatkami. Sala po ID
+// (roomIDs), a bez niego po nazwie spośród sal imprezy. orders - zamówienie
+// każdego miejsca (dodatki na bilecie).
+func ticketSeats(db *DB, event Event, nums []int, roomIDs []int64, roomNames []string, prices []int, orders []int64) []TicketSeat {
 	var rooms []Room
 	if db != nil && event.ID != 0 {
 		var err error
@@ -98,6 +102,126 @@ func ticketSeats(db *DB, event Event, nums []int, roomIDs []int64, roomNames []s
 			}
 		}
 		out = append(out, s)
+	}
+	if db != nil && len(orders) == len(out) {
+		addTicketAddons(db, event, out, orders)
+	}
+	return out
+}
+
+// addTicketAddons dopisuje miejscom odpowiedzi z dodatków ich zamówień (bez
+// pól z ceną). Pole "dla każdego miejsca" (Kolacja 1, Kolacja 2, ...) daje
+// k-temu miejscu zamówienia jego k-tą odpowiedź, pozostałe pola trafiają na
+// każdy bilet zamówienia.
+func addTicketAddons(db *DB, event Event, seats []TicketSeat, orders []int64) {
+	fields := EventAddonFields(db, event)
+	pos := map[string]int{}
+	for i, f := range fields {
+		pos[f.Name] = i
+	}
+	type answers struct {
+		lines []TicketAddon       // pola wspólne, w kolejności definicji
+		per   map[string][]string // pole dla każdego miejsca: odpowiedzi po powtórzeniu
+	}
+	cache := map[int64]*answers{}
+	load := func(id int64) *answers {
+		if a, ok := cache[id]; ok {
+			return a
+		}
+		a := &answers{per: map[string][]string{}}
+		cache[id] = a
+		rows, err := db.AddonAnswersByOrder(id)
+		if err != nil {
+			log.Printf("addTicketAddons: order %d: %v", id, err)
+			return a
+		}
+		vals := map[string][]string{}
+		var order []AddonField
+		for _, r := range rows {
+			v := strings.TrimSpace(r.Value)
+			if v == "" {
+				continue
+			}
+			f := AddonField{Name: r.Name, Label: plainLabel(r.Display)}
+			if i, ok := pos[r.Name]; ok {
+				f = fields[i]
+			}
+			if f.IsPriced() {
+				continue
+			}
+			if _, seen := vals[f.Name]; !seen {
+				order = append(order, f)
+			}
+			if f.PerSeat {
+				for int64(len(a.per[f.Name])) < r.Repeat {
+					a.per[f.Name] = append(a.per[f.Name], "")
+				}
+				if r.Repeat > 0 {
+					a.per[f.Name][r.Repeat-1] = v
+				}
+				vals[f.Name] = append(vals[f.Name], v)
+				continue
+			}
+			vals[f.Name] = append(vals[f.Name], v)
+		}
+		rank := func(n string) int {
+			if i, ok := pos[n]; ok {
+				return i
+			}
+			return len(fields)
+		}
+		sort.SliceStable(order, func(x, y int) bool { return rank(order[x].Name) < rank(order[y].Name) })
+		for _, f := range order {
+			a.lines = append(a.lines, TicketAddon{Name: f.Name, Label: f.Label, Value: strings.Join(vals[f.Name], ", ")})
+		}
+		return a
+	}
+	nth := map[int64]int{}
+	for i := range seats {
+		id := orders[i]
+		if id == 0 {
+			continue
+		}
+		k := nth[id]
+		nth[id]++
+		a := load(id)
+		for _, l := range a.lines {
+			if vs, per := a.per[l.Name]; per {
+				if k >= len(vs) || vs[k] == "" {
+					continue
+				}
+				l.Value = vs[k]
+			}
+			seats[i].Addons = append(seats[i].Addons, l)
+		}
+	}
+}
+
+// ticketAddonFields - pola dodatków imprezy, które mogą trafić na bilet
+// (bez pól z ceną)
+func ticketAddonFields(db *DB, event Event) []AddonField {
+	var out []AddonField
+	for _, f := range EventAddonFields(db, event) {
+		if !f.IsPriced() {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// sampleAddons - przykładowe odpowiedzi do podglądu: pierwsza opcja listy,
+// podpowiedź pola albo wielokropek
+func sampleAddons(db *DB, event Event) []TicketAddon {
+	var out []TicketAddon
+	for _, f := range ticketAddonFields(db, event) {
+		v := "…"
+		switch {
+		case f.IsChoice() && len(f.Options) > 0:
+			v = f.Options[0].Label
+		case f.Placeholder != "":
+			v = f.Placeholder
+		}
+		out = append(out, TicketAddon{Name: f.Name, Label: f.Label, Value: v})
 	}
 	return out
 }
@@ -151,8 +275,10 @@ func newTicketJob(user User, event Event, d TicketDesign, seats []TicketSeat) *T
 		Lang:     lang,
 		Event:    event.Name,
 		Date:     FormatDate(lang, event.Date),
+		DateLong: FormatDateLong(lang, event.Date),
 		Org:      user.Organization.String,
 		Currency: event.DefaultCurrency,
+		MediaDir: filepath.Join(MEDIAROOT, user.URL),
 		Seats:    seats,
 	}
 }
@@ -160,6 +286,15 @@ func newTicketJob(user User, event Event, d TicketDesign, seats []TicketSeat) *T
 // sampleTicketSeats - n przykładowych miejsc imprezy do podglądu; najpierw
 // krzesła przy stołach z nazwą, potem przy stołach, potem pozostałe
 func sampleTicketSeats(db *DB, event Event, n int) []TicketSeat {
+	seats := sampleTicketSeatsNoAddons(db, event, n)
+	addons := sampleAddons(db, event)
+	for i := range seats {
+		seats[i].Addons = addons
+	}
+	return seats
+}
+
+func sampleTicketSeatsNoAddons(db *DB, event Event, n int) []TicketSeat {
 	rooms, err := db.EventGetRooms(event.ID)
 	if err != nil || len(rooms) == 0 {
 		var out []TicketSeat
@@ -199,20 +334,34 @@ func sampleTicketSeats(db *DB, event Event, n int) []TicketSeat {
 
 type nTicketVars struct {
 	NPage
-	ID        int64
-	Name      string
-	Design    template.JS
-	Default   template.JS
-	Saved     bool
-	Accents   []string
-	OrgName   string
-	BackURL   string
-	MailPDF   bool
-	HasMail   bool
-	MailID    int64
-	EventLang string
-	EventDate string
-	SVG       template.HTML
+	ID         int64
+	Name       string
+	Design     template.JS
+	Default    template.JS
+	Saved      bool
+	Accents    []string
+	OrgName    string
+	BackURL    string
+	MailPDF    bool
+	HasMail    bool
+	MailID     int64
+	EventLang  string
+	EventDate  string
+	DateLong   string
+	SeatLabel  string
+	TableLabel string
+	Addons     []nTicketAddonField
+	SVG        template.HTML
+	MediaBase  string
+	Themes     []TicketTheme
+	// EventTheme - temat strony gościa imprezy (styl biletu w tych kolorach
+	// jest oznaczony)
+	EventTheme string
+}
+
+type nTicketAddonField struct {
+	Name  string `json:"name"`
+	Label string `json:"label"`
 }
 
 // TicketPage - /admin/events/{id}/ticket: projekt biletu PDF
@@ -244,20 +393,30 @@ func TicketPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r 
 				UpLabel: event.Name,
 				NoOrg:   noOrg(r),
 			},
-			ID:        event.ID,
-			Name:      event.Name,
-			Design:    template.JS(dj),
-			Default:   template.JS(defj),
-			Saved:     saved,
-			Accents:   TicketAccents,
-			OrgName:   user.Organization.String,
-			BackURL:   fmt.Sprintf("/admin/events/%d#bilety", event.ID),
-			MailPDF:   attached,
-			HasMail:   event.ThankYouNotificationsID.Int64 > 0,
-			MailID:    event.ThankYouNotificationsID.Int64,
-			EventLang: KnownLang(event.Language.String),
-			EventDate: FormatDate(KnownLang(event.Language.String), event.Date),
-			SVG:       template.HTML(svg),
+			ID:         event.ID,
+			Name:       event.Name,
+			Design:     template.JS(dj),
+			Default:    template.JS(defj),
+			Saved:      saved,
+			Accents:    TicketAccents,
+			OrgName:    user.Organization.String,
+			BackURL:    fmt.Sprintf("/admin/events/%d#bilety", event.ID),
+			MailPDF:    attached,
+			HasMail:    event.ThankYouNotificationsID.Int64 > 0,
+			MailID:     event.ThankYouNotificationsID.Int64,
+			EventLang:  KnownLang(event.Language.String),
+			EventDate:  FormatDate(KnownLang(event.Language.String), event.Date),
+			DateLong:   FormatDateLong(KnownLang(event.Language.String), event.Date),
+			SeatLabel:  T(KnownLang(event.Language.String), "pdf.seat_label"),
+			TableLabel: T(KnownLang(event.Language.String), "pdf.table_label"),
+			Addons:     []nTicketAddonField{},
+			SVG:        template.HTML(svg),
+			MediaBase:  "/" + MEDIAROOT + "/" + user.URL + "/",
+			Themes:     TicketThemes(lang),
+			EventTheme: ThemeKey(event.Theme.String),
+		}
+		for _, f := range ticketAddonFields(db, event) {
+			v.Addons = append(v.Addons, nTicketAddonField{f.Name, plainLabel(f.Label)})
 		}
 		nRender(w, r, lang, v, "tmpl/n_ticket.html")
 	}
@@ -370,4 +529,46 @@ func TicketSampleAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWrite
 		w.Header().Set("Content-Disposition", "inline; filename*=UTF-8''"+url.PathEscape(sheet))
 		w.Write(b)
 	}
+}
+
+// TicketMailAPI - POST /api/events/{id}/ticket/mail: nowy mail z biletami
+// PDF w załączniku ({{.PDF ""}}) z szablonu "bilety po zapłacie" w języku
+// imprezy; panel otwiera go w edytorze. Bilety często idą dopiero po
+// wpłacie, więc to osobny mail, wysyłany z tabeli rezerwacji.
+func TicketMailAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user, event, ok := adminEvent(w, r, db, cs)
+		if !ok {
+			return
+		}
+		lang := KnownLang(event.Language.String)
+		mail := Notification{
+			Name:        T(PanelLang(r), "ticket.mail_name", event.Name),
+			Type:        "email",
+			RelatedTo:   "events",
+			CreatedDate: time.Now().Unix(),
+			UserID:      user.ID,
+		}
+		subject, text := ticketMailDraft(lang)
+		mail.Title = ToNS(subject)
+		mail.Text = fillOnlyAccount(db, user, text)
+		id, err := db.NotificationAdd(&mail)
+		if err != nil {
+			log.Printf("TicketMailAPI: %v", err)
+			jsonMsg(w, http.StatusInternalServerError, map[string]string{"msg": err.Error()})
+			return
+		}
+		jsonMsg(w, http.StatusOK, map[string]interface{}{"msg": "created", "id": id})
+	}
+}
+
+// ticketMailDraft - temat i treść maila z biletami: szablon imprezy, który
+// dołącza bilety (mailtemplates/<lang>/20-*), a bez niego krótki tekst
+func ticketMailDraft(lang string) (string, string) {
+	for _, t := range loadMailTemplates(lang) {
+		if t.RelatedTo == "events" && pdfAction.MatchString(t.Text) {
+			return t.Subject, t.Text
+		}
+	}
+	return "{{.EventName}}", "<p>{{.Name}} {{.Surname}}: {{.Sits}}</p>{{.PDF \"\"}}"
 }

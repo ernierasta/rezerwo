@@ -20,10 +20,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"log"
 	"math"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -60,7 +63,7 @@ const (
 )
 
 // ticketKeys - wszystkie elementy biletu; kolejność = domyślna kolejność
-var ticketKeys = []string{"name", "date", "text", "org", "seat", "table", "room", "price", "qr"}
+var ticketKeys = []string{"name", "date", "text", "org", "seat", "table", "room", "price", "addons", "qr"}
 
 // ticketHeights - wysokość biletu: 6, 5 albo 4 bilety na stronie A4
 var ticketHeights = map[string]float64{"s": 45, "m": 55, "l": 68}
@@ -69,9 +72,9 @@ var ticketHeights = map[string]float64{"s": 45, "m": 55, "l": 68}
 var ticketScale = map[string]float64{"s": 0.8, "m": 1, "l": 1.25, "xl": 1.6}
 
 // ticketBase - czcionka elementu (pt) przy wielkości "m"
-var ticketBase = map[string]float64{"name": 15, "date": 11, "text": 9.5, "org": 8.5, "seat": 22, "table": 12, "room": 9.5, "price": 11}
+var ticketBase = map[string]float64{"name": 15, "date": 11, "text": 9.5, "org": 8.5, "seat": 22, "table": 12, "room": 9.5, "price": 11, "addons": 9}
 
-// ticketBold - elementy pisane pogrubioną czcionką
+// ticketBold - elementy domyślnie pisane pogrubioną czcionką
 var ticketBold = map[string]bool{"name": true, "seat": true, "table": true}
 
 // ticketQRSize - bok kodu QR (mm)
@@ -91,16 +94,46 @@ type TicketItem struct {
 	// Text - name/org: własny napis zamiast nazwy imprezy/organizacji;
 	// date: godzina; text: treść
 	Text string `json:"text,omitempty"`
-	// Mode - table: "name" (nazwa stołu, bez niej numer) albo "number"
+	// Mode - table: "" (nazwa stołu, bez niej numer) albo "number";
+	// date: "" (2.2.2026) albo "long" (2 lutego 2026); addons: ""
+	// ("Kolacja: ryba") albo "value" (same odpowiedzi)
 	Mode string `json:"mode,omitempty"`
+	// Bold - pogrubienie (nil w starych projektach = jak ticketBold),
+	// Italic, Under - kursywa i podkreślenie
+	Bold   *bool `json:"b,omitempty"`
+	Italic bool  `json:"i,omitempty"`
+	Under  bool  `json:"u,omitempty"`
+	// Color - kolor napisu; "" = domyślny (akcent dla nazwy i miejsca)
+	Color string `json:"color,omitempty"`
+	// Label - seat/table: napis przed numerem ("Miejsce", "Stół"); nil =
+	// domyślny w języku imprezy, "" = bez napisu
+	Label *string `json:"label,omitempty"`
+	// Fields - addons: nazwy pól dodatków na bilecie; puste = wszystkie
+	Fields []string `json:"fields,omitempty"`
+}
+
+// TicketBg - tło biletu
+type TicketBg struct {
+	Type string `json:"t,omitempty"`   // "" (białe), color, grad, img
+	C1   string `json:"c1,omitempty"`  // kolor / początek gradientu
+	C2   string `json:"c2,omitempty"`  // koniec gradientu
+	Dir  string `json:"dir,omitempty"` // gradient: h (w prawo), v (w dół), d (po skosie)
+	// Img - obrazek z katalogu organizacji (media/<org>/, banner.go),
+	// przycięty do biletu; Fade - rozjaśnienie obrazka w % (0-90)
+	Img  string `json:"img,omitempty"`
+	Fade int    `json:"fade,omitempty"`
 }
 
 // TicketDesign - projekt biletu imprezy (events.ticket)
 type TicketDesign struct {
-	Height string       `json:"h"`
-	Accent string       `json:"accent"`
-	File   string       `json:"file"` // początek nazwy plików; "" = nazwa imprezy
-	Items  []TicketItem `json:"items"`
+	Height string `json:"h"`
+	Accent string `json:"accent"`
+	File   string `json:"file"` // początek nazwy plików; "" = nazwa imprezy
+	// Ink - kolor napisów bez własnego koloru ("" = czarny), np. jasny na
+	// ciemnym tle (style biletu, tickets_themes.go)
+	Ink   string       `json:"ink,omitempty"`
+	Bg    TicketBg     `json:"bg"`
+	Items []TicketItem `json:"items"`
 }
 
 // Item - element o kluczu k (zawsze jest po Normalize)
@@ -125,6 +158,10 @@ func (d *TicketDesign) Normalize() {
 	if !hexColor.MatchString(d.Accent) {
 		d.Accent = ""
 	}
+	d.Ink = strings.ToLower(strings.TrimSpace(d.Ink))
+	if !hexColor.MatchString(d.Ink) {
+		d.Ink = ""
+	}
 	d.File = strings.TrimSpace(d.File)
 	if utf8.RuneCountInString(d.File) > 200 {
 		d.File = string([]rune(d.File)[:200])
@@ -139,8 +176,44 @@ func (d *TicketDesign) Normalize() {
 		if _, ok := ticketScale[it.Size]; !ok {
 			it.Size = "m"
 		}
-		if it.Key != "table" || it.Mode != "number" {
+		switch {
+		case it.Key == "table" && it.Mode == "number",
+			it.Key == "date" && it.Mode == "long",
+			it.Key == "addons" && it.Mode == "value":
+		default:
 			it.Mode = ""
+		}
+		if it.Bold == nil {
+			b := ticketBold[it.Key]
+			it.Bold = &b
+		}
+		it.Color = strings.ToLower(strings.TrimSpace(it.Color))
+		if !hexColor.MatchString(it.Color) {
+			it.Color = ""
+		}
+		if it.Key == "qr" {
+			f := false
+			it.Bold, it.Italic, it.Under, it.Color = &f, false, false, ""
+		}
+		if it.Label != nil && (it.Key == "seat" || it.Key == "table") {
+			l := strings.TrimSpace(strings.ReplaceAll(*it.Label, "\n", " "))
+			if utf8.RuneCountInString(l) > 60 {
+				l = string([]rune(l)[:60])
+			}
+			it.Label = &l
+		} else {
+			it.Label = nil
+		}
+		if it.Key == "addons" {
+			var fs []string
+			for _, f := range it.Fields {
+				if f = strings.TrimSpace(f); f != "" && len(f) <= 200 && len(fs) < 100 {
+					fs = append(fs, f)
+				}
+			}
+			it.Fields = fs
+		} else {
+			it.Fields = nil
 		}
 		switch it.Key {
 		case "name", "org", "date":
@@ -157,10 +230,51 @@ func (d *TicketDesign) Normalize() {
 	}
 	for _, k := range ticketKeys {
 		if !seen[k] {
-			items = append(items, TicketItem{Key: k, Size: "m"})
+			b := ticketBold[k]
+			items = append(items, TicketItem{Key: k, Size: "m", Bold: &b})
 		}
 	}
 	d.Items = items
+	d.Bg.Normalize()
+}
+
+// Normalize - znany rodzaj tła i poprawne kolory; obrazek tylko jako
+// ścieżka wewnątrz katalogu organizacji
+func (b *TicketBg) Normalize() {
+	color := func(c, def string) string {
+		c = strings.ToLower(strings.TrimSpace(c))
+		if !hexColor.MatchString(c) {
+			return def
+		}
+		return c
+	}
+	switch b.Type {
+	case "color":
+		*b = TicketBg{Type: "color", C1: color(b.C1, "#fdf6e3")}
+	case "grad":
+		dir := b.Dir
+		if dir != "v" && dir != "d" {
+			dir = "h"
+		}
+		*b = TicketBg{Type: "grad", C1: color(b.C1, "#ffffff"), C2: color(b.C2, "#dbeafe"), Dir: dir}
+	case "img":
+		f := path.Clean("/" + strings.ReplaceAll(b.Img, "\\", "/"))
+		f = strings.TrimPrefix(f, "/")
+		fade := b.Fade
+		if fade < 0 {
+			fade = 0
+		}
+		if fade > 90 {
+			fade = 90
+		}
+		if f == "" || !bannerExts[strings.ToLower(path.Ext(f))] {
+			*b = TicketBg{}
+			return
+		}
+		*b = TicketBg{Type: "img", Img: f, Fade: fade}
+	default:
+		*b = TicketBg{}
+	}
 }
 
 func validTicketKey(k string) bool {
@@ -196,6 +310,7 @@ func DefaultTicketDesign(info string, multiRoom bool) TicketDesign {
 		{Key: "table", On: true, Size: "m", Stub: true},
 		{Key: "room", On: multiRoom, Size: "m", Stub: true},
 		{Key: "price", On: false, Size: "m", Stub: true},
+		{Key: "addons", On: false, Size: "m"},
 		{Key: "qr", On: true, Size: "m", Stub: true},
 	}}
 	d.Normalize()
@@ -225,6 +340,14 @@ type TicketSeat struct {
 	Table    string // nazwa stołu (furnitures.label), "" = bez nazwy
 	Price    int64
 	HasPrice bool
+	// Addons - odpowiedzi z dodatków zamówienia, które dotyczą tego
+	// miejsca: pola "dla każdego miejsca" tylko jego powtórzenie
+	Addons []TicketAddon
+}
+
+// TicketAddon - odpowiedź na pole dodatków (Name - nazwa pola w definicji)
+type TicketAddon struct {
+	Name, Label, Value string
 }
 
 // TicketJob - bilety jednego zamówienia
@@ -232,10 +355,28 @@ type TicketJob struct {
 	Design   TicketDesign
 	Lang     string // język imprezy
 	Event    string // nazwa imprezy
-	Date     string // sformatowana data imprezy
+	Date     string // sformatowana data imprezy (2.2.2026)
+	DateLong string // data słownie (2 lutego 2026)
 	Org      string
 	Currency string
+	// MediaDir - katalog organizacji z obrazkami (tło biletu)
+	MediaDir string
 	Seats    []TicketSeat
+}
+
+// label - napis przed numerem miejsca/stołu: własny albo domyślny
+func (j *TicketJob) label(it TicketItem, def string) string {
+	if it.Label != nil {
+		return *it.Label
+	}
+	return T(j.Lang, def)
+}
+
+func withLabel(label, v string) string {
+	if label == "" {
+		return v
+	}
+	return label + " " + v
 }
 
 // itemText - napis elementu na bilecie miejsca s ("" = element pomijany)
@@ -247,10 +388,14 @@ func (j *TicketJob) itemText(it TicketItem, s TicketSeat) string {
 		}
 		return j.Event
 	case "date":
-		if j.Date != "" && it.Text != "" {
-			return j.Date + ", " + it.Text
+		date := j.Date
+		if it.Mode == "long" && j.DateLong != "" {
+			date = j.DateLong
 		}
-		return j.Date + it.Text
+		if date != "" && it.Text != "" {
+			return date + ", " + it.Text
+		}
+		return date + it.Text
 	case "text":
 		return it.Text
 	case "org":
@@ -259,15 +404,28 @@ func (j *TicketJob) itemText(it TicketItem, s TicketSeat) string {
 		}
 		return j.Org
 	case "seat":
-		return T(j.Lang, "pdf.seat", s.Number)
+		return withLabel(j.label(it, "pdf.seat_label"), strconv.Itoa(s.Number))
 	case "table":
 		if s.TableNo == 0 {
 			return ""
 		}
 		if it.Mode == "number" || s.Table == "" {
-			return T(j.Lang, "pdf.table", strconv.FormatInt(s.TableNo, 10))
+			return withLabel(j.label(it, "pdf.table_label"), strconv.FormatInt(s.TableNo, 10))
 		}
-		return T(j.Lang, "pdf.table", s.Table)
+		return withLabel(j.label(it, "pdf.table_label"), s.Table)
+	case "addons":
+		var lines []string
+		for _, a := range s.Addons {
+			if len(it.Fields) > 0 && !slices.Contains(it.Fields, a.Name) {
+				continue
+			}
+			if it.Mode == "value" || a.Label == "" {
+				lines = append(lines, a.Value)
+			} else {
+				lines = append(lines, a.Label+": "+a.Value)
+			}
+		}
+		return strings.Join(lines, "\n")
 	case "room":
 		return s.Room
 	case "price":
@@ -310,6 +468,9 @@ func ticketFileName(s string, max int) (name string, cut bool) {
 // trafia do nazwy, gdy jest na bilecie. cut - początek nazwy skrócony.
 func (j *TicketJob) TicketFiles() (sheet string, one []string, cut bool) {
 	src := j.Design.File
+	if n := j.Design.Item("name"); src == "" && n != nil && n.On && n.Text != "" {
+		src = n.Text // własna nazwa imprezy na bilecie
+	}
 	if src == "" {
 		src = j.Event
 	}
@@ -341,48 +502,74 @@ func (j *TicketJob) TicketFiles() (sheet string, one []string, cut bool) {
 
 // --- czcionki i pomiar ------------------------------------------------------------
 
+// ticketFonts - Regular i Bold są konieczne; Italic i BoldItalic, gdy ich
+// nie ma w media/fonts, zastępuje krój prosty (kursywa wtedy nie działa)
 var ticketFonts struct {
-	once          sync.Once
-	regular, bold []byte
-	err           error
+	once                         sync.Once
+	regular, bold, ital, boldIta []byte
+	err                          error
 }
 
-func loadTicketFonts() ([]byte, []byte, error) {
+func loadTicketFonts() error {
 	ticketFonts.once.Do(func() {
-		ticketFonts.regular, ticketFonts.err = os.ReadFile(filepath.Join(FontsDir, "NotoSans-Regular.ttf"))
-		if ticketFonts.err == nil {
-			ticketFonts.bold, ticketFonts.err = os.ReadFile(filepath.Join(FontsDir, "NotoSans-Bold.ttf"))
+		read := func(name string) []byte {
+			b, err := os.ReadFile(filepath.Join(FontsDir, name))
+			if err != nil && ticketFonts.err == nil {
+				ticketFonts.err = err
+			}
+			return b
+		}
+		ticketFonts.regular = read("NotoSans-Regular.ttf")
+		ticketFonts.bold = read("NotoSans-Bold.ttf")
+		if b, err := os.ReadFile(filepath.Join(FontsDir, "NotoSans-Italic.ttf")); err == nil {
+			ticketFonts.ital = b
+		} else {
+			ticketFonts.ital = ticketFonts.regular
+		}
+		if b, err := os.ReadFile(filepath.Join(FontsDir, "NotoSans-BoldItalic.ttf")); err == nil {
+			ticketFonts.boldIta = b
+		} else {
+			ticketFonts.boldIta = ticketFonts.bold
 		}
 	})
-	return ticketFonts.regular, ticketFonts.bold, ticketFonts.err
+	return ticketFonts.err
 }
 
 // newTicketPDF - dokument PDF z czcionkami biletu
 func newTicketPDF(page gopdf.Rect) (*gopdf.GoPdf, error) {
-	reg, bold, err := loadTicketFonts()
-	if err != nil {
+	if err := loadTicketFonts(); err != nil {
 		return nil, fmt.Errorf("ticket fonts: %v", err)
 	}
 	pdf := &gopdf.GoPdf{}
 	pdf.Start(gopdf.Config{PageSize: page, Unit: gopdf.UnitMM})
-	if err := pdf.AddTTFFontData("Noto", reg); err != nil {
-		return nil, err
-	}
-	if err := pdf.AddTTFFontData("Noto-Bold", bold); err != nil {
-		return nil, err
+	for name, b := range map[string][]byte{
+		"Noto": ticketFonts.regular, "Noto-Bold": ticketFonts.bold,
+		"Noto-Italic": ticketFonts.ital, "Noto-BoldItalic": ticketFonts.boldIta,
+	} {
+		if err := pdf.AddTTFFontData(name, b); err != nil {
+			return nil, err
+		}
 	}
 	return pdf, nil
 }
 
-func ticketFont(bold bool) string {
-	if bold {
+// tkStyle - krój napisu
+type tkStyle struct{ Bold, Italic bool }
+
+func ticketFont(st tkStyle) string {
+	switch {
+	case st.Bold && st.Italic:
+		return "Noto-BoldItalic"
+	case st.Bold:
 		return "Noto-Bold"
+	case st.Italic:
+		return "Noto-Italic"
 	}
 	return "Noto"
 }
 
 // textWidth - szerokość napisu w mm
-func textWidth(pdf *gopdf.GoPdf, s string, bold bool, size float64) float64 {
+func textWidth(pdf *gopdf.GoPdf, s string, bold tkStyle, size float64) float64 {
 	if err := pdf.SetFont(ticketFont(bold), "", size); err != nil {
 		return 0
 	}
@@ -395,7 +582,7 @@ func textWidth(pdf *gopdf.GoPdf, s string, bold bool, size float64) float64 {
 
 // wrapText łamie napis na wiersze najwyżej maxW mm (po słowach, za długie
 // słowo po znakach; "\n" zaczyna nowy wiersz)
-func wrapText(pdf *gopdf.GoPdf, s string, bold bool, size, maxW float64) []string {
+func wrapText(pdf *gopdf.GoPdf, s string, bold tkStyle, size, maxW float64) []string {
 	var out []string
 	for _, para := range strings.Split(s, "\n") {
 		line := ""
@@ -440,7 +627,8 @@ func wrapText(pdf *gopdf.GoPdf, s string, bold bool, size, maxW float64) []strin
 type tkLine struct {
 	X, Base, W float64 // X - lewy brzeg, Base - linia bazowa (mm)
 	Text       string
-	Bold       bool
+	Style      tkStyle
+	Under      bool
 	Size       float64 // pt
 	Color      string
 }
@@ -456,7 +644,12 @@ type tkLayout struct {
 	W, H   float64
 	StubX  float64 // 0 = bez odcinka
 	Accent string
-	Blocks []tkBlock
+	// BgColor - jednolite tło; BgImg - tło jako obrazek (gradient albo
+	// zdjęcie, PNG/JPEG na całym bilecie)
+	BgColor string
+	BgImg   []byte
+	BgMime  string
+	Blocks  []tkBlock
 	// Cut - elementy, które się nie zmieściły w całości
 	Cut []string
 }
@@ -465,9 +658,22 @@ type tkLayout struct {
 func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 	d := j.Design
 	L := tkLayout{W: ticketW, H: ticketHeights[d.Height], Accent: d.Accent}
+	switch d.Bg.Type {
+	case "color":
+		L.BgColor = d.Bg.C1
+	case "grad", "img":
+		var err error
+		if L.BgImg, L.BgMime, err = ticketBgImage(d.Bg, j.MediaDir, L.W, L.H); err != nil {
+			log.Printf("ticket background: %v", err)
+		}
+	}
+	ink := d.Ink
+	if ink == "" {
+		ink = ticketInk
+	}
 	color := d.Accent
 	if color == "" {
-		color = ticketInk
+		color = ink
 	}
 
 	hasStub := false
@@ -513,20 +719,23 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 				continue
 			}
 			size := ticketBase[it.Key] * ticketScale[it.Size]
-			bold := ticketBold[it.Key]
+			bold := tkStyle{Bold: it.Bold != nil && *it.Bold, Italic: it.Italic}
 			// numer miejsca i stół w jednym wierszu: za szerokie się zmniejszają
 			if it.Key == "seat" || it.Key == "table" {
 				if w := textWidth(pdf, text, bold, size); w > maxW {
 					size = math.Max(size*0.6, size*maxW/w*0.98)
 				}
 			}
-			c := ticketInk
+			c := ink
 			if it.Key == "name" || it.Key == "seat" {
 				c = color
 			}
+			if it.Color != "" {
+				c = it.Color
+			}
 			b := tkBlock{Key: it.Key}
 			for _, ln := range wrapText(pdf, text, bold, size, maxW) {
-				b.Lines = append(b.Lines, tkLine{Text: ln, Bold: bold, Size: size, Color: c, W: textWidth(pdf, ln, bold, size)})
+				b.Lines = append(b.Lines, tkLine{Text: ln, Style: bold, Under: it.Under, Size: size, Color: c, W: textWidth(pdf, ln, bold, size)})
 			}
 			b.H = float64(len(b.Lines)) * size * ptMM * lineH
 			blocks = append(blocks, b)
@@ -584,11 +793,11 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 				// ostatni zmieszczony wiersz kończy się wielokropkiem
 				last := &kept[len(kept)-1]
 				rs := []rune(strings.TrimRight(last.Text, " "))
-				for len(rs) > 0 && textWidth(pdf, string(rs)+"…", last.Bold, last.Size) > maxW {
+				for len(rs) > 0 && textWidth(pdf, string(rs)+"…", last.Style, last.Size) > maxW {
 					rs = rs[:len(rs)-1]
 				}
 				last.Text = string(rs) + "…"
-				last.W = textWidth(pdf, last.Text, last.Bold, last.Size)
+				last.W = textWidth(pdf, last.Text, last.Style, last.Size)
 			}
 			if len(kept) == 0 {
 				continue
@@ -619,6 +828,12 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 
 // --- PDF --------------------------------------------------------------------------------
 
+// underline - górna krawędź i grubość podkreślenia wiersza (mm)
+func underline(ln tkLine) (y, h float64) {
+	mm := ln.Size * ptMM
+	return ln.Base + mm*0.1, math.Max(0.15, mm*0.055)
+}
+
 func rgbOf(hex string) (uint8, uint8, uint8) {
 	if !hexColor.MatchString(hex) {
 		hex = ticketInk
@@ -647,6 +862,19 @@ func (bufCloser) Close() error { return nil }
 
 // drawTicketPDF rysuje bilet L w punkcie ox, oy strony
 func drawTicketPDF(pdf *gopdf.GoPdf, L tkLayout, ox, oy float64) error {
+	if L.BgColor != "" {
+		pdf.SetFillColor(rgbOf(L.BgColor))
+		pdf.RectFromUpperLeftWithStyle(ox, oy, L.W, L.H, "F")
+	}
+	if len(L.BgImg) > 0 {
+		img, err := gopdf.ImageHolderByBytes(L.BgImg)
+		if err != nil {
+			return err
+		}
+		if err := pdf.ImageByHolder(img, ox, oy, &gopdf.Rect{W: L.W, H: L.H}); err != nil {
+			return err
+		}
+	}
 	if L.Accent != "" {
 		pdf.SetFillColor(rgbOf(L.Accent))
 		pdf.RectFromUpperLeftWithStyle(ox, oy, ticketBarW, L.H, "F")
@@ -678,13 +906,18 @@ func drawTicketPDF(pdf *gopdf.GoPdf, L tkLayout, ox, oy float64) error {
 			continue
 		}
 		for _, ln := range b.Lines {
-			if err := pdf.SetFont(ticketFont(ln.Bold), "", ln.Size); err != nil {
+			if err := pdf.SetFont(ticketFont(ln.Style), "", ln.Size); err != nil {
 				return err
 			}
 			pdf.SetTextColor(rgbOf(ln.Color))
 			pdf.SetXY(ox+ln.X, oy+ln.Base-ln.Size*ptMM*fontAsc)
 			if err := pdf.Cell(nil, ln.Text); err != nil {
 				return err
+			}
+			if ln.Under {
+				y, h := underline(ln)
+				pdf.SetFillColor(rgbOf(ln.Color))
+				pdf.RectFromUpperLeftWithStyle(ox+ln.X, oy+y, ln.W, h, "F")
 			}
 		}
 	}
@@ -761,6 +994,13 @@ func ticketSVG(L tkLayout) (string, error) {
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg class="tk-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" role="img">`, svgNum(L.W), svgNum(L.H))
 	fmt.Fprintf(&b, `<rect class="tk-paper" x="0" y="0" width="%s" height="%s" fill="#fff" stroke="#969696" stroke-width="0.2"/>`, svgNum(L.W), svgNum(L.H))
+	if L.BgColor != "" {
+		fmt.Fprintf(&b, `<rect x="0" y="0" width="%s" height="%s" fill="%s"/>`, svgNum(L.W), svgNum(L.H), L.BgColor)
+	}
+	if len(L.BgImg) > 0 {
+		fmt.Fprintf(&b, `<image x="0" y="0" width="%s" height="%s" preserveAspectRatio="none" href="data:%s;base64,%s"/>`,
+			svgNum(L.W), svgNum(L.H), L.BgMime, base64.StdEncoding.EncodeToString(L.BgImg))
+	}
 	if L.Accent != "" {
 		fmt.Fprintf(&b, `<rect x="0" y="0" width="%s" height="%s" fill="%s"/>`, svgNum(ticketBarW), svgNum(L.H), L.Accent)
 	}
@@ -779,12 +1019,19 @@ func ticketSVG(L tkLayout) (string, error) {
 				svgNum(bl.X), svgNum(bl.Y), svgNum(bl.W), svgNum(bl.H), base64.StdEncoding.EncodeToString(png))
 		}
 		for _, ln := range bl.Lines {
-			weight := "400"
-			if ln.Bold {
+			weight, style := "400", "normal"
+			if ln.Style.Bold {
 				weight = "700"
 			}
-			fmt.Fprintf(&b, `<text x="%s" y="%s" font-family="TicketNoto, 'Noto Sans', sans-serif" font-weight="%s" font-size="%s" fill="%s" textLength="%s" lengthAdjust="spacingAndGlyphs" xml:space="preserve">%s</text>`,
-				svgNum(ln.X), svgNum(ln.Base), weight, svgNum(ln.Size*ptMM), ln.Color, svgNum(ln.W), html.EscapeString(ln.Text))
+			if ln.Style.Italic {
+				style = "italic"
+			}
+			fmt.Fprintf(&b, `<text x="%s" y="%s" font-family="TicketNoto, 'Noto Sans', sans-serif" font-weight="%s" font-style="%s" font-size="%s" fill="%s" textLength="%s" lengthAdjust="spacingAndGlyphs" xml:space="preserve">%s</text>`,
+				svgNum(ln.X), svgNum(ln.Base), weight, style, svgNum(ln.Size*ptMM), ln.Color, svgNum(ln.W), html.EscapeString(ln.Text))
+			if ln.Under {
+				y, h := underline(ln)
+				fmt.Fprintf(&b, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>`, svgNum(ln.X), svgNum(y), svgNum(ln.W), svgNum(h), ln.Color)
+			}
 		}
 		b.WriteString(`</g>`)
 	}

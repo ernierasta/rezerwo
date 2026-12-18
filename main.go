@@ -56,6 +56,7 @@ func main() {
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/ticket", TicketSaveAPI(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/ticket/preview", TicketPreviewAPI(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/ticket/sample.pdf", TicketSampleAPI(db, cookieStore)).Methods("POST")
+	rtr.HandleFunc("/api/events/{id:[0-9]+}/ticket/mail", TicketMailAPI(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/admin/events/{id:[0-9]+}/rooms/{roomid:[0-9]+}", RoomDesignerPage(db, cookieStore))
 	rtr.HandleFunc("/admin/rooms/{roomid:[0-9]+}", RoomDesignerPage(db, cookieStore))
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/reservations", ReservationsListAPI(db, cookieStore)).Methods("GET")

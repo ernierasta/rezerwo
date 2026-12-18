@@ -448,6 +448,9 @@ func sendEventMailToOrder(db *DB, mailConf MailConfig, user User, event Event, m
 		first.CustEmail.String, first.Notes.String, event.Name, sits, prices, rooms,
 		event.ID, total, user, db)
 	of.RoomIDsL = roomIDs
+	for _, rf := range frs {
+		of.SeatOrdersL = append(of.SeatOrdersL, rf.OrderID.Int64)
+	}
 	defer of.cleanup()
 	seen := map[int64]bool{}
 	for _, rf := range frs {

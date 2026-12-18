@@ -4222,6 +4222,18 @@ body.n .about {
   src: url("/media/fonts/NotoSans-Bold.ttf") format("truetype");
   font-weight: 700;
 }
+@font-face {
+  font-family: "TicketNoto";
+  src: url("/media/fonts/NotoSans-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: "TicketNoto";
+  src: url("/media/fonts/NotoSans-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+}
 
 .tk-svg {
   display: block;
@@ -4300,6 +4312,70 @@ body.n .about {
   background: var(--lemon);
   color: var(--ink);
   font-size: 14px;
+}
+
+// gotowe style biletu: miniaturka w kolorach stylu
+.tkd-themes {
+  margin-top: 18px;
+  h5 { margin: 0; font-size: 15.5px; font-weight: 600; }
+  > small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+}
+
+.tkd-tl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tkt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 112px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { border-color: var(--blue-deep); }
+  &.on { border-color: var(--blue-deep); box-shadow: 0 0 0 2px var(--blue-deep); }
+  .tkt-name { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+  small { color: var(--muted); font-size: 11.5px; line-height: 1.1; }
+}
+
+.tkt-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 36px;
+  border: 1px solid rgba(0, 0, 0, .15);
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--b1), var(--b2));
+  box-shadow: inset 3px 0 0 var(--a);
+  overflow: hidden;
+
+  i { position: absolute; left: 10px; height: 3px; border-radius: 2px; background: var(--i); }
+  .n { top: 9px; width: 46%; height: 5px; background: var(--a); }
+  .t { top: 19px; width: 32%; }
+  .s { top: 26px; width: 22%; opacity: .7; }
+  .q { left: auto; right: 7px; top: 8px; width: 18px; height: 18px; border-radius: 2px; background: var(--a); opacity: .9; }
+}
+
+.tkd-sw input[type=color] {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  &.on { box-shadow: 0 0 0 2px var(--blue-deep); }
+  &::-webkit-color-swatch-wrapper { padding: 2px; }
+  &::-webkit-color-swatch { border: 0; border-radius: 50%; }
 }
 
 .tkd-parts {
@@ -4393,6 +4469,59 @@ body.n .about {
   small { color: var(--muted); font-size: 13px; }
 }
 
+// wielkość, B/I/U i kolor napisu w jednym wierszu
+.tki-fmt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.tki-st button {
+  min-width: 30px;
+  font-family: Georgia, serif;
+  &.st-b { font-weight: 700; }
+  &.st-i { font-style: italic; }
+  &.st-u { text-decoration: underline; }
+}
+
+.tki-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  input[type=color] {
+    width: 30px;
+    height: 28px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    cursor: pointer;
+    &.on { border-color: var(--blue-deep); }
+  }
+  .tki-auto {
+    height: 28px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    &.on { border-color: var(--blue-deep); color: var(--ink); background: var(--blue-soft); }
+  }
+}
+
+.tki-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  width: 100%;
+  .tki-fl { width: 100%; font-size: 13px; color: var(--muted); }
+  label.check { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; cursor: pointer; }
+  input { margin: 0; }
+}
+
 .tki-f {
   width: 100%;
   label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
@@ -4431,6 +4560,38 @@ body.n .about {
     box-shadow: 0 0 0 1px var(--line);
 
     &.on { box-shadow: 0 0 0 2px var(--blue-deep); }
+  }
+}
+
+// tło biletu: pola koloru, gradientu i obrazka widać tylko przy swoim rodzaju
+.tkd-bg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+
+  > .f { flex: 0 1 auto; }
+  small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .tkd-bg-c, .tkd-bg-i { display: none; gap: 12px; align-items: center; flex-wrap: wrap; padding-top: 22px; }
+  &[data-t=color] .tkd-bg-c, &[data-t=grad] .tkd-bg-c { display: flex; }
+  &[data-t=color] .tkd-g { display: none; }
+  &[data-t=img] .tkd-bg-i { display: flex; align-items: flex-start; }
+
+  .tkd-bgc {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted);
+    input { width: 38px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); cursor: pointer; }
+  }
+  #tk-bg-thumb { width: 150px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+  .bp-btns { display: flex; gap: 6px; }
+  .tkd-fade {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13.5px; color: var(--muted);
+    input { width: 150px; }
+    output { min-width: 3em; color: var(--ink); }
   }
 }
 

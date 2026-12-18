@@ -525,6 +525,9 @@ type OrderFuncs struct {
 	// OrderIDs - zamówienia, których dodatki wstawia .Addons (przy wysyłce
 	// z panelu jeden adres może mieć kilka zamówień)
 	OrderIDs []int64
+	// SeatOrdersL - zamówienie każdego miejsca z SitsL (bilety z dodatkami;
+	// puste = wszystkie miejsca z jedynego zamówienia OrderIDs)
+	SeatOrdersL []int64
 }
 
 // Addons wstawia dodatki zamówienia: odpowiedzi gościa (np. rodziny,
@@ -589,7 +592,16 @@ func (o *OrderFuncs) PDF(info string) template.HTML {
 		}
 	}
 	d, _ := eventTicketDesign(o.DB, event, info)
-	job := newTicketJob(o.User, event, d, ticketSeats(o.DB, event, o.SitsL, o.RoomIDsL, o.RoomsL, o.PricesL))
+	// zamówienie każdego miejsca (dodatki na bilecie): z panelu po
+	// rezerwacjach, od gościa jedno zamówienie
+	orders := o.SeatOrdersL
+	if len(orders) != len(o.SitsL) && len(o.OrderIDs) == 1 {
+		orders = make([]int64, len(o.SitsL))
+		for i := range orders {
+			orders[i] = o.OrderIDs[0]
+		}
+	}
+	job := newTicketJob(o.User, event, d, ticketSeats(o.DB, event, o.SitsL, o.RoomIDsL, o.RoomsL, o.PricesL, orders))
 	dir, err := os.MkdirTemp("", TicketTmpPrefix+"*")
 	if err != nil {
 		log.Printf("OrderFuncs.PDF: %v", err)

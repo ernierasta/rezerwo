@@ -37,6 +37,9 @@ func TestRouteNeed(t *testing.T) {
 		{"GET", "/admin/something-new", needOrg, "", 0},
 		{"GET", "/admin/pages/3", needOrg, "", 0},
 		{"POST", "/api/pages/3/section", needOrg, "", 0},
+		{"GET", "/admin/scan/", needAny, "", 0},
+		{"GET", "/admin/scan/12", needResults, ACCEVENT, 12},
+		{"POST", "/api/events/12/scan", needResults, ACCEVENT, 12},
 	} {
 		r := httptest.NewRequest(c.method, c.path, nil)
 		need, kind, id := routeNeed(r)

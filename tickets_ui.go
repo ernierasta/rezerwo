@@ -100,6 +100,11 @@ func ticketSeats(db *DB, event Event, nums []int, roomIDs []int64, roomNames []s
 			if t, ok := tablesOf(*room)[int64(n)]; ok {
 				s.TableNo, s.Table = t.No, t.Name
 			}
+			if db != nil && event.ID != 0 {
+				if res, err := db.ReservationOfSeat(event.ID, room.ID, n); err == nil {
+					s.Token = ticketToken(res)
+				}
+			}
 		}
 		out = append(out, s)
 	}

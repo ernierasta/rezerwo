@@ -215,6 +215,11 @@
         <p class="muted small" style="margin-top:10px">{{if .TicketHasMail}}{{T "ticket.not_sent_hint"}} <a href="/admin/mails/{{.ThankYouMailID}}?back={{printf "/admin/events/%d#bilety" .ID}}">{{T "mail.edit"}} …</a>{{else}}{{T "ticket.no_mail_hint"}} <a href="#mail-gosc">{{T "event.sec.mail_guest"}}</a>{{end}}</p>
         {{end}}
         {{if and (not .RO) (not .NoOrg)}}<p class="muted small" style="margin-top:10px">{{T "ticket.make_mail_hint"}}</p>{{end}}
+        <div class="scan-box">
+          <b>{{T "scan.sec"}}</b>{{if .ScanTotal}} <span class="muted">· {{T "scan.count" .ScanIn .ScanTotal}}</span>{{end}}
+          <p class="muted small">{{T "scan.sec_hint"}}</p>
+          <a class="btn quiet" href="/admin/scan/{{.ID}}">{{T "scan.open"}} →</a>
+        </div>
         {{if not .RO}}<div class="sec-f"><a class="btn" href="/admin/events/{{.ID}}/ticket">{{T "ticket.design"}} →</a>{{if not .NoOrg}}<button type="button" class="btn quiet" data-ticket-mail>{{T "ticket.make_mail"}}</button>{{end}}</div>{{end}}
       </div>
     </div>

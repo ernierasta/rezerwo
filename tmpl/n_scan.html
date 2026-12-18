@@ -1,0 +1,67 @@
+{{/* Skaner biletów przy wejściu (ticket_scan.go, js/n_scan.js): pełny ekran
+     telefonu bez paska panelu, do zainstalowania jako aplikacja (PWA).
+     Bez .Event lista imprez do wyboru, z .Event - skaner tej imprezy. */}}
+{{define "scan"}}<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="{{T "scan.app"}}">
+  <title>{{.Title}}</title>
+  <link rel="manifest" href="/admin/scan/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/img/scan-192.png">
+  <link rel="apple-touch-icon" href="/img/scan-apple-180.png">
+  <link href="{{asset "/css/ui.css"}}" rel="stylesheet" type="text/css">
+</head>
+<body class="n scan">
+{{if .Event}}
+  <div class="scan-top">
+    <a class="scan-back" href="/admin/scan/" aria-label="{{T "scan.back"}}">‹</a>
+    <div class="scan-ev"><b>{{.Event.Name}}</b><span>{{.Event.Date}}</span></div>
+    <div class="scan-count" id="sc-count" title="{{T "scan.count_title"}}">–</div>
+  </div>
+  <main id="scan" class="scan-main" data-event-id="{{.Event.ID}}" data-jsqr="{{asset "/js/jsQR.js"}}">
+    <div class="scan-cam">
+      <video id="sc-video" playsinline muted></video>
+      <div class="scan-frame" aria-hidden="true"></div>
+      <div class="scan-cam-msg" id="sc-cam-msg" hidden>
+        <p id="sc-cam-err">{{T "scan.camera_err"}}</p>
+        <button type="button" class="btn" id="sc-cam-start">{{T "scan.camera_start"}}</button>
+      </div>
+    </div>
+    <div class="scan-res" id="sc-res" data-state="idle" aria-live="assertive">
+      <div class="scan-res-h" id="sc-title">{{T "scan.ready"}}</div>
+      <div class="scan-res-d" id="sc-detail"></div>
+      <div class="scan-res-a" id="sc-actions"></div>
+    </div>
+    <form class="scan-manual" id="sc-manual" novalidate autocomplete="off">
+      <input type="text" id="sc-code" placeholder="{{T "scan.manual_ph"}}" autocapitalize="characters" spellcheck="false" aria-label="{{T "scan.manual"}}">
+      <button type="submit" class="btn">{{T "scan.check"}}</button>
+    </form>
+  </main>
+{{else}}
+  <main class="scan-list">
+    <h1>{{T "scan.title"}}</h1>
+    {{if .Org}}<p class="scan-org">{{.Org}}</p>{{end}}
+    {{if .Events}}
+    <p class="scan-sub">{{T "scan.choose"}}</p>
+    <ul>
+      {{range .Events}}<li{{if .Past}} class="past"{{end}}><a href="/admin/scan/{{.ID}}"><b>{{.Name}}</b><span>{{.Date}}</span></a></li>
+      {{end}}
+    </ul>
+    {{else}}<p class="scan-sub">{{T "scan.none"}}</p>{{end}}
+    <div class="scan-install" id="sc-install" hidden>
+      <button type="button" class="btn" id="sc-install-btn" hidden>{{T "scan.install"}}</button>
+      <p class="scan-sub" id="sc-install-ios" hidden>{{T "scan.install_ios"}}</p>
+    </div>
+    <p class="scan-foot"><a href="/admin">{{T "scan.panel"}}</a></p>
+  </main>
+{{end}}
+  <script src="{{asset "/js/n_ui.js"}}"></script>
+  <script src="{{asset "/js/n_scan.js"}}"></script>
+</body>
+</html>{{end}}

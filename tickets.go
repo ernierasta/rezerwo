@@ -374,6 +374,9 @@ type TicketSeat struct {
 	Table    string // nazwa stołu (furnitures.label), "" = bez nazwy
 	Price    int64
 	HasPrice bool
+	// Token - podpisany kod QR miejsca (ticket_scan.go); pusto = podgląd
+	// albo miejsce bez rezerwacji, wtedy stary kod "impreza|miejsce"
+	Token string
 	// Addons - odpowiedzi z dodatków zamówienia, które dotyczą tego
 	// miejsca: pola "dla każdego miejsca" tylko jego powtórzenie
 	Addons []TicketAddon
@@ -468,6 +471,9 @@ func (j *TicketJob) itemText(it TicketItem, s TicketSeat) string {
 		}
 		return FormatMoney(s.Price, j.Currency)
 	case "qr":
+		if s.Token != "" {
+			return s.Token
+		}
 		return fmt.Sprintf("%s|%d", j.Event, s.Number)
 	}
 	return ""
@@ -928,9 +934,17 @@ func rgbOf(hex string) (uint8, uint8, uint8) {
 	return uint8(v >> 16), uint8(v >> 8), uint8(v)
 }
 
+// qrAlnum - tekst do trybu alfanumerycznego kodu QR (podpisany kod biletu)
+var qrAlnum = regexp.MustCompile(`^[0-9A-Z $%*+\-./:]+$`)
+
 func qrPNG(text string) ([]byte, error) {
-	qr, err := qrcode.NewWith(text,
-		qrcode.WithEncodingMode(qrcode.EncModeByte), qrcode.WithErrorCorrectionLevel(qrcode.ErrorCorrectionLow))
+	// kod biletu: mały tryb alfanumeryczny i średnia korekcja błędów (zgięty
+	// wydruk, porysowany ekran); inny tekst jak dawniej
+	opts := []qrcode.EncodeOption{qrcode.WithEncodingMode(qrcode.EncModeByte), qrcode.WithErrorCorrectionLevel(qrcode.ErrorCorrectionLow)}
+	if qrAlnum.MatchString(text) {
+		opts = []qrcode.EncodeOption{qrcode.WithEncodingMode(qrcode.EncModeAlphanumeric), qrcode.WithErrorCorrectionLevel(qrcode.ErrorCorrectionMedium)}
+	}
+	qr, err := qrcode.NewWith(text, opts...)
 	if err != nil {
 		return nil, err
 	}

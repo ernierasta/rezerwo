@@ -57,6 +57,13 @@ func main() {
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/ticket/preview", TicketPreviewAPI(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/ticket/sample.pdf", TicketSampleAPI(db, cookieStore)).Methods("POST")
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/ticket/mail", TicketMailAPI(db, cookieStore)).Methods("POST")
+	// skaner biletów przy wejściu (ticket_scan.go), aplikacja PWA pod /admin/scan/
+	rtr.Handle("/admin/scan", http.RedirectHandler("/admin/scan/", http.StatusFound))
+	rtr.HandleFunc("/admin/scan/", ScanListPage(db, cookieStore))
+	rtr.HandleFunc("/admin/scan/{id:[0-9]+}", ScanPage(db, cookieStore))
+	rtr.HandleFunc("/admin/scan/manifest.webmanifest", ScanManifest)
+	rtr.HandleFunc("/admin/scan/sw.js", ScanSW)
+	rtr.HandleFunc("/api/events/{id:[0-9]+}/scan", ScanAPI(db, cookieStore)).Methods("GET", "POST")
 	rtr.HandleFunc("/admin/events/{id:[0-9]+}/rooms/{roomid:[0-9]+}", RoomDesignerPage(db, cookieStore))
 	rtr.HandleFunc("/admin/rooms/{roomid:[0-9]+}", RoomDesignerPage(db, cookieStore))
 	rtr.HandleFunc("/api/events/{id:[0-9]+}/reservations", ReservationsListAPI(db, cookieStore)).Methods("GET")

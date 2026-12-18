@@ -205,6 +205,9 @@ type Reservation struct {
 	OrderID sql.NullInt64 `db:"orders_id_fk"`
 	// Vip - miejsce VIP za darmo (vip.go, tools/migration-vip.sql)
 	Vip bool `db:"vip"`
+	// CheckedIn - kiedy gość wszedł (skaner biletów, ticket_scan.go,
+	// tools/migration-checkin.sql)
+	CheckedIn sql.NullInt64 `db:"checked_in"`
 }
 
 // VipLog to jedna zmiana VIP miejsca (tabela vip_log, vip.go).
@@ -975,7 +978,7 @@ VALUES(:ordered_date, :payed_date, :price, :currency, :status, :notes_id_fk, :fu
 }
 
 func (db *DB) ReservationMod(r *Reservation) error {
-	_, err := db.DB.NamedExec(`UPDATE reservations SET ordered_date=:ordered_date, payed_date=:payed_date, price=:price, currency=:currency, status=:status, notes_id_fk=:notes_id_fk, customers_id_fk=:customers_id_fk, vip=:vip WHERE furnitures_id_fk=:furnitures_id_fk AND events_id_fk=:events_id_fk`, r)
+	_, err := db.DB.NamedExec(`UPDATE reservations SET ordered_date=:ordered_date, payed_date=:payed_date, price=:price, currency=:currency, status=:status, notes_id_fk=:notes_id_fk, customers_id_fk=:customers_id_fk, vip=:vip, checked_in=CASE WHEN customers_id_fk=:customers_id_fk THEN checked_in END WHERE furnitures_id_fk=:furnitures_id_fk AND events_id_fk=:events_id_fk`, r)
 	return err
 }
 

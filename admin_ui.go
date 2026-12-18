@@ -750,6 +750,8 @@ type nEventVars struct {
 	SumTicket     string
 	TicketMailPDF bool
 	TicketHasMail bool
+	// ScanIn, ScanTotal - wejścia ze skanera biletów (ticket_scan.go)
+	ScanIn, ScanTotal int
 
 	// formularz zamówienia (orderform.go)
 	SumAddons        string
@@ -887,6 +889,10 @@ func EventPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r *
 			}
 		}
 		vars.FormChoices = forms
+		var err error
+		if vars.ScanIn, vars.ScanTotal, err = db.EventCheckInCount(event.ID); err != nil {
+			log.Printf("EventPage: check-in count: %v", err)
+		}
 		nRender(w, r, lang, vars, "tmpl/n_event.html")
 	}
 }

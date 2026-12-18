@@ -119,6 +119,10 @@ var accessRules = []accessRule{
 	rule(`^/api/events/(\d+)$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/section$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/addons$`, "", ACCEVENT, needFull),
+	// skaner biletów: obsługa imprezy wystarczy
+	rule(`^/admin/scan/?$`, "", "", needAny),
+	rule(`^/admin/scan/(\d+)$`, "", ACCEVENT, needResults),
+	rule(`^/api/events/(\d+)/scan$`, "", ACCEVENT, needResults),
 	rule(`^/admin/events/(\d+)/ticket$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/ticket(/preview|/sample\.pdf)?$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/(reservations|reservations\.csv|report\.csv|addons\.csv|reservations/status|reservations/history|reservations/notes|reservations/mail|reservations/vip)$`, "", ACCEVENT, needResults),

@@ -20,3 +20,7 @@ wget https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js -O ../js/quill2.min.
 wget https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js.map -O ../js/quill2.min.js.map
 wget https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css -O ../css/quill2.snow.css
 echo "In quill2.min.js change sourceMappingURL to quill2.min.js.map"
+
+# jsQR - odczyt kodów QR w skanerze biletów (js/n_scan.js), gdy przeglądarka
+# nie ma BarcodeDetector (Safari, Firefox)
+wget https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js -O ../js/jsQR.js

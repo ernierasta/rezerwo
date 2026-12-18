@@ -433,6 +433,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var file = document.getElementById('tk-file');
 
   var accentOwn = document.getElementById('tk-accent-own');
+  var gapSeg = document.getElementById('tk-gap');
   var ink = document.getElementById('tk-ink');
   var inkAuto = document.getElementById('tk-ink-auto');
   var themes = document.getElementById('tk-themes');
@@ -440,6 +441,11 @@ document.addEventListener('DOMContentLoaded', function () {
   function syncOpts() {
     heightSeg.querySelectorAll('button').forEach(function (b) {
       b.classList.toggle('on', b.dataset.v === design.h);
+    });
+    gapSeg.querySelectorAll('button').forEach(function (b) {
+      var on = b.dataset.v === (design.gap || '');
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     var known = false;
     accent.querySelectorAll('button').forEach(function (b) {
@@ -567,6 +573,13 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   file.addEventListener('input', function () { design.file = file.value; changed(); });
 
+  gapSeg.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    design.gap = b.dataset.v;
+    syncOpts();
+    changed();
+  });
   accentOwn.addEventListener('input', function () {
     design.accent = accentOwn.value;
     syncOpts();

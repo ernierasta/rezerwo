@@ -49,7 +49,6 @@ const (
 	ticketPadY   = 5.0
 	ticketStubW  = 52.0 // odcinek z prawej
 	ticketBarW   = 3.0  // pasek w kolorze akcentu przy lewej krawędzi
-	ticketGap    = 1.4  // odstęp między elementami
 
 	ptMM     = 25.4 / 72 // punkt typograficzny w mm
 	fontAsc  = 1.069     // NotoSans: typoAscender / unitsPerEm
@@ -76,6 +75,9 @@ var ticketBase = map[string]float64{"name": 15, "date": 11, "text": 9.5, "org": 
 
 // ticketBold - elementy domyślnie pisane pogrubioną czcionką
 var ticketBold = map[string]bool{"name": true, "seat": true, "table": true}
+
+// ticketGaps - odstęp między elementami (mm); "" = "m"
+var ticketGaps = map[string]float64{"s": 0.4, "m": 1.4, "l": 3, "xl": 5}
 
 // ticketImgH - wysokość obrazka (mm); szeroki obrazek dochodzi najwyżej
 // do szerokości swojej części biletu
@@ -138,6 +140,8 @@ type TicketDesign struct {
 	Height string `json:"h"`
 	Accent string `json:"accent"`
 	File   string `json:"file"` // początek nazwy plików; "" = nazwa imprezy
+	// Gap - odstęp między elementami: s, l, xl; "" = zwykły (m)
+	Gap string `json:"gap,omitempty"`
 	// Ink - kolor napisów bez własnego koloru ("" = czarny), np. jasny na
 	// ciemnym tle (style biletu, tickets_themes.go)
 	Ink   string       `json:"ink,omitempty"`
@@ -166,6 +170,9 @@ func (d *TicketDesign) Normalize() {
 	d.Accent = strings.ToLower(strings.TrimSpace(d.Accent))
 	if !hexColor.MatchString(d.Accent) {
 		d.Accent = ""
+	}
+	if _, ok := ticketGaps[d.Gap]; !ok || d.Gap == "m" {
+		d.Gap = ""
 	}
 	d.Ink = strings.ToLower(strings.TrimSpace(d.Ink))
 	if !hexColor.MatchString(d.Ink) {
@@ -740,6 +747,10 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 		L.Blocks = append(L.Blocks, b)
 	}
 
+	ticketGap := ticketGaps["m"]
+	if g, ok := ticketGaps[d.Gap]; ok {
+		ticketGap = g
+	}
 	cut := map[string]bool{}
 	area := func(stub bool, x0, x1 float64) {
 		maxW := x1 - x0

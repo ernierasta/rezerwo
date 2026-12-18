@@ -53,6 +53,14 @@
         <button type="button" data-v="m">{{T "ticket.h_m"}}</button>
         <button type="button" data-v="l">{{T "ticket.h_l"}}</button>
       </div></div>
+    <div class="f"><label>{{T "ticket.gap"}}</label>
+      <div class="seg" id="tk-gap" role="radiogroup" aria-label="{{T "ticket.gap"}}">
+        <button type="button" data-v="s">{{T "ticket.gap_s"}}</button>
+        <button type="button" data-v="">{{T "ticket.gap_m"}}</button>
+        <button type="button" data-v="l">{{T "ticket.gap_l"}}</button>
+        <button type="button" data-v="xl">{{T "ticket.gap_xl"}}</button>
+      </div>
+      <small>{{T "ticket.gap_hint"}}</small></div>
     <div class="f"><label>{{T "ticket.accent"}}</label>
       <div class="tkd-sw" id="tk-accent" role="radiogroup" aria-label="{{T "ticket.accent"}}">
         {{range .Accents}}<button type="button" data-v="{{.}}" style="--sw:{{if .}}{{.}}{{else}}#1c1c1e{{end}}" title="{{if .}}{{.}}{{else}}{{T "ticket.accent_none"}}{{end}}" aria-label="{{if .}}{{.}}{{else}}{{T "ticket.accent_none"}}{{end}}"></button>{{end}}

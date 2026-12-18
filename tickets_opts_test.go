@@ -372,3 +372,39 @@ func TestTicketAlign(t *testing.T) {
 		t.Errorf("text not after left qr: %v", n.X)
 	}
 }
+
+// Odstęp między elementami: luźniej = elementy dalej od siebie; "m" i złe
+// wartości zapisują się jako zwykły.
+func TestTicketGap(t *testing.T) {
+	ticketFontsOrSkip(t)
+	for v, want := range map[string]string{"m": "", "zly": "", "xl": "xl", "s": "s"} {
+		d := TicketDesign{Gap: v}
+		d.Normalize()
+		if d.Gap != want {
+			t.Errorf("gap %q: %q", v, d.Gap)
+		}
+	}
+	pdf, err := newTicketPDF(gopdf.Rect{W: A4W, H: A4H})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dist := func(gap string) float64 {
+		d := DefaultTicketDesign("", false)
+		d.Gap = gap
+		j := &TicketJob{Design: d, Lang: "pl", Event: "Bal", Date: "2.2.2026", Org: "Org", Seats: []TicketSeat{{Number: 1}}}
+		L := layoutTicket(pdf, j, j.Seats[0])
+		var name, date tkBlock
+		for _, b := range L.Blocks {
+			switch b.Key {
+			case "name":
+				name = b
+			case "date":
+				date = b
+			}
+		}
+		return date.Y - (name.Y + name.H)
+	}
+	if s, m, xl := dist("s"), dist(""), dist("xl"); !(s < m && m < xl) || math.Abs(xl-5) > 0.01 {
+		t.Errorf("gaps: %v %v %v", s, m, xl)
+	}
+}

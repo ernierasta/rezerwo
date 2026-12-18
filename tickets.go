@@ -63,7 +63,7 @@ const (
 )
 
 // ticketKeys - wszystkie elementy biletu; kolejność = domyślna kolejność
-var ticketKeys = []string{"name", "date", "text", "org", "seat", "table", "room", "price", "addons", "qr"}
+var ticketKeys = []string{"img", "name", "date", "text", "org", "seat", "table", "room", "price", "addons", "qr"}
 
 // ticketHeights - wysokość biletu: 6, 5 albo 4 bilety na stronie A4
 var ticketHeights = map[string]float64{"s": 45, "m": 55, "l": 68}
@@ -76,6 +76,10 @@ var ticketBase = map[string]float64{"name": 15, "date": 11, "text": 9.5, "org": 
 
 // ticketBold - elementy domyślnie pisane pogrubioną czcionką
 var ticketBold = map[string]bool{"name": true, "seat": true, "table": true}
+
+// ticketImgH - wysokość obrazka (mm); szeroki obrazek dochodzi najwyżej
+// do szerokości swojej części biletu
+var ticketImgH = map[string]float64{"s": 10, "m": 16, "l": 24, "xl": 34}
 
 // ticketQRSize - bok kodu QR (mm)
 var ticketQRSize = map[string]float64{"s": 14, "m": 19, "l": 25, "xl": 32}
@@ -110,6 +114,8 @@ type TicketItem struct {
 	Label *string `json:"label,omitempty"`
 	// Fields - addons: nazwy pól dodatków na bilecie; puste = wszystkie
 	Fields []string `json:"fields,omitempty"`
+	// Img - img: obrazek z katalogu organizacji (banner, logo, ...)
+	Img string `json:"img,omitempty"`
 }
 
 // TicketBg - tło biletu
@@ -191,9 +197,14 @@ func (d *TicketDesign) Normalize() {
 		if !hexColor.MatchString(it.Color) {
 			it.Color = ""
 		}
-		if it.Key == "qr" {
+		if it.Key == "qr" || it.Key == "img" {
 			f := false
 			it.Bold, it.Italic, it.Under, it.Color = &f, false, false, ""
+		}
+		if it.Key == "img" {
+			it.Img = cleanMediaFile(it.Img)
+		} else {
+			it.Img = ""
 		}
 		if it.Label != nil && (it.Key == "seat" || it.Key == "table") {
 			l := strings.TrimSpace(strings.ReplaceAll(*it.Label, "\n", " "))
@@ -258,8 +269,7 @@ func (b *TicketBg) Normalize() {
 		}
 		*b = TicketBg{Type: "grad", C1: color(b.C1, "#ffffff"), C2: color(b.C2, "#dbeafe"), Dir: dir}
 	case "img":
-		f := path.Clean("/" + strings.ReplaceAll(b.Img, "\\", "/"))
-		f = strings.TrimPrefix(f, "/")
+		f := cleanMediaFile(b.Img)
 		fade := b.Fade
 		if fade < 0 {
 			fade = 0
@@ -267,7 +277,7 @@ func (b *TicketBg) Normalize() {
 		if fade > 90 {
 			fade = 90
 		}
-		if f == "" || !bannerExts[strings.ToLower(path.Ext(f))] {
+		if f == "" {
 			*b = TicketBg{}
 			return
 		}
@@ -275,6 +285,16 @@ func (b *TicketBg) Normalize() {
 	default:
 		*b = TicketBg{}
 	}
+}
+
+// cleanMediaFile - ścieżka obrazka wewnątrz katalogu organizacji ("" =
+// niedozwolony plik)
+func cleanMediaFile(f string) string {
+	f = strings.TrimPrefix(path.Clean("/"+strings.ReplaceAll(f, "\\", "/")), "/")
+	if f == "" || !bannerExts[strings.ToLower(path.Ext(f))] {
+		return ""
+	}
+	return f
 }
 
 func validTicketKey(k string) bool {
@@ -302,6 +322,7 @@ func (d TicketDesign) PerPage() int {
 func DefaultTicketDesign(info string, multiRoom bool) TicketDesign {
 	info = strings.TrimSpace(info)
 	d := TicketDesign{Height: "m", Items: []TicketItem{
+		{Key: "img", On: false, Size: "m"},
 		{Key: "name", On: true, Size: "m"},
 		{Key: "date", On: info == "", Size: "m"},
 		{Key: "text", On: info != "", Size: "m", Text: info},
@@ -638,7 +659,14 @@ type tkBlock struct {
 	X, Y, W, H float64 // obszar elementu (podświetlenie w edytorze)
 	Lines      []tkLine
 	QR         string // treść kodu QR (element qr)
+	// Pic - obrazek (element img), Aspect - jego szerokość / wysokość
+	Pic     []byte
+	PicMime string
+	Aspect  float64
 }
+
+// picture - obrazek bloku albo kod QR
+func (b tkBlock) picture() bool { return b.QR != "" || b.Pic != nil }
 
 type tkLayout struct {
 	W, H   float64
@@ -678,7 +706,7 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 
 	hasStub := false
 	for _, it := range d.Items {
-		if it.On && it.Stub && (it.Key == "qr" || j.itemText(it, s) != "") {
+		if it.On && it.Stub && (it.Key == "qr" || it.Key == "img" && it.Img != "" || j.itemText(it, s) != "") {
 			hasStub = true
 		}
 	}
@@ -712,6 +740,23 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 			if it.Key == "qr" {
 				size := math.Min(ticketQRSize[it.Size], math.Min(maxW, avail))
 				blocks = append(blocks, tkBlock{Key: "qr", W: size, H: size, QR: j.itemText(it, s)})
+				continue
+			}
+			if it.Key == "img" {
+				if it.Img == "" || j.MediaDir == "" {
+					continue
+				}
+				pic, mime, aspect, err := ticketPicture(filepath.Join(j.MediaDir, filepath.FromSlash(it.Img)))
+				if err != nil {
+					log.Printf("ticket image %s: %v", it.Img, err)
+					continue
+				}
+				h := math.Min(ticketImgH[it.Size], avail)
+				w := h * aspect
+				if w > maxW {
+					w, h = maxW, maxW/aspect
+				}
+				blocks = append(blocks, tkBlock{Key: "img", W: w, H: h, Pic: pic, PicMime: mime, Aspect: aspect})
 				continue
 			}
 			text := j.itemText(it, s)
@@ -748,13 +793,24 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 		for _, b := range blocks {
 			total += b.H
 		}
-		// kod QR zmniejsza się (do 12 mm), zanim cokolwiek zostanie ucięte
+		// kod QR (do 12 mm) i obrazek (do 6 mm) zmniejszają się, zanim
+		// cokolwiek zostanie ucięte
 		for i := range blocks {
-			if over := total - avail; over > 0 && blocks[i].QR != "" {
-				size := math.Max(12, blocks[i].H-over)
-				if size < blocks[i].H {
-					total -= blocks[i].H - size
-					blocks[i].W, blocks[i].H = size, size
+			over := total - avail
+			if over <= 0 || !blocks[i].picture() {
+				continue
+			}
+			min := 12.0
+			if blocks[i].Pic != nil {
+				min = 6
+			}
+			size := math.Max(min, blocks[i].H-over)
+			if size < blocks[i].H {
+				total -= blocks[i].H - size
+				blocks[i].H = size
+				blocks[i].W = size
+				if blocks[i].Pic != nil {
+					blocks[i].W = size * blocks[i].Aspect
 				}
 			}
 		}
@@ -764,7 +820,7 @@ func layoutTicket(pdf *gopdf.GoPdf, j *TicketJob, s TicketSeat) tkLayout {
 		}
 		bottom := L.H - ticketPadY + 0.01
 		for _, b := range blocks {
-			if b.QR != "" {
+			if b.picture() {
 				if y+b.H > bottom {
 					cut[b.Key] = true
 					continue
@@ -891,6 +947,16 @@ func drawTicketPDF(pdf *gopdf.GoPdf, L tkLayout, ox, oy float64) error {
 	}
 
 	for _, b := range L.Blocks {
+		if b.Pic != nil {
+			img, err := gopdf.ImageHolderByBytes(b.Pic)
+			if err != nil {
+				return err
+			}
+			if err := pdf.ImageByHolder(img, ox+b.X, oy+b.Y, &gopdf.Rect{W: b.W, H: b.H}); err != nil {
+				return err
+			}
+			continue
+		}
 		if b.QR != "" {
 			png, err := qrPNG(b.QR)
 			if err != nil {
@@ -1010,6 +1076,10 @@ func ticketSVG(L tkLayout) (string, error) {
 	for _, bl := range L.Blocks {
 		fmt.Fprintf(&b, `<g data-k="%s"><rect class="tk-hit" x="%s" y="%s" width="%s" height="%s" rx="0.8"/>`,
 			bl.Key, svgNum(bl.X-1), svgNum(bl.Y-0.6), svgNum(bl.W+2), svgNum(bl.H+1.2))
+		if bl.Pic != nil {
+			fmt.Fprintf(&b, `<image x="%s" y="%s" width="%s" height="%s" preserveAspectRatio="none" href="data:%s;base64,%s"/>`,
+				svgNum(bl.X), svgNum(bl.Y), svgNum(bl.W), svgNum(bl.H), bl.PicMime, base64.StdEncoding.EncodeToString(bl.Pic))
+		}
 		if bl.QR != "" {
 			png, err := qrPNG(bl.QR)
 			if err != nil {

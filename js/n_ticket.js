@@ -123,6 +123,11 @@ document.addEventListener('DOMContentLoaded', function () {
       b.appendChild(el('small', '', t('ticket.qr_hint')));
       return b;
     }
+    if (it.k === 'img') {
+      b.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
+      imgBody(it, b);
+      return b;
+    }
     var row = el('div', 'tki-fmt');
     row.appendChild(seg(SIZES, it.size, function (v) { it.size = v; changed(); }, sizeLabel));
     row.appendChild(styleToggles(it));
@@ -242,6 +247,68 @@ document.addEventListener('DOMContentLoaded', function () {
     inp.maxLength = 60;
     w.appendChild(el('small', '', t('ticket.label_hint', def)));
     return w;
+  }
+
+  // obrazek na bilecie: wgranie albo wybór z obrazków organizacji
+  function imgBody(it, b) {
+    var row = el('div', 'tki-img');
+    var thumb = document.createElement('img');
+    thumb.alt = '';
+    var name = el('small', '', '');
+    function sync() {
+      if (it.img) {
+        thumb.src = data.media + it.img.split('/').map(encodeURIComponent).join('/');
+        thumb.hidden = false;
+        name.textContent = it.img;
+      } else {
+        thumb.removeAttribute('src');
+        thumb.hidden = true;
+        name.textContent = t('ticket.img_none');
+      }
+    }
+    function pick(n) {
+      it.img = n;
+      sync();
+      changed(true, it.k);
+    }
+    var file = document.createElement('input');
+    file.type = 'file';
+    file.accept = 'image/png,image/jpeg,image/gif,image/webp';
+    file.hidden = true;
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      file.value = '';
+      if (!f) return;
+      name.textContent = t('banner.uploading');
+      RZ.uploadMedia(f).then(function (r) { pick(r.name); })
+        .catch(function (err) { sync(); RZ.toast(err.message); });
+    });
+    var up = el('button', 'btn quiet sm', t('banner.upload'));
+    up.type = 'button';
+    up.addEventListener('click', function () { file.click(); });
+    var choose = el('button', 'btn quiet sm', t('banner.choose'));
+    choose.type = 'button';
+    choose.addEventListener('click', function () {
+      RZ.mediaMenu(choose, it.img, function (f) { pick(f.name); });
+    });
+    var btns = el('div', 'bp-btns');
+    btns.appendChild(up);
+    btns.appendChild(choose);
+    if (it.img) {
+      var del = el('button', 'link', t('banner.remove'));
+      del.type = 'button';
+      del.addEventListener('click', function () { pick(''); });
+      btns.appendChild(del);
+    }
+    var side = el('div', '');
+    side.appendChild(btns);
+    side.appendChild(name);
+    row.appendChild(thumb);
+    row.appendChild(side);
+    row.appendChild(file);
+    b.appendChild(row);
+    b.appendChild(el('small', '', t('ticket.img_hint')));
+    sync();
   }
 
   function addonsBody(it, b) {

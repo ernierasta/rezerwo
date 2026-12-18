@@ -1691,8 +1691,11 @@ theme_default = "Default"
 accent_own = "Own colour"
 ink = "Text colour"
 ink_hint = "Texts without their own colour (e.g. light ones on a dark background)."
+img_none = "No image selected"
+img_hint = "A banner, logo or other uploaded image. The size is its height; a wide image never gets wider than its part of the ticket."
 
 [ticket.item]
+img = "Image"
 name = "Event name"
 date = "Date and time"
 text = "Own text"

@@ -6,12 +6,16 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"image"
+	"image/color"
 	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/signintech/gopdf"
 )
 
 // Stary projekt (bez "b") pogrubia jak dotąd; złe kolory, etykiety
@@ -259,5 +263,59 @@ func TestTicketThemes(t *testing.T) {
 		if d.Accent != th.Accent || d.Ink != th.Ink || d.Bg != th.Bg {
 			t.Errorf("%s changes on Normalize: %+v", th.Key, d)
 		}
+	}
+}
+
+// Obrazek na bilecie (domyślnie wyłączony): przezroczysty PNG z katalogu
+// organizacji trafia do podglądu i PDF, szeroki nie wychodzi poza swoją część.
+func TestTicketImageItem(t *testing.T) {
+	ticketFontsOrSkip(t)
+	d := DefaultTicketDesign("", false)
+	if d.Item("img").On || d.Items[0].Key != "img" {
+		t.Fatalf("img item: %+v", d.Items[0])
+	}
+	bad := TicketItem{Key: "img", Img: "../../tajne.txt"}
+	d2 := TicketDesign{Items: []TicketItem{bad}}
+	d2.Normalize()
+	if d2.Item("img").Img != "" {
+		t.Errorf("bad image kept: %q", d2.Item("img").Img)
+	}
+
+	dir := t.TempDir()
+	img := image.NewNRGBA(image.Rect(0, 0, 400, 50)) // przezroczysty, 8:1
+	img.Set(10, 10, color.NRGBA{255, 0, 0, 255})
+	var b bytes.Buffer
+	if err := png.Encode(&b, img); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "logo.png"), b.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	it := d.Item("img")
+	it.On, it.Img, it.Size = true, "logo.png", "xl"
+	j := &TicketJob{Design: d, Lang: "pl", Event: "Bal", MediaDir: dir, Seats: []TicketSeat{{Number: 1}}}
+	pdf, err := newTicketPDF(gopdf.Rect{W: A4W, H: A4H})
+	if err != nil {
+		t.Fatal(err)
+	}
+	L := layoutTicket(pdf, j, j.Seats[0])
+	var blk *tkBlock
+	for i := range L.Blocks {
+		if L.Blocks[i].Key == "img" {
+			blk = &L.Blocks[i]
+		}
+	}
+	if blk == nil || blk.X+blk.W > L.StubX || blk.W/blk.H < 7.9 || blk.W/blk.H > 8.1 {
+		t.Fatalf("image block: %+v (stub %v)", blk, L.StubX)
+	}
+	if svg, _, err := TicketPreview(j); err != nil || !strings.Contains(svg, `<g data-k="img">`) {
+		t.Errorf("preview: %v", err)
+	}
+	if _, err := GenerateTickets(dir, j); err != nil {
+		t.Errorf("pdf: %v", err)
+	}
+	j.Design.Item("img").Img = "brak.png" // brakujący plik: bilet bez obrazka
+	if svg, _, err := TicketPreview(j); err != nil || strings.Contains(svg, `data-k="img"`) {
+		t.Errorf("missing image: %v", err)
 	}
 }

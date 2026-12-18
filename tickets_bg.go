@@ -36,8 +36,9 @@ var bgCache struct {
 }
 
 type bgCached struct {
-	b    []byte
-	mime string
+	b      []byte
+	mime   string
+	aspect float64
 }
 
 func bgCacheGet(key string) (bgCached, bool) {
@@ -77,7 +78,7 @@ func ticketBgImage(bg TicketBg, mediaDir string, w, h float64) ([]byte, string, 
 		if err != nil {
 			return nil, "", err
 		}
-		bgCachePut(key, bgCached{b, "image/png"})
+		bgCachePut(key, bgCached{b: b, mime: "image/png"})
 		return b, "image/png", nil
 	case "img":
 		if mediaDir == "" {
@@ -96,7 +97,7 @@ func ticketBgImage(bg TicketBg, mediaDir string, w, h float64) ([]byte, string, 
 		if err != nil {
 			return nil, "", fmt.Errorf("%s: %v", bg.Img, err)
 		}
-		bgCachePut(key, bgCached{b, "image/jpeg"})
+		bgCachePut(key, bgCached{b: b, mime: "image/jpeg"})
 		return b, "image/jpeg", nil
 	}
 	return nil, "", nil
@@ -179,4 +180,54 @@ func coverJPEG(file string, fade, w, h int) ([]byte, error) {
 		return nil, err
 	}
 	return out.Bytes(), nil
+}
+
+// ticketPictureMaxPx - dłuższy bok obrazka na bilecie (px; 34 mm wysokości
+// i cała szerokość biletu przy ~200 dpi)
+const ticketPictureMaxPx = 1500
+
+// ticketPicture - obrazek elementu "img" do PDF i podglądu: PNG (zachowuje
+// przezroczystość), zmniejszony do ticketPictureMaxPx; aspect = szer./wys.
+func ticketPicture(file string) ([]byte, string, float64, error) {
+	st, err := os.Stat(file)
+	if err != nil {
+		return nil, "", 0, err
+	}
+	key := fmt.Sprintf("pic|%s|%d|%d", file, st.ModTime().UnixNano(), st.Size())
+	if c, ok := bgCacheGet(key); ok {
+		return c.b, c.mime, c.aspect, nil
+	}
+	f, err := os.Open(file)
+	if err != nil {
+		return nil, "", 0, err
+	}
+	defer f.Close()
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil {
+		return nil, "", 0, err
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width*cfg.Height > ticketBgMaxPx {
+		return nil, "", 0, fmt.Errorf("image too large: %dx%d", cfg.Width, cfg.Height)
+	}
+	if _, err := f.Seek(0, 0); err != nil {
+		return nil, "", 0, err
+	}
+	src, _, err := image.Decode(f)
+	if err != nil {
+		return nil, "", 0, err
+	}
+	sb := src.Bounds()
+	w, h := sb.Dx(), sb.Dy()
+	if m := max(w, h); m > ticketPictureMaxPx {
+		w, h = max(1, w*ticketPictureMaxPx/m), max(1, h*ticketPictureMaxPx/m)
+	}
+	dst := image.NewNRGBA(image.Rect(0, 0, w, h))
+	draw.CatmullRom.Scale(dst, dst.Bounds(), src, sb, draw.Src, nil)
+	var out bytes.Buffer
+	if err := png.Encode(&out, dst); err != nil {
+		return nil, "", 0, err
+	}
+	c := bgCached{out.Bytes(), "image/png", float64(sb.Dx()) / float64(sb.Dy())}
+	bgCachePut(key, c)
+	return c.b, c.mime, c.aspect, nil
 }

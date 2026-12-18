@@ -4512,6 +4512,14 @@ body.n .about {
   }
 }
 
+.tki-img {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  img { max-width: 140px; max-height: 48px; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .bp-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+}
+
 .tki-fields {
   display: flex;
   flex-wrap: wrap;

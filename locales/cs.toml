@@ -1707,8 +1707,11 @@ theme_default = "Výchozí"
 accent_own = "Vlastní barva"
 ink = "Barva textů"
 ink_hint = "Texty bez vlastní barvy (např. světlé na tmavém pozadí)."
+img_none = "Není vybrán obrázek"
+img_hint = "Banner, logo nebo jiný nahraný obrázek. Velikost je výška; široký obrázek nepřesáhne svou část vstupenky."
 
 [ticket.item]
+img = "Obrázek"
 name = "Název akce"
 date = "Datum a čas"
 text = "Vlastní text"

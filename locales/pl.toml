@@ -1709,8 +1709,11 @@ theme_default = "Domyślny"
 accent_own = "Własny kolor"
 ink = "Kolor napisów"
 ink_hint = "Napisy bez własnego koloru (np. jasne na ciemnym tle)."
+img_none = "Nie wybrano obrazka"
+img_hint = "Banner, logo albo inny obrazek z wgranych. Wielkość to wysokość; szeroki obrazek nie wyjdzie poza swoją część biletu."
 
 [ticket.item]
+img = "Obrazek"
 name = "Nazwa imprezy"
 date = "Data i godzina"
 text = "Własny tekst"

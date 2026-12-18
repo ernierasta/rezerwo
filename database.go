@@ -149,6 +149,9 @@ type Event struct {
 	// PageHead - nagłówek strony gościa, JSON PageHead (pagehead.go,
 	// tools/migration-pagehead.sql)
 	PageHead string `db:"pagehead"`
+	// Ticket - projekt biletu PDF, JSON TicketDesign (tickets.go,
+	// tools/migration-ticket.sql); "" = bilet domyślny
+	Ticket string `db:"ticket"`
 	// AddonsSection, AddonsAfter i OrderNotesDescription czyta już tylko
 	// LegacyOrderDef (orderform.go): formularz zamówienia imprezy, która nie
 	// ma jeszcze zapisanego formularza w designerze pól.
@@ -817,6 +820,12 @@ func (db *DB) EventClearRooms(eventID int64) error {
 		return err
 	}
 	_, err := db.DB.Exec(`DELETE FROM events_rooms WHERE events_id_fk = $1`, eventID)
+	return err
+}
+
+// EventSetTicket zapisuje projekt biletu PDF imprezy (tickets.go).
+func (db *DB) EventSetTicket(eventID, userID int64, ticket string) error {
+	_, err := db.DB.Exec(`UPDATE events SET ticket=$1 WHERE id=$2 AND users_id_fk=$3`, ticket, eventID, userID)
 	return err
 }
 

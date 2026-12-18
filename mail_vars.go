@@ -16,6 +16,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	texttemplate "text/template"
@@ -108,8 +109,10 @@ func (o *OrderFuncs) complete(db *DB) {
 			id, err := strconv.ParseInt(part, 10, 64)
 			if err != nil {
 				o.RoomsL = append(o.RoomsL, part)
+				o.RoomIDsL = append(o.RoomIDsL, 0)
 				continue
 			}
+			o.RoomIDsL = append(o.RoomIDsL, id)
 			if _, ok := names[id]; !ok {
 				room, err := db.RoomGetByID(id)
 				if err != nil {
@@ -461,6 +464,7 @@ func MailTestAPI(db *DB, mailConf MailConfig, cs *sessions.CookieStore) func(w h
 			}
 		} else {
 			of := sampleOrderFuncs(db, user, lang, mail.ID, false)
+			defer of.cleanup()
 			var err error
 			subject, text, err = renderSampleMail(of, m)
 			if err != nil {
@@ -489,10 +493,12 @@ type OrderFuncs struct {
 	Sits, Rooms, Prices string
 	SitsL, PricesL      []int
 	RoomsL              []string
-	Email               string
-	Password            string
-	Name, Surname       string
-	Phone, Notes        string
+	// RoomIDsL - ID sal miejsc (stoły na biletach); bez nich sala po nazwie
+	RoomIDsL      []int64
+	Email         string
+	Password      string
+	Name, Surname string
+	Phone, Notes  string
 
 	DB            *DB
 	User          User
@@ -513,6 +519,8 @@ type OrderFuncs struct {
 
 	// payPrefix - początek wiadomości dla odbiorcy z imprezy (complete)
 	payPrefix string
+	// tmpDirs - katalogi z biletami PDF tej wysyłki (cleanup)
+	tmpDirs []string
 
 	// OrderIDs - zamówienia, których dodatki wstawia .Addons (przy wysyłce
 	// z panelu jeden adres może mieć kilka zamówień)
@@ -562,27 +570,47 @@ func (o *OrderFuncs) QRPayMail(accountName string) template.HTML {
 	return embedImg(&o.EmbeddedImgs, name, p)
 }
 
-// PDF generates and attaches generated pdf files
+// PDF dołącza do maila bilety PDF zamówienia (tickets.go) w projekcie
+// imprezy. info - dawny "Tekst na bilecie": trafia na bilet tylko, gdy
+// impreza nie ma jeszcze własnego projektu. Pliki leżą w katalogu
+// tymczasowym do cleanup() po wysyłce.
 func (o *OrderFuncs) PDF(info string) template.HTML {
 	o.PDFAttached = true
-	if o.Preview {
+	if o.Preview || len(o.SitsL) == 0 {
 		return template.HTML("")
 	}
-	p := &TicketParams{
-		UserName:         o.User.Organization.String,
-		UserURL:          o.User.URL,
-		EventName:        o.EventName,
-		EventDescription: info,
-		SeatNrs:          o.SitsL,
-		Rooms:            o.RoomsL,
-		Lang:             KnownLang(o.Lang),
+	event := Event{Name: o.EventName, Language: ToNS(o.Lang)}
+	if o.EventID != 0 {
+		ev, err := o.DB.EventGetByID(o.EventID)
+		if err != nil {
+			log.Printf("OrderFuncs.PDF: event %d: %v", o.EventID, err)
+		} else {
+			event = ev
+		}
 	}
-
-	attFiles, err := GenerateTicketsPDF(p)
+	d, _ := eventTicketDesign(o.DB, event, info)
+	job := newTicketJob(o.User, event, d, ticketSeats(o.DB, event, o.SitsL, o.RoomIDsL, o.RoomsL, o.PricesL))
+	dir, err := os.MkdirTemp("", TicketTmpPrefix+"*")
 	if err != nil {
-		log.Printf("OrderFuncs-PDF: problem generating pdf ticket, %v", err)
+		log.Printf("OrderFuncs.PDF: %v", err)
+		return template.HTML("")
 	}
-
-	o.AttachedFiles = append(o.AttachedFiles, attFiles...)
+	o.tmpDirs = append(o.tmpDirs, dir)
+	files, err := GenerateTickets(dir, job)
+	if err != nil {
+		log.Printf("OrderFuncs.PDF: event %d: %v", o.EventID, err)
+	}
+	o.AttachedFiles = append(o.AttachedFiles, files...)
 	return template.HTML("")
+}
+
+// cleanup usuwa bilety PDF po wysłaniu maila (małą literą, żeby szablon
+// maila nie mógł jej wywołać)
+func (o *OrderFuncs) cleanup() {
+	for _, d := range o.tmpDirs {
+		if err := os.RemoveAll(d); err != nil {
+			log.Printf("OrderFuncs.cleanup: %v", err)
+		}
+	}
+	o.tmpDirs = nil
 }

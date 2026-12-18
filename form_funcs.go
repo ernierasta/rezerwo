@@ -369,3 +369,8 @@ func ConvertMultiplicationToAmmountMultiplTotal(s string) (string, string, strin
 	}
 	return ammount, multiplier, sum
 }
+
+// sanitize - nazwa pliku bez separatorów ścieżki i spacji
+func sanitize(s string) string {
+	return strings.NewReplacer(" ", "_", "/", "_", "\\", "_").Replace(s)
+}

@@ -456,7 +456,8 @@ func ReservationOrderStatusHTML(db *DB, mailConf MailConfig) func(w http.Respons
 		// tekst po zamówieniu też jest szablonem (np. z kodem QR)
 		statusTitle, statusText := orderedNoteOrDefault(db, event, user, o, lng)
 		pageOF := orderFuncsFromOrder(o, db, user)
-		pageOF.Web = true // obrazki (.Sponsors) jako adresy, nie cid:
+		defer pageOF.cleanup() // bilety PDF w tekście strony nikomu nie idą
+		pageOF.Web = true      // obrazki (.Sponsors) jako adresy, nie cid:
 		p := ReservationOrderStatusVars{
 			LBLLang:       lng,
 			LBLTitle:      T(lng, "order.page_title"),
@@ -496,6 +497,7 @@ func sendOrderMails(db *DB, conf MailConfig, event Event, user User, o Order) {
 				append(n.Files(user), of.AttachedFiles...), append(n.Images(user), of.EmbeddedImgs...)); err != nil {
 				log.Printf("sendOrderMails: guest mail: %v", err)
 			}
+			of.cleanup()
 		}
 	}
 
@@ -511,6 +513,7 @@ func sendOrderMails(db *DB, conf MailConfig, event Event, user User, o Order) {
 		}
 		of := orderFuncsFromOrder(o, db, user)
 		text := renderOrderTmpl(n.Text, of)
+		of.cleanup() // mail organizatora jest bez biletów
 		if err := conf.Send(Mail{
 			From:     conf.From,
 			To:       append(admins, user.Email),

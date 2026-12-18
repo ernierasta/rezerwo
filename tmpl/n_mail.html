@@ -44,9 +44,10 @@
       <input type="checkbox" id="f-pdf">
       <label for="f-pdf">{{T "mail.pdf"}}</label>
     </div>
+    {{/* dawny "Tekst na bilecie" ({{.PDF "..."}}) zostaje w mailu bez zmian:
+         impreza bez własnego projektu biletu dalej go drukuje (tickets.go) */}}
+    <input type="hidden" id="f-pdf-info">
     <div class="f" id="pdf-info-f" hidden>
-      <label for="f-pdf-info">{{T "mail.pdf_info"}}</label>
-      <input class="inp" id="f-pdf-info">
       <small>{{T "mail.pdf_hint"}}</small>
     </div>
   </div>

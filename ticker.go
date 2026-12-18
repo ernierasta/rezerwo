@@ -38,9 +38,10 @@ func RemoveStalledOrders(db *DB) {
 const GENERATEDMAXAGE = 7 * 24 * time.Hour
 
 // StartGeneratedCleanup raz na dobę (i zaraz po starcie) usuwa stare kody QR
-// płatności (media/<org>/qrcode) i bilety PDF (media/<org>/pdf/...). To tylko
-// pliki pośrednie: strona albo mail tworzy je na nowo przy każdym użyciu
-// (qrPayImage, GenerateTicketsPDF), a ich nazwy zawierają nazwiska gości.
+// płatności (media/<org>/qrcode), dawne bilety PDF (media/<org>/pdf/...)
+// i pozostawione katalogi tymczasowe biletów. To tylko pliki pośrednie:
+// strona albo mail tworzy je na nowo przy każdym użyciu (qrPayImage,
+// OrderFuncs.PDF), a ich nazwy zawierają nazwiska gości.
 func StartGeneratedCleanup(mediaRoot string) {
 	go func() {
 		for {
@@ -82,6 +83,27 @@ func RemoveGeneratedFiles(mediaRoot string, before time.Time) int {
 	}
 	if n > 0 {
 		log.Printf("RemoveGeneratedFiles: removed %d old QR codes/tickets", n)
+	}
+	removeTicketTmp(os.TempDir(), time.Now().Add(-time.Hour))
+	return n
+}
+
+// removeTicketTmp kasuje katalogi biletów PDF (OrderFuncs.PDF) starsze niż
+// before - zwykle znikają zaraz po wysłaniu maila, zostają tylko po awarii
+func removeTicketTmp(tmp string, before time.Time) int {
+	dirs, err := filepath.Glob(filepath.Join(tmp, TicketTmpPrefix+"*"))
+	if err != nil {
+		return 0
+	}
+	n := 0
+	for _, d := range dirs {
+		if info, err := os.Stat(d); err == nil && info.IsDir() && info.ModTime().Before(before) {
+			if err := os.RemoveAll(d); err != nil {
+				log.Printf("removeTicketTmp: %v", err)
+			} else {
+				n++
+			}
+		}
 	}
 	return n
 }

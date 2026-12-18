@@ -1,0 +1,60 @@
+{{define "body"}}
+<div class="doc tkd" id="tkd" data-event-id="{{.ID}}" data-saved="{{if .Saved}}1{{end}}">
+  {{template "up" .}}
+  <div class="dh">
+    <h3>{{T "ticket.title"}} <span class="kind">{{T "ticket.sec"}}</span></h3>
+    <div class="r">
+      <span class="tkd-state muted" id="tk-state" aria-live="polite"></span>
+      <button type="button" class="btn quiet" id="tk-pdf">{{T "ticket.sample_pdf"}}</button>
+      <button type="button" class="btn" id="tk-save" title="Ctrl+S">{{T "common.save"}}</button>
+    </div>
+  </div>
+  <p class="dsub">{{.Name}} · {{T "ticket.intro"}}</p>
+  {{if not .MailPDF}}
+  <p class="tkd-note">{{if .HasMail}}{{T "ticket.not_sent_hint"}} <a href="/admin/mails/{{.MailID}}?back={{printf "/admin/events/%d/ticket" .ID}}">{{T "mail.edit"}} …</a>{{else}}{{T "ticket.no_mail_hint"}} <a href="/admin/events/{{.ID}}#mail-gosc">{{T "event.sec.mail_guest"}}</a>{{end}}</p>
+  {{end}}
+
+  <!-- podgląd: SVG z serwera (tickets.go), odświeżany po każdej zmianie -->
+  <div class="tkd-stage">
+    <div class="tkd-prev" id="tk-prev">{{.SVG}}</div>
+    <div class="tkd-meta"><span id="tk-files"></span><span id="tk-perpage"></span></div>
+    <ul class="tkd-warn" id="tk-warn" hidden></ul>
+  </div>
+
+  <div class="tkd-parts">
+    <section class="tkd-part">
+      <h5>{{T "ticket.part_main"}}</h5>
+      <small>{{T "ticket.part_main_hint"}}</small>
+      <div class="tkd-list" id="tk-main"></div>
+    </section>
+    <section class="tkd-part stub">
+      <h5>{{T "ticket.part_stub"}}</h5>
+      <small>{{T "ticket.part_stub_hint"}}</small>
+      <div class="tkd-list" id="tk-stub"></div>
+    </section>
+  </div>
+
+  <div class="tkd-opts">
+    <div class="f"><label>{{T "ticket.height"}}</label>
+      <div class="seg" id="tk-height" role="radiogroup" aria-label="{{T "ticket.height"}}">
+        <button type="button" data-v="s">{{T "ticket.h_s"}}</button>
+        <button type="button" data-v="m">{{T "ticket.h_m"}}</button>
+        <button type="button" data-v="l">{{T "ticket.h_l"}}</button>
+      </div></div>
+    <div class="f"><label>{{T "ticket.accent"}}</label>
+      <div class="tkd-sw" id="tk-accent" role="radiogroup" aria-label="{{T "ticket.accent"}}">
+        {{range .Accents}}<button type="button" data-v="{{.}}" style="--sw:{{if .}}{{.}}{{else}}#1c1c1e{{end}}" title="{{if .}}{{.}}{{else}}{{T "ticket.accent_none"}}{{end}}" aria-label="{{if .}}{{.}}{{else}}{{T "ticket.accent_none"}}{{end}}"></button>{{end}}
+      </div>
+      <small>{{T "ticket.accent_hint"}}</small></div>
+    <div class="f"><label for="tk-file">{{T "ticket.file"}}</label>
+      <input class="inp" id="tk-file" maxlength="200" spellcheck="false">
+      <small id="tk-file-hint"></small></div>
+  </div>
+  <p class="tkd-reset"><button type="button" class="link" id="tk-reset">{{T "ticket.reset"}}</button></p>
+
+  <script type="application/json" id="tk-data">{"design": {{.Design}}, "default": {{.Default}}, "event": {{.Name}}, "org": {{.OrgName}}, "date": {{.EventDate}}}</script>
+</div>
+{{end}}
+{{define "scripts"}}
+<script src="{{asset "/js/n_ticket.js"}}"></script>
+{{end}}

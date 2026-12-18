@@ -4207,3 +4207,237 @@ body.n .about {
   .hv-screen { width: min(100vw, calc((100vh - 52px) * 16 / 9)); margin: 0 auto; }
   .hv-bar { background: #fff; }
 }
+
+// --- bilet PDF: edytor (tmpl/n_ticket.html, js/n_ticket.js) i miniatura -----
+
+// Czcionka podglądu biletu = ta sama co w PDF (media/fonts, tickets.go):
+// napisy w SVG mają textLength z pomiaru gopdf.
+@font-face {
+  font-family: "TicketNoto";
+  src: url("/media/fonts/NotoSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "TicketNoto";
+  src: url("/media/fonts/NotoSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+}
+
+.tk-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 14px rgba(20, 30, 40, .13));
+
+  .tk-hit { fill: transparent; }
+}
+
+// miniatura w sekcji "Bilety PDF" strony imprezy
+.tk-thumb {
+  max-width: 640px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.tkd { max-width: 1080px; }
+
+.tkd-note {
+  margin-top: 12px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--lemon);
+  font-size: 14.5px;
+}
+
+// podgląd stoi u góry ekranu, gdy przewija się karty elementów
+.tkd-stage {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-top: 16px;
+  padding: 14px 0 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.tkd-prev {
+  max-width: min(100%, 84vh);
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(0, 0, 0, .07) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    var(--surface);
+
+  .tk-svg { max-height: 36vh; margin: 0 auto; width: auto; max-width: 100%; }
+  g[data-k] { cursor: pointer; }
+  g[data-k]:hover .tk-hit,
+  g.hl .tk-hit {
+    fill: rgba(60, 120, 200, .1);
+    stroke: var(--blue-deep);
+    stroke-width: .3;
+    stroke-dasharray: 1 .7;
+  }
+}
+
+.tkd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.tkd-warn {
+  max-width: 760px;
+  margin: 8px auto 0;
+  padding: 7px 14px 7px 30px;
+  border-radius: 8px;
+  background: var(--lemon);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.tkd-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.tkd-part {
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+
+  &.stub { border-left: 2px dashed var(--line-strong, var(--muted)); }
+  h5 { margin: 0; font-size: 15.5px; font-weight: 600; }
+  > small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+}
+
+.tkd-list { display: flex; flex-direction: column; gap: 8px; }
+.tkd-empty { color: var(--muted); font-size: 14px; padding: 10px 2px; }
+
+.tki {
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  transition: border-color .15s, box-shadow .15s;
+
+  &:hover, &:focus-within { border-color: var(--blue-deep); }
+  &.off { background: transparent; }
+  &.off .tki-on b { color: var(--muted); font-weight: 500; }
+  &.cut { border-color: var(--warn-ink); box-shadow: inset 3px 0 0 var(--warn-ink); }
+  &.flash { animation: tki-flash 1.1s ease-out; }
+}
+
+@keyframes tki-flash {
+  0% { box-shadow: 0 0 0 4px rgba(60, 120, 200, .35); }
+  100% { box-shadow: 0 0 0 0 rgba(60, 120, 200, 0); }
+}
+
+.tki-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tki-on {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+
+  input { margin: 0; width: 16px; height: 16px; }
+  b { font-weight: 600; }
+}
+
+.tki-mv {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+
+.tki-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1;
+
+  &:hover:not([disabled]) { border-color: var(--blue-deep); color: var(--blue-deep); }
+  &[disabled] { opacity: .35; cursor: default; }
+  &.side { margin-left: 4px; }
+}
+
+.tki-b {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 9px 0 2px 25px;
+
+  .inp { width: 100%; }
+  textarea.inp { min-height: 64px; resize: vertical; }
+  small { color: var(--muted); font-size: 13px; }
+}
+
+.tki-f {
+  width: 100%;
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+}
+
+.tkd-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+
+  > .f { flex: 1 1 200px; min-width: 0; }
+  > .f:first-child { flex: 0 0 auto; }
+  > .f:last-child { flex: 1 1 260px; }
+  .seg button { white-space: nowrap; }
+}
+
+.tkd-sw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: 230px;
+
+  button {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--sw);
+    box-shadow: 0 0 0 1px var(--line);
+
+    &.on { box-shadow: 0 0 0 2px var(--blue-deep); }
+  }
+}
+
+.tkd-reset { margin-top: 14px; }
+
+@media (max-width: 760px) {
+  .tkd-parts { grid-template-columns: minmax(0, 1fr); }
+  .tkd-opts .seg { flex-wrap: wrap; }
+  .tkd-stage { margin-top: 12px; padding: 10px 0 8px; }
+}

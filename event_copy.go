@@ -305,6 +305,16 @@ func EventCopyAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, 
 			log.Printf("EventCopyAPI: page head: %v", err)
 		}
 
+		// projekt biletu przechodzi, własna nazwa na bilecie i pliku nie
+		if src.Ticket != "" {
+			d, _ := ParseTicketDesign(src.Ticket, "", false)
+			d.Item("name").Text = ""
+			d.File = ""
+			if err := db.EventSetTicket(newEventID, user.ID, d.String()); err != nil {
+				log.Printf("EventCopyAPI: ticket: %v", err)
+			}
+		}
+
 		// rooms + prices
 		var problems []string
 		for _, rm := range m.Rooms {

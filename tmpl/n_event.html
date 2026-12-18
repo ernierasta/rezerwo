@@ -206,6 +206,18 @@
       </div>
     </div>
 
+    <!-- Bilety PDF (tickets_ui.go): miniatura, edytor na osobnej stronie -->
+    <div class="sec" data-sec="bilety">
+      <div class="sec-h">{{template "secico" "bilety"}}<b>{{T "ticket.sec"}}</b><span{{if not .TicketMailPDF}} class="muted"{{end}}>{{.SumTicket}}</span><a class="act" href="#bilety">{{T "common.show"}}</a></div>
+      <div class="sec-b" hidden>
+        <div class="tk-thumb">{{.TicketSVG}}</div>
+        {{if not .TicketMailPDF}}
+        <p class="muted small" style="margin-top:10px">{{if .TicketHasMail}}{{T "ticket.not_sent_hint"}} <a href="/admin/mails/{{.ThankYouMailID}}?back={{printf "/admin/events/%d#bilety" .ID}}">{{T "mail.edit"}} …</a>{{else}}{{T "ticket.no_mail_hint"}} <a href="#mail-gosc">{{T "event.sec.mail_guest"}}</a>{{end}}</p>
+        {{end}}
+        {{if not .RO}}<div class="sec-f"><a class="btn" href="/admin/events/{{.ID}}/ticket">{{T "ticket.design"}} →</a></div>{{end}}
+      </div>
+    </div>
+
     <!-- Mail do administratora -->
     <div class="sec" data-sec="mail-admin" data-cfg>
       <div class="sec-h">{{template "secico" "mail-admin"}}<b>{{T "event.sec.mail_admin"}}</b><span {{if .MissMailAdmin}}class="miss"{{end}}>{{.SumMailAdmin}}</span><a class="act" href="#mail-admin">{{if .MissMailAdmin}}{{T "common.set"}}{{else}}{{T "common.change"}}{{end}}</a></div>

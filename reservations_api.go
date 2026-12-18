@@ -432,10 +432,12 @@ func sendEventMailToOrder(db *DB, mailConf MailConfig, user User, event Event, m
 
 	var sits, prices []int
 	var rooms []string
+	var roomIDs []int64
 	var total int64
 	for _, rf := range frs {
 		sits = append(sits, int(rf.ChairNumber))
 		rooms = append(rooms, rf.RoomName)
+		roomIDs = append(roomIDs, rf.RoomID)
 		prices = append(prices, int(rf.Price.Int64))
 		total += rf.Price.Int64
 	}
@@ -445,6 +447,8 @@ func sendEventMailToOrder(db *DB, mailConf MailConfig, user User, event Event, m
 		first.CustName.String, first.CustSurname.String, first.CustPhone.String,
 		first.CustEmail.String, first.Notes.String, event.Name, sits, prices, rooms,
 		event.ID, total, user, db)
+	of.RoomIDsL = roomIDs
+	defer of.cleanup()
 	seen := map[int64]bool{}
 	for _, rf := range frs {
 		if id := rf.OrderID.Int64; id != 0 && !seen[id] {

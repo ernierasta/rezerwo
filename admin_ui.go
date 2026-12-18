@@ -722,6 +722,12 @@ type nEventVars struct {
 	Sponsors    nSponsorsPick
 	SumSponsors string
 
+	// bilety PDF (tickets_ui.go): miniatura i podsumowanie
+	TicketSVG     template.HTML
+	SumTicket     string
+	TicketMailPDF bool
+	TicketHasMail bool
+
 	// formularz zamówienia (orderform.go)
 	SumAddons        string
 	AddonsTemplateID int64
@@ -1100,6 +1106,30 @@ func fillEventSummaries(db *DB, user User, event Event, lang string, v *nEventVa
 		names = append(names, f.Label)
 	}
 	v.SumAddons = T(lang, "form.fields_count", len(v.OrderFields)) + ": " + strings.Join(names, ", ")
+
+	fillEventTicket(db, user, event, lang, v)
+}
+
+// fillEventTicket - sekcja "Bilety PDF": miniatura biletu i podsumowanie
+func fillEventTicket(db *DB, user User, event Event, lang string, v *nEventVars) {
+	info, attached := mailTicketInfo(db, user, event)
+	d, saved := eventTicketDesign(db, event, info)
+	svg, _, err := TicketPreview(newTicketJob(user, event, d, sampleTicketSeats(db, event, 1)))
+	if err != nil {
+		log.Printf("fillEventTicket: event %d: %v", event.ID, err)
+	}
+	v.TicketSVG = template.HTML(svg)
+	v.TicketMailPDF = attached
+	v.TicketHasMail = event.ThankYouNotificationsID.Int64 > 0
+	if saved {
+		v.SumTicket = T(lang, "ticket.sum_own")
+	} else {
+		v.SumTicket = T(lang, "ticket.sum_default")
+	}
+	v.SumTicket += " · " + T(lang, "ticket.per_page", d.PerPage())
+	if !attached {
+		v.SumTicket += " · " + T(lang, "ticket.sum_not_sent")
+	}
 }
 
 // fillEventReport liczy rozliczenie imprezy po cenach miejsc.

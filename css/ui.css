@@ -8085,6 +8085,34 @@ body.n.scan .btn.quiet {
   border-color: rgba(255, 255, 255, 0.35);
 }
 
+.scan-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  flex: none;
+}
+
+.scan-top .scan-ev .scan-brand {
+  font: 700 13px/1.2 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fc1e6;
+}
+
+.scan-brandrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font: 600 22px/1 var(--display);
+  letter-spacing: 0.02em;
+}
+.scan-brandrow .scan-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+
 .scan-list {
   max-width: 560px;
   margin: 0 auto;
@@ -8146,7 +8174,7 @@ body.n.scan .btn.quiet {
 .scan-top .scan-back {
   font-size: 34px;
   line-height: 1;
-  padding: 0 10px 4px 2px;
+  padding: 0 4px 4px 2px;
   text-decoration: none;
 }
 .scan-top .scan-ev {

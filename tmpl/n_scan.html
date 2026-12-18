@@ -21,7 +21,8 @@
 {{if .Event}}
   <div class="scan-top">
     <a class="scan-back" href="/admin/scan/" aria-label="{{T "scan.back"}}">‹</a>
-    <div class="scan-ev"><b>{{.Event.Name}}</b><span>{{.Event.Date}}</span></div>
+    <img class="scan-logo" src="/img/scan-192.png" alt="">
+    <div class="scan-ev"><span class="scan-brand">{{T "app.name"}} · {{T "scan.app"}}</span><b>{{.Event.Name}}</b><span>{{.Event.Date}}</span></div>
     <div class="scan-count" id="sc-count" title="{{T "scan.count_title"}}">–</div>
   </div>
   <main id="scan" class="scan-main" data-event-id="{{.Event.ID}}" data-jsqr="{{asset "/js/jsQR.js"}}">
@@ -45,6 +46,7 @@
   </main>
 {{else}}
   <main class="scan-list">
+    <div class="scan-brandrow"><img class="scan-logo" src="/img/scan-192.png" alt=""><span>{{T "app.name"}}</span></div>
     <h1>{{T "scan.title"}}</h1>
     {{if .Org}}<p class="scan-org">{{.Org}}</p>{{end}}
     {{if .Events}}

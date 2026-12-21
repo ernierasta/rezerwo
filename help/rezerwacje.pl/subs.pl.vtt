@@ -1,67 +1,100 @@
 WEBVTT
 
-00:00:00.039 --> 00:00:03.604
+00:00:00.022 --> 00:00:03.587
 Goście zamawiają miejsca, a Ty sprawdzasz wpłaty.
 
-00:00:03.604 --> 00:00:10.078
+00:00:03.587 --> 00:00:10.061
 Pokażemy, gdzie widać stan sprzedaży, jak oznaczyć zapłatę i jak przypomnieć o płatności.
 
-00:00:10.579 --> 00:00:16.129
+00:00:10.561 --> 00:00:16.111
 Już na liście imprez pasek pokazuje, ile miejsc jest zapłaconych i zamówionych.
 
-00:00:16.129 --> 00:00:17.253
+00:00:16.111 --> 00:00:17.235
 Kliknij imprezę.
 
-00:00:17.752 --> 00:00:23.023
+00:00:17.734 --> 00:00:23.005
 W imprezie, w sekcji „Raporty”, jest podsumowanie: zapłacone,
 
-00:00:23.023 --> 00:00:28.726
+00:00:23.005 --> 00:00:28.708
 zamówione i wolne miejsca, kwoty według cen i ostatnie zamówienia.
 
-00:00:29.227 --> 00:00:32.508
+00:00:29.210 --> 00:00:32.491
 Wszystkie zamówienia są w pełnym raporcie.
 
-00:00:32.508 --> 00:00:37.585
+00:00:32.491 --> 00:00:37.568
 Każdy wiersz to jedno zamówienie: osoba, miejsca, status i kwota.
 
-00:00:38.087 --> 00:00:41.126
+00:00:38.071 --> 00:00:41.110
 Przyciski nad tabelą filtrują zamówienia.
 
-00:00:41.126 --> 00:00:44.314
+00:00:41.110 --> 00:00:44.298
 „Zamówione” to te, które czekają na wpłatę,
 
-00:00:44.314 --> 00:00:48.909
+00:00:44.298 --> 00:00:48.893
 a „Bez wpłaty ponad 7 dni” od razu pokazuje, komu przypomnieć.
 
-00:00:49.409 --> 00:00:55.639
+00:00:49.398 --> 00:00:55.628
 Zaznacz te zamówienia, wybierz mail „Przypomnienie o płatności” i kliknij „Wyślij mail”.
 
-00:00:55.639 --> 00:00:59.886
+00:00:55.628 --> 00:00:59.875
 Każdy gość dostanie przypomnienie ze swoją kwotą i kodem QR.
 
-00:01:00.388 --> 00:01:05.084
+00:01:00.377 --> 00:01:06.809
+Czasem do maila trzeba coś dopisać, na przykład wyjaśnić, dlaczego przychodzi ponownie.
+
+00:01:06.809 --> 00:01:11.246
+Zaznacz gości, wybierz mail i kliknij „Popraw i wyślij raz”.
+
+00:01:12.351 --> 00:01:16.308
+Żółta ramka przypomina: zmiana dotyczy tylko tej wysyłki.
+
+00:01:16.308 --> 00:01:21.515
+Mail w katalogu zostaje bez zmian, a to, co dopiszesz, zniknie po wysłaniu.
+
+00:01:24.207 --> 00:01:29.104
+W podglądzie zobaczysz mail z prawdziwymi danymi pierwszej zaznaczonej osoby.
+
+00:01:29.104 --> 00:01:30.567
+Potem kliknij „Wyślij”.
+
+00:01:35.259 --> 00:01:41.333
+A jeśli potrzebujesz zupełnie nowego maila, zaznacz gości i kliknij „Nowy mail”.
+
+00:01:41.333 --> 00:01:46.345
+Zaczniesz od pustego, od gotowego szablonu albo od kopii własnego.
+
+00:01:51.596 --> 00:01:53.902
+Ten mail zapisze się na stałe.
+
+00:01:53.902 --> 00:02:01.129
+Wpisz temat i treść, a potem wybierz: samo „Zapisz w katalogu” albo od razu „Zapisz i wyślij”.
+
+00:02:09.443 --> 00:02:14.765
+Nowy mail jest już na liście i możesz go wysłać teraz albo przy każdej następnej okazji.
+
+00:02:15.266 --> 00:02:19.962
 Gdy wpłata przyjdzie na konto, wyszukaj gościa po nazwisku.
 
-00:01:05.084 --> 00:01:10.655
+00:02:19.962 --> 00:02:25.533
 Wiadomość z przelewu, na przykład BAL2027 i nazwisko, łatwo dopasować.
 
-00:01:11.159 --> 00:01:14.895
+00:02:26.038 --> 00:02:29.774
 Zaznacz zamówienie i kliknij „Oznacz jako zapłacone”.
 
-00:01:14.895 --> 00:01:19.265
+00:02:29.774 --> 00:02:34.144
 Po prawej widać szczegóły zamówienia i historię zmian statusu.
 
-00:01:20.178 --> 00:01:24.019
+00:02:34.711 --> 00:02:38.552
 Próbne zamówienie albo takie, którego gość nie opłaci,
 
-00:01:24.019 --> 00:01:27.362
+00:02:38.552 --> 00:02:41.895
 usuniesz tak samo: zaznacz je i kliknij „Usuń”.
 
-00:01:27.362 --> 00:01:29.994
+00:02:41.895 --> 00:02:44.527
 Miejsca od razu wracają do sprzedaży.
 
-00:01:30.494 --> 00:01:36.163
+00:02:45.028 --> 00:02:50.697
 Widok „Miejsca” pokazuje każde miejsce osobno, na przykład do listy przy wejściu.
 
-00:01:36.163 --> 00:01:38.892
+00:02:50.697 --> 00:02:53.426
 Przycisk CSV pobiera tabelę do arkusza.

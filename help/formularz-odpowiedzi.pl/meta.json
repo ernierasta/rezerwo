@@ -2,10 +2,10 @@
  "slug": "formularz-odpowiedzi",
  "lang": "pl",
  "title": "Odpowiedzi, mail z potwierdzeniem i zamykanie zapisów",
- "desc": "Gdzie są zgłoszenia i jak je przejrzeć, przefiltrować i pobrać? Jak wysłać gościom potwierdzenie, zamknąć zapisy w terminie i komu dać link do formularza.",
+ "desc": "Gdzie są zgłoszenia i jak je przejrzeć, przefiltrować i pobrać? Jak poprawić zgłoszenie, wysłać gościom potwierdzenie albo inny mail, zamknąć zapisy w terminie i komu dać link do formularza.",
  "order": 140,
  "group": "forms",
- "duration": 163.3,
+ "duration": 220.15,
  "width": 1280,
  "height": 720,
  "chapters": [
@@ -18,18 +18,26 @@
    "title": "Odpowiedzi"
   },
   {
-   "t": 84.26,
+   "t": 84.29,
+   "title": "Poprawianie zgłoszenia"
+  },
+  {
+   "t": 104.95,
    "title": "Mail z potwierdzeniem"
   },
   {
-   "t": 118.37,
+   "t": 138.99,
+   "title": "Mail do wybranych osób"
+  },
+  {
+   "t": 175.21,
    "title": "Zamykanie zapisów"
   },
   {
-   "t": 144.06,
+   "t": 200.9,
    "title": "Link do formularza"
   }
  ],
  "voice": "vox:rezerwo-lektorka",
- "recorded": "2026-12-14T18:19:10.563Z"
+ "recorded": "2026-12-21T09:22:59.050Z"
 }

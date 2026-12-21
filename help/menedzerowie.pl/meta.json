@@ -1,0 +1,30 @@
+{
+ "slug": "menedzerowie",
+ "lang": "pl",
+ "title": "Menedżerowie: loginy, uprawnienia i dopisywanie osób",
+ "desc": "Jak dać dostęp do panelu innym osobom, każdej tylko tam, gdzie trzeba? Login, uprawnienia i dopisywanie osób do funkcji.",
+ "order": 100,
+ "duration": 121.67,
+ "width": 1280,
+ "height": 720,
+ "chapters": [
+  {
+   "t": 10.61,
+   "title": "Nowy login"
+  },
+  {
+   "t": 34.14,
+   "title": "Uprawnienia"
+  },
+  {
+   "t": 71.67,
+   "title": "Co widzi menedżer"
+  },
+  {
+   "t": 81.48,
+   "title": "Dopisywanie osób"
+  }
+ ],
+ "voice": "vox:rezerwo-lektorka",
+ "recorded": "2026-12-21T09:32:51.307Z"
+}

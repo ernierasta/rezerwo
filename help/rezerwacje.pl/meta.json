@@ -2,37 +2,45 @@
  "slug": "rezerwacje",
  "lang": "pl",
  "title": "Rezerwacje i płatności",
- "desc": "Kto zapłacił, a kto nie? Jak oznaczyć wpłatę, przypomnieć o płatności, usunąć zamówienie i pobrać listę gości.",
+ "desc": "Kto zapłacił, a kto nie? Jak oznaczyć wpłatę, przypomnieć o płatności, dopisać coś do maila tylko na raz, usunąć zamówienie i pobrać listę gości.",
  "order": 30,
- "duration": 101.2,
+ "duration": 175.73,
  "width": 1280,
  "height": 720,
  "chapters": [
   {
-   "t": 10.58,
+   "t": 10.56,
    "title": "Stan sprzedaży"
   },
   {
-   "t": 29.23,
+   "t": 29.21,
    "title": "Pełny raport"
   },
   {
-   "t": 49.41,
+   "t": 49.4,
    "title": "Przypomnienie o płatności"
   },
   {
-   "t": 60.39,
+   "t": 60.38,
+   "title": "Mail zmieniony tylko na raz"
+  },
+  {
+   "t": 95.26,
+   "title": "Nowy mail z raportu"
+  },
+  {
+   "t": 135.27,
    "title": "Oznaczanie wpłat"
   },
   {
-   "t": 80.18,
+   "t": 154.71,
    "title": "Usuwanie zamówienia"
   },
   {
-   "t": 90.49,
+   "t": 165.03,
    "title": "Miejsca i eksport"
   }
  ],
  "voice": "vox:rezerwo-lektorka",
- "recorded": "2026-12-14T13:43:59.702Z"
+ "recorded": "2026-12-21T09:18:50.577Z"
 }

@@ -1,133 +1,142 @@
 WEBVTT
 
-00:00:00.036 --> 00:00:05.352
+00:00:00.022 --> 00:00:05.338
 W tym filmie przygotujemy imprezę od zera, aż do sprzedaży biletów: terminy,
 
-00:00:05.352 --> 00:00:09.479
+00:00:05.338 --> 00:00:09.465
 salę ze stołami, cenę, konto do przelewów i mail dla gości.
 
-00:00:09.980 --> 00:00:16.706
+00:00:09.965 --> 00:00:16.691
 Na stronie głównej panelu kliknij „Nowa impreza”, wpisz jej nazwę i kliknij „Utwórz”.
 
-00:00:18.301 --> 00:00:20.008
+00:00:18.129 --> 00:00:19.836
 To jest strona imprezy.
 
-00:00:20.008 --> 00:00:24.238
+00:00:19.836 --> 00:00:24.066
 Każdy wiersz to jedna część ustawień: „Zmień” ją rozwija,
 
-00:00:24.238 --> 00:00:26.836
+00:00:24.066 --> 00:00:26.664
 a „Zapisz” zapisuje tylko tę część.
 
-00:00:27.340 --> 00:00:32.551
+00:00:27.169 --> 00:00:32.380
 Terminy: data imprezy oraz okres, w którym goście mogą rezerwować miejsca.
 
-00:00:32.551 --> 00:00:36.353
+00:00:32.380 --> 00:00:36.182
 Sprzedaż otworzy się sama pierwszego dnia tego okresu.
 
-00:00:42.859 --> 00:00:44.359
+00:00:42.661 --> 00:00:44.161
 Teraz sala i cena.
 
-00:00:44.359 --> 00:00:49.611
+00:00:44.161 --> 00:00:49.413
 Wpisz cenę biletu, a potem utwórz salę przyciskiem „Nowa sala”.
 
-00:00:49.611 --> 00:00:54.196
+00:00:49.413 --> 00:00:53.998
 Wybierz pustą salę, nadaj jej nazwę i kliknij „Utwórz”.
 
-00:00:57.185 --> 00:00:58.972
+00:00:56.834 --> 00:00:58.621
 Otwiera się projektant sali.
 
-00:00:58.972 --> 00:01:02.291
+00:00:58.621 --> 00:01:01.940
 Najpierw ustaw jej rozmiar w części „Sala i siatka”,
 
-00:01:02.291 --> 00:01:05.036
+00:01:01.940 --> 00:01:04.685
 mniej więcej w proporcjach prawdziwej sali.
 
-00:01:08.563 --> 00:01:13.203
+00:01:08.152 --> 00:01:12.792
 Dodajmy stół na osiem osób: ustaw liczbę miejsc i kliknij plus.
 
-00:01:13.203 --> 00:01:18.653
+00:01:12.792 --> 00:01:18.242
 Nowy mebel pojawia się w rogu sali, przeciągnij go myszą na swoje miejsce.
 
-00:01:21.535 --> 00:01:26.013
+00:01:21.071 --> 00:01:25.549
 Krzesła dookoła stołów ustawi przycisk „Rozstaw krzesła”.
 
-00:01:26.013 --> 00:01:31.827
+00:01:25.549 --> 00:01:31.363
 Zaznacz oba stoły przyciskiem „Zaznacz stoły” i kliknij „Rozstaw krzesła”.
 
-00:01:31.827 --> 00:01:35.362
+00:01:31.363 --> 00:01:34.898
 Każde krzesło to jedno miejsce do rezerwacji.
 
-00:01:35.870 --> 00:01:42.318
+00:01:35.407 --> 00:01:38.056
+Stół może mieć nazwę zamiast numeru.
+
+00:01:38.056 --> 00:01:42.767
+Kliknij go dwa razy, wpisz nazwę, na przykład Rzym, i zatwierdź.
+
+00:01:42.767 --> 00:01:46.888
+Goście zobaczą ją na planie sali i przy wyborze miejsca.
+
+00:01:47.392 --> 00:01:53.840
 Parkiet i filary to obiekty: nie można ich rezerwować, pokazują tylko gościom układ sali.
 
-00:01:42.318 --> 00:01:48.114
+00:01:53.840 --> 00:01:59.636
 Wpisz opis i rozmiar w pikselach, kliknij plus i przeciągnij parkiet na miejsce.
 
-00:01:48.614 --> 00:01:52.480
+00:02:00.142 --> 00:02:04.008
 Tak samo dodajemy filary: mały kwadrat w innym kolorze.
 
-00:01:52.480 --> 00:01:56.417
+00:02:04.008 --> 00:02:07.945
 Drugi filar to po prostu jeszcze jedno kliknięcie plusa.
 
-00:02:08.218 --> 00:02:09.625
+00:02:19.753 --> 00:02:21.160
 Sala jest gotowa.
 
-00:02:09.625 --> 00:02:13.679
+00:02:21.160 --> 00:02:25.214
 Kliknij „Zapisz”, a potem wróć do strony imprezy.
 
-00:02:14.180 --> 00:02:17.709
+00:02:25.715 --> 00:02:29.244
 Sala jest już przypisana do imprezy, a cena zapisana.
 
-00:02:17.709 --> 00:02:21.171
+00:02:29.244 --> 00:02:32.706
 Imprezę można też zorganizować w kilku salach naraz.
 
-00:02:21.674 --> 00:02:28.155
+00:02:33.206 --> 00:02:39.687
 Konto bankowe jest potrzebne do danych przelewu i kodu QR, który gość dostanie w mailu.
 
-00:02:28.155 --> 00:02:31.060
+00:02:39.687 --> 00:02:42.592
 Kliknij „Nowe konto”, a potem „Utwórz”.
 
-00:02:31.560 --> 00:02:34.124
+00:02:43.092 --> 00:02:45.656
 Wpisz numer konta i kod banku.
 
-00:02:34.124 --> 00:02:36.004
+00:02:45.656 --> 00:02:47.536
 IBAN uzupełni się sam.
 
-00:02:36.004 --> 00:02:38.909
+00:02:47.536 --> 00:02:50.441
 Dodaj odbiorcę płatności i zapisz.
 
-00:02:46.743 --> 00:02:50.610
+00:02:58.042 --> 00:03:01.909
 Po zamówieniu gość dostaje mail z potwierdzeniem.
 
-00:02:50.610 --> 00:02:56.056
+00:03:01.909 --> 00:03:07.355
 Kliknij „Nowy mail” i wybierz gotowy szablon z kodem QR do płatności.
 
-00:02:58.279 --> 00:03:01.324
+00:03:09.422 --> 00:03:12.467
 Tu możesz zmienić temat i treść maila.
 
-00:03:01.324 --> 00:03:05.570
+00:03:12.467 --> 00:03:16.713
 Pola w nawiasach, na przykład imię albo lista miejsc,
 
-00:03:05.570 --> 00:03:08.535
+00:03:16.713 --> 00:03:19.678
 wypełnią się same dla każdego gościa.
 
-00:03:08.535 --> 00:03:09.496
+00:03:19.678 --> 00:03:20.639
 Zapisz mail.
 
-00:03:09.997 --> 00:03:11.170
+00:03:21.140 --> 00:03:22.313
 Wszystko gotowe.
 
-00:03:11.170 --> 00:03:15.568
+00:03:22.313 --> 00:03:26.711
 W podsumowaniu pod nazwą imprezy widać terminy, salę i cenę.
 
-00:03:17.665 --> 00:03:21.916
+00:03:28.794 --> 00:03:33.045
 „Podgląd rezerwacji” pokazuje stronę, którą zobaczą goście.
 
-00:03:21.916 --> 00:03:26.238
+00:03:33.045 --> 00:03:37.367
 Jej adres wyślij gościom albo umieść na stronie organizacji.
 
-00:03:26.739 --> 00:03:27.248
+00:03:37.867 --> 00:03:38.376
 Gotowe.
 
-00:03:27.248 --> 00:03:32.770
+00:03:38.376 --> 00:03:43.898
 W kolejnych filmach pokażemy raporty, płatności i dalsze ustawienia imprezy.

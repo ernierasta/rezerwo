@@ -39,6 +39,7 @@ type nFormVars struct {
 	Name      string
 	URL       string
 	PublicURL string
+	QR        nLinkQR
 
 	Banner    nBannerPick
 	Head      nHeadPick
@@ -109,6 +110,8 @@ func FormPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r *h
 		vars := buildFormVars(db, user, templ, lang)
 		vars.RO = !requestLogin(r).CanEdit(ACCFORM, templ.ID)
 		vars.NoOrg = noOrg(r)
+		vars.QR = nLinkQR{API: fmt.Sprintf("/api/forms/%d/qr", templ.ID), FullURL: requestBase(r) + vars.PublicURL,
+			Hint: T(lang, "formpage.qr_hint"), URLHint: T(lang, "formpage.qr_url_hint")}
 		nRender(w, r, lang, vars, "tmpl/n_form.html")
 	}
 }
@@ -151,7 +154,7 @@ func buildFormVars(db *DB, user User, templ FormTemplate, lang string) nFormVars
 		ID:                  templ.ID,
 		Name:                templ.Name,
 		URL:                 templ.URL,
-		PublicURL:           fmt.Sprintf("/form/%s/%s", user.URL, templ.URL),
+		PublicURL:           formPublicURL(user, templ),
 		Banner:              mainBannerPick(T(lang, "field.main_banner"), "banner", templ.Banner.String, user),
 		Head:                headPick(ParsePageHead(templ.PageHead), templ.Name, true),
 		HowTo:               template.HTML(templ.HowTo.String),
@@ -171,7 +174,7 @@ func buildFormVars(db *DB, user User, templ FormTemplate, lang string) nFormVars
 		Status:              templ.Status,
 		CloseDateVal:        dateInputValue(templ.CloseDate.Int64),
 		EditProof:           templ.EditProof,
-		GuestURL:            fmt.Sprintf("/form/%s/%s", user.URL, templ.URL),
+		GuestURL:            formPublicURL(user, templ),
 		AnswersCount:        answers,
 		Theme:               ThemeKey(templ.Theme),
 		ThemeLogo:           ThemeLogo(templ.Theme),

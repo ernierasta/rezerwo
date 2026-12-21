@@ -42,7 +42,19 @@
     onEditor: function (name, q) {
       if (name === ORDERED) V.attach(q);
       if (name === 'how_to') legend.watch(q);
+    },
+    onSaved: function (name, resp) {
+      // terminy i szkic decydują, co goście widzą pod stałym linkiem
+      var note = document.getElementById('event-link-note');
+      if (!resp.title) return;
+      note.textContent = resp.link_note || '';
+      note.hidden = !resp.link_note;
     }
+  });
+
+  document.getElementById('event-link-copy').addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('event-link').textContent.trim());
+    RZ.toast(t('fields.copied'));
   });
   if (window.RZNew) RZNew.wire(page, secs); // przyciski "Nowy mail …" itd.
 

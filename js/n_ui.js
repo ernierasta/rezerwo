@@ -53,6 +53,15 @@
 
   // toast("Zapisano") albo toast("Oznaczono 3", {label: "Cofnij", action: fn})
   var toastEl = null, toastTimer = null;
+  // linkQR odświeża sekcję "Kod QR" (szablon linkqr) po zmianie adresu strony
+  function linkQR(fullURL) {
+    var img = document.getElementById('lp-qr');
+    if (!img || img.dataset.url === fullURL) return;
+    img.dataset.url = fullURL;
+    document.getElementById('lp-qr-url').textContent = fullURL;
+    img.src = img.dataset.src + '?v=' + Date.now();
+  }
+
   function toast(text, undo) {
     if (toastEl) toastEl.remove();
     toastEl = document.createElement('div');
@@ -1337,6 +1346,7 @@
     mediaMenu: mediaMenu,
     loadLocale: loadLocale,
     toast: toast,
+    linkQR: linkQR,
     postJSON: postJSON,
     parseDate: parseDate,
     fmtDate: fmtDate,

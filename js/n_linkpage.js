@@ -45,9 +45,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function saved(section, resp) {
     if (!resp || !resp.url) return;
     document.getElementById('lp-link').textContent = resp.full_url;
-    document.getElementById('lp-qr-url').textContent = resp.full_url;
+    RZ.linkQR(resp.full_url);
     document.getElementById('lp-open').href = resp.url;
-    document.getElementById('lp-qr').src = '/api/pages/' + id + '/qr.svg?v=' + Date.now();
   }
 
   document.getElementById('lp-copy').addEventListener('click', function () {

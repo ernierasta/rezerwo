@@ -119,6 +119,7 @@ var accessRules = []accessRule{
 	rule(`^/api/events/(\d+)$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/section$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/addons$`, "", ACCEVENT, needFull),
+	rule(`^/api/events/(\d+)/qr\.(png|svg)$`, "GET", ACCEVENT, needResults),
 	// skaner biletów: obsługa imprezy wystarczy
 	rule(`^/admin/scan/?$`, "", "", needAny),
 	rule(`^/admin/scan/(\d+)$`, "", ACCEVENT, needResults),
@@ -134,6 +135,7 @@ var accessRules = []accessRule{
 	rule(`^/admin/forms/(\d+)/fill$`, "", ACCFORM, needResults),
 	rule(`^/admin/forms/(\d+)/fields$`, "", ACCFORM, needFull),
 	rule(`^/api/forms/(\d+)/(fields|section|maildraft)$`, "", ACCFORM, needFull),
+	rule(`^/api/forms/(\d+)/qr\.(png|svg)$`, "GET", ACCFORM, needResults),
 	rule(`^/api/forms/(\d+)$`, "", ACCFORM, needFull),
 	rule(`^/api/forms/(\d+)/(answers|answers\.csv|answers/status|answers/mail|answers/mail/preview|answers/\d+|infopanel|fill|fill/people|contacts)$`, "", ACCFORM, needResults),
 

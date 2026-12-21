@@ -15,7 +15,8 @@ document.addEventListener('DOMContentLoaded', function () {
     editorToolbar: function (name, tb) { return name === thanks.NAME ? thanks.toolbar(tb) : panel.toolbar(name, tb); },
     editorIn: function (name, html) { return name === thanks.NAME ? thanks.toEditor(html) : panel.toEditor(name, html); },
     editorOut: function (name, q) { return name === thanks.NAME ? thanks.fromEditor(q) : panel.fromEditor(name, q); },
-    onEditor: function (name, q) { if (name === thanks.NAME) thanks.onEditor(q); else panel.onEditor(name, q); }
+    onEditor: function (name, q) { if (name === thanks.NAME) thanks.onEditor(q); else panel.onEditor(name, q); },
+    onSaved: function (name, resp) { if (name === 'basic' && resp.subtitle) RZ.linkQR(location.origin + resp.subtitle); }
   });
 
   // --- tekst po wysłaniu -------------------------------------------------------

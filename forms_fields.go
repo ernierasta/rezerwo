@@ -106,7 +106,7 @@ func FormFieldsPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter
 			ID:         templ.ID,
 			Name:       templ.Name,
 			IsAddons:   isAddonsTemplate(templ),
-			PublicURL:  fmt.Sprintf("/form/%s/%s", user.URL, templ.URL),
+			PublicURL:  formPublicURL(user, templ),
 			FormLang:   formLang(templ),
 			Density:    DensityKey(templ.Density),
 			Currency:   formCurrency(db, user, templ),

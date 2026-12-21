@@ -166,6 +166,11 @@ save = "Akci se nepodařilo uložit."
 partial = "Akce „%s“ byla vytvořena, ale došlo k chybám:\n%s"
 
 [event]
+link = "Odkaz pro hosty"
+link_none = "Teď není v prodeji žádná akce, takže hosté pod tímto odkazem uvidí jen oznámení. Rezervace se objeví sama, jakmile se prodej otevře."
+link_other = "Pozor: teď tento odkaz ukazuje jinou akci, která je v prodeji: %s."
+qr_hint = "Kód vede na stránku rezervace, na odkaz pro hosty. Stáhněte si ho a vložte na plakát, leták nebo do prezentace."
+qr_url_hint = "Odkaz i kód jsou stálé: vždy ukazují akci, která je v prodeji, takže se hodí i pro další ročníky."
 full_report = "Úplný přehled rezervací"
 res_csv = "Rezervace (CSV)"
 draft = "koncept"
@@ -1121,6 +1126,8 @@ bad_url = "Adresa může obsahovat písmena bez diakritiky, číslice a pomlčky
 url_taken = "Adresa „%s“ je už obsazená."
 
 [formpage]
+qr_hint = "Kód vede na tento formulář. Stáhněte si ho a vložte na plakát, leták nebo do prezentace."
+qr_url_hint = "Při změně polí nebo vzhledu zůstává kód stejný – mění se jen při změně adresy formuláře."
 thankyou_hint = "Stránka, kterou host uvidí po odeslání formuláře. Údaje hosta, pole formuláře a QR kód k platbě vložíte tlačítkem „+ Údaje z formuláře“."
 status = "Přijímá odpovědi"
 status_open = "Otevřený"

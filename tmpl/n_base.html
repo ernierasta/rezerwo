@@ -177,3 +177,25 @@
   </div>
 </div>
 {{end}}
+
+{{/* Sekcja "Kod QR" (impreza, formularz, strona z linkami); argument: nLinkQR
+     (linkqr.go). Po zmianie adresu odświeża ją RZ.linkQR (n_ui.js). */}}
+{{define "linkqr"}}
+    <!-- Kod QR -->
+    <div class="sec" data-sec="qr">
+      <div class="sec-h">{{template "secico" "qr"}}<b>{{T "lpage.sec_qr"}}</b><span>{{T "lpage.qr_sum"}}</span><a class="act" href="#qr">{{T "common.show"}}</a></div>
+      <div class="sec-b" hidden>
+        <div class="lp-qr">
+          <img id="lp-qr" src="{{.API}}.svg" data-src="{{.API}}.svg" data-url="{{.FullURL}}" alt="{{T "lpage.sec_qr"}}" width="240" height="240">
+          <div>
+            <p>{{.Hint}}</p>
+            <p class="num muted" id="lp-qr-url">{{.FullURL}}</p>
+            <p class="lp-qr-dl" style="margin-top:12px"><a class="btn" href="{{.API}}.png?download=1">{{T "lpage.qr_download"}}</a>
+              <a class="btn quiet" href="{{.API}}.svg?download=1">{{T "lpage.qr_download_svg"}}</a></p>
+            <small class="muted" style="display:block;margin-bottom:6px">{{T "lpage.qr_svg_hint"}}</small>
+            <small class="muted">{{.URLHint}}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+{{end}}

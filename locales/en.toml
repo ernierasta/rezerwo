@@ -166,6 +166,11 @@ save = "Could not save the event."
 partial = "Event “%s” was created, but there were errors:\n%s"
 
 [event]
+link = "Link for guests"
+link_none = "No event is on sale right now, so guests will only see a notice under this link. The reservation page appears by itself once sales open."
+link_other = "Note: this link currently shows another event that is on sale: %s."
+qr_hint = "The code leads to the reservation page, the link for guests. Download it and put it on a poster, flyer or into a presentation."
+qr_url_hint = "The link and the code are permanent: they always show the event that is on sale, so they also work for future editions."
 full_report = "Full reservation report"
 res_csv = "Reservations (CSV)"
 draft = "draft"
@@ -1110,6 +1115,8 @@ bad_url = "The address may contain letters without accents, digits and dashes (2
 url_taken = "The address “%s” is already taken."
 
 [formpage]
+qr_hint = "The code leads to this form. Download it and put it on a poster, flyer or into a presentation."
+qr_url_hint = "Changing the fields or the look keeps the code the same – it changes only with the form address."
 thankyou_hint = "The page a guest sees after sending the form. Insert guest data, form fields and the payment QR code with the “+ Form details” button."
 status = "Accepting answers"
 status_open = "Open"

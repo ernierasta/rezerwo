@@ -27,8 +27,6 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/gorilla/sessions"
-	"github.com/yeqown/go-qrcode/v2"
-	"github.com/yeqown/go-qrcode/writer/standard"
 )
 
 // Rodzaje przycisku.
@@ -279,6 +277,7 @@ type nLinkPageVars struct {
 	URL       string
 	PublicURL string
 	FullURL   string // z adresem serwera - to koduje QR
+	QR        nLinkQR
 	Language  string
 	Theme     string
 	ThemeLogo bool
@@ -378,6 +377,8 @@ func buildLinkPageVars(r *http.Request, db *DB, user User, p LinkPage, lang stri
 		v.Buttons = "[]"
 	}
 	v.FullURL = requestBase(r) + v.PublicURL
+	v.QR = nLinkQR{API: fmt.Sprintf("/api/pages/%d/qr", p.ID), FullURL: v.FullURL,
+		Hint: T(lang, "lpage.qr_hint"), URLHint: T(lang, "lpage.qr_url_hint")}
 	v.SumBasic = v.PublicURL + " · " + languageName(lang, v.Language)
 	v.SumLook = ThemeName(lang, v.Theme)
 	if ParseBanner(p.Banner).File != "" {
@@ -574,88 +575,17 @@ func emptyHTML(s string) bool {
 	return !strings.Contains(s, "<img") && strings.TrimSpace(reallyEmpty(s)) == ""
 }
 
-// QR: wielkość modułu w pikselach - przy ~30 modułach daje obrazek ~800 px,
-// wystarczający do druku na plakacie A3.
-const LINKQRMODULE = 24
-
-// LINKQRQUIET - cisza wokół kodu w modułach (norma wymaga 4).
-const LINKQRQUIET = 4
-
 // LinkPageQRAPI - GET /api/pages/{id}/qr.png|qr.svg[?download=1]: kod QR
-// z pełnym adresem strony (adres serwera z żądania, jak linki w mailach).
-// PNG ma białe tło, SVG jest przezroczysty (na kolorowe plakaty, skaluje
-// się bez utraty ostrości).
+// z pełnym adresem strony (linkqr.go).
 func LinkPageQRAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user, p, ok := adminLinkPage(w, r, db, cs, false)
 		if !ok {
 			return
 		}
-		ext := mux.Vars(r)["ext"]
-		if ext != "svg" {
-			ext = "png"
-		}
-		full := requestBase(r) + linkPagePublicURL(user, p)
-		qrc, err := qrcode.NewWith(full, qrcode.WithErrorCorrectionLevel(qrcode.ErrorCorrectionQuart))
-		if err != nil {
-			log.Printf("LinkPageQRAPI: %v", err)
-			http.Error(w, "qr error", http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Cache-Control", "no-store")
-		if r.URL.Query().Get("download") != "" {
-			w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="qr-%s-%s.%s"`, user.URL, p.URL, ext))
-		}
-		var wr qrcode.Writer
-		if ext == "svg" {
-			w.Header().Set("Content-Type", "image/svg+xml")
-			wr = qrSVGWriter{w}
-		} else {
-			w.Header().Set("Content-Type", "image/png")
-			wr = standard.NewWithWriter(nopCloser{w},
-				standard.WithBuiltinImageEncoder(standard.PNG_FORMAT),
-				standard.WithFgColorRGBHex("#000000"), // domyślny szary słabo wychodzi w druku
-				standard.WithQRWidth(LINKQRMODULE), standard.WithBorderWidth(LINKQRMODULE*2))
-		}
-		if err := qrc.Save(wr); err != nil {
-			log.Printf("LinkPageQRAPI: save: %v", err)
-		}
+		serveLinkQR(w, r, linkPagePublicURL(user, p), user.URL+"-"+p.URL)
 	}
 }
-
-// qrSVGWriter rysuje kod QR jako SVG: czarne moduły na przezroczystym tle,
-// jeden moduł = 1 jednostka, sąsiednie moduły w rzędzie sklejone w jeden
-// prostokąt (mniejszy plik, bez szczelin przy skalowaniu).
-type qrSVGWriter struct{ w io.Writer }
-
-func (q qrSVGWriter) Write(mat qrcode.Matrix) error {
-	bm := mat.Bitmap()
-	size := len(bm) + 2*LINKQRQUIET
-	var d strings.Builder
-	for y, row := range bm {
-		for x := 0; x < len(row); {
-			if !row[x] {
-				x++
-				continue
-			}
-			start := x
-			for x < len(row) && row[x] {
-				x++
-			}
-			fmt.Fprintf(&d, "M%d %dh%dv1h-%dz", start+LINKQRQUIET, y+LINKQRQUIET, x-start, x-start)
-		}
-	}
-	_, err := fmt.Fprintf(q.w, `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" shape-rendering="crispEdges"><path fill="#000" d="%s"/></svg>
-`, size, size, size*LINKQRMODULE/2, size*LINKQRMODULE/2, d.String())
-	return err
-}
-
-func (qrSVGWriter) Close() error { return nil }
-
-type nopCloser struct{ io.Writer }
-
-func (nopCloser) Close() error { return nil }
 
 // --- strona gościa ---------------------------------------------------------
 

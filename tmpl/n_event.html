@@ -13,6 +13,8 @@
     </div>
   </div>
   <p class="dsub">{{.SubTitle}}</p>
+  <p class="lp-link">{{T "event.link"}}: <a id="event-link" href="{{.PublicURL}}" target="_blank" rel="noopener">{{.FullURL}}</a> <button class="link" id="event-link-copy" type="button">{{T "formpage.copy_link"}}</button></p>
+  <p class="lp-link small" id="event-link-note"{{if not .LinkNote}} hidden{{end}}>{{.LinkNote}}</p>
 
   <div class="secs">
 
@@ -29,7 +31,7 @@
               <option value="cs" {{if eq .Language "cs"}}selected{{end}}>čeština</option>
               <option value="en" {{if eq .Language "en"}}selected{{end}}>english</option>
             </select>
-            <small>{{.GuestURL}}</small></div>
+            <small>{{.PublicURL}}</small></div>
         </div>
         <div class="sec-f"><button class="btn" data-save="basic">{{T "common.save"}}</button><button class="btn quiet" data-cancel>{{T "common.cancel"}}</button><small class="msg"></small>
           <button class="btn danger" type="button" style="margin-left:auto" data-delete="/api/events/{{.ID}}" data-next="/admin"
@@ -325,6 +327,8 @@
         <div class="sec-f"><button class="btn" data-save="settings">{{T "common.save"}}</button><button class="btn quiet" data-cancel>{{T "common.cancel"}}</button><small class="msg"></small></div>
       </div>
     </div>
+
+    {{template "linkqr" .QR}}
 
     <!-- Raporty: stan sprzedaży, zestawienie wpłat, dodatki, pierwsze
          zamówienia; pełny raport rezerwacji na osobnej stronie -->

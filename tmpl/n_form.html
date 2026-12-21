@@ -206,6 +206,8 @@
     </div>
     {{end}}
 
+    {{template "linkqr" .QR}}
+
     <!-- Odpowiedzi -->
     <div class="sec" data-sec="odpowiedzi">
       <div class="sec-h">{{template "secico" "odpowiedzi"}}<b>{{T "form.sec.answers"}}</b><span class="num">{{.SumAnswers}}</span><a class="act" href="/admin/forms/{{.ID}}/answers">{{T "common.show"}}</a></div>

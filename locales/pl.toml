@@ -168,6 +168,11 @@ save = "Nie udało się zapisać imprezy."
 partial = "Impreza „%s” została utworzona, ale wystąpiły błędy:\n%s"
 
 [event]
+link = "Link dla gości"
+link_none = "Teraz żadna impreza nie jest w sprzedaży, więc goście zobaczą pod tym linkiem tylko komunikat. Rezerwacja pojawi się sama, gdy sprzedaż się otworzy."
+link_other = "Uwaga: teraz ten link pokazuje inną imprezę, która jest w sprzedaży: %s."
+qr_hint = "Kod prowadzi na stronę rezerwacji, pod link dla gości. Pobierz go i wstaw na plakat, ulotkę albo do prezentacji."
+qr_url_hint = "Link i kod są stałe: zawsze pokazują imprezę, która jest w sprzedaży, więc nadają się też na następne edycje."
 full_report = "Pełny raport rezerwacji"
 res_csv = "Rezerwacje (CSV)"
 draft = "szkic"
@@ -1123,6 +1128,8 @@ bad_url = "Adres może mieć litery bez polskich znaków, cyfry i myślniki (2�
 url_taken = "Adres „%s” jest już zajęty."
 
 [formpage]
+qr_hint = "Kod prowadzi do tego formularza. Pobierz go i wstaw na plakat, ulotkę albo do prezentacji."
+qr_url_hint = "Gdy zmienisz pola lub wygląd, kod zostaje ten sam – zmienia się tylko przy zmianie adresu formularza."
 thankyou_hint = "Strona, którą gość widzi po wysłaniu formularza. Dane gościa, pola formularza i kod QR do płatności wstawiasz przyciskiem „+ Dane z formularza”."
 status = "Przyjmuje odpowiedzi"
 status_open = "Otwarty"

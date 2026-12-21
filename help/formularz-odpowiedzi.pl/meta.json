@@ -5,39 +5,39 @@
  "desc": "Gdzie są zgłoszenia i jak je przejrzeć, przefiltrować i pobrać? Jak poprawić zgłoszenie, wysłać gościom potwierdzenie albo inny mail, zamknąć zapisy w terminie i komu dać link do formularza.",
  "order": 140,
  "group": "forms",
- "duration": 220.15,
+ "duration": 231.16,
  "width": 1280,
  "height": 720,
  "chapters": [
   {
-   "t": 9.57,
+   "t": 9.66,
    "title": "Strona formularza"
   },
   {
-   "t": 19.17,
+   "t": 19.36,
    "title": "Odpowiedzi"
   },
   {
-   "t": 84.29,
+   "t": 85.05,
    "title": "Poprawianie zgłoszenia"
   },
   {
-   "t": 104.95,
+   "t": 105.87,
    "title": "Mail z potwierdzeniem"
   },
   {
-   "t": 138.99,
+   "t": 140.16,
    "title": "Mail do wybranych osób"
   },
   {
-   "t": 175.21,
+   "t": 176.7,
    "title": "Zamykanie zapisów"
   },
   {
-   "t": 200.9,
-   "title": "Link do formularza"
+   "t": 202.55,
+   "title": "Link i kod QR"
   }
  ],
  "voice": "vox:rezerwo-lektorka",
- "recorded": "2026-12-21T09:22:59.050Z"
+ "recorded": "2026-12-21T10:24:41.577Z"
 }

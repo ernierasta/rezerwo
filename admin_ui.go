@@ -674,7 +674,13 @@ type nEventVars struct {
 	Name     string
 	Language string
 	SubTitle string
-	GuestURL string
+	// GuestURL - podgląd tej imprezy w panelu; PublicURL/FullURL - stały link
+	// dla gości (linkqr.go), LinkNote - gdy pokazuje teraz coś innego
+	GuestURL  string
+	PublicURL string
+	FullURL   string
+	LinkNote  string
+	QR        nLinkQR
 
 	DateVal, FromVal, ToVal string
 	Price                   int64
@@ -881,6 +887,9 @@ func EventPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r *
 		login := requestLogin(r)
 		vars.RO = !login.CanEdit(ACCEVENT, event.ID)
 		vars.NoOrg = noOrg(r)
+		vars.FullURL = requestBase(r) + vars.PublicURL
+		vars.QR = nLinkQR{API: fmt.Sprintf("/api/events/%d/qr", event.ID), FullURL: vars.FullURL,
+			Hint: T(lang, "event.qr_hint"), URLHint: T(lang, "event.qr_url_hint")}
 		// formularze, których menedżer nie widzi, nie trafiają na listę
 		forms := vars.FormChoices[:0]
 		for _, c := range vars.FormChoices {
@@ -953,6 +962,8 @@ func buildEventVars(db *DB, user User, event Event, lang string) nEventVars {
 		// podgląd nowej strony gościa dla TEJ imprezy (bez ?event-id strona
 		// pokazuje imprezę z otwartą sprzedażą)
 		GuestURL:        fmt.Sprintf("/res/%s?event-id=%d", user.URL, event.ID),
+		PublicURL:       eventPublicURL(user),
+		LinkNote:        eventLinkNote(db, user, event, lang),
 		DateVal:         dateInputValue(event.Date),
 		FromVal:         dateInputValue(event.FromDate),
 		ToVal:           dateInputValue(event.ToDate),
@@ -1507,6 +1518,8 @@ type nSectionResp struct {
 	Missing  bool   `json:"missing,omitempty"`
 	Title    string `json:"title,omitempty"`
 	Subtitle string `json:"subtitle,omitempty"`
+	// LinkNote - uwaga pod stałym linkiem imprezy (zależy od terminów i szkicu)
+	LinkNote string `json:"link_note,omitempty"`
 }
 
 // EventSectionSave zapisuje jedną sekcję strony imprezy: POST /api/events/{id}/section
@@ -1699,7 +1712,7 @@ func EventSectionSave(db *DB, cs *sessions.CookieStore) func(w http.ResponseWrit
 			return
 		}
 		v := buildEventVars(db, user, event, lang)
-		resp := nSectionResp{Msg: "saved", Title: event.Name, Subtitle: v.SubTitle}
+		resp := nSectionResp{Msg: "saved", Title: event.Name, Subtitle: v.SubTitle, LinkNote: v.LinkNote}
 		switch msg.Section {
 		case "basic":
 			resp.Summary = v.SumBasic

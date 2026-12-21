@@ -4,6 +4,17 @@
 // Zegarem jest dźwięk, rrweb za nim nadąża.
 (function () {
   'use strict';
+
+  // Podgląd maila to ramka: rrweb zapisuje jej treść dwa razy - najpierw pusty
+  // dokument, zaraz potem właściwy pod tym samym numerem. Odtwarzacz zostawał
+  // przy pustym i podgląd był biały, dlatego pusty pomijamy.
+  function fixFrames(events) {
+    return events.filter(function (e) {
+      if (e.type !== 3 || !e.data.isAttachIframe) return true;
+      var adds = e.data.adds || [];
+      return !(adds.length === 1 && !(adds[0].node.childNodes || []).length);
+    });
+  }
   var root = document.getElementById('help-video');
   if (!root) return;
   var $ = function (id) { return document.getElementById('hv-' + id); };
@@ -96,7 +107,7 @@
     fetch(dir + 'subs.' + lang + '.vtt').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { cues = parseVTT(t); });
     audio.src = dir + 'voice.webm';
 
-    replayer = new rrwebReplay.Replayer(res[1], {
+    replayer = new rrwebReplay.Replayer(fixFrames(res[1]), {
       root: stage, mouseTail: false, skipInactive: false, showWarning: false, showDebug: false,
       triggerFocus: false, speed: 1, UNSAFE_replayCanvas: false,
       // nagranie było bez pasków przewijania - inaczej układ się przesuwa

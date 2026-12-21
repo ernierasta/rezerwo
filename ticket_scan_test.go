@@ -163,7 +163,11 @@ func TestScanFlow(t *testing.T) {
 	}
 
 	// podrobiony podpis, inna impreza, śmieci
-	if res = f.post(t, scanMsg{Code: tok1[:len(tok1)-1] + "A"}); res.State != "invalid" || res.Seat != 0 {
+	last := "A"
+	if strings.HasSuffix(tok1, last) { // podpis sam może kończyć się na A
+		last = "B"
+	}
+	if res = f.post(t, scanMsg{Code: tok1[:len(tok1)-1] + last}); res.State != "invalid" || res.Seat != 0 {
 		t.Errorf("forged: %+v", res)
 	}
 	if res = f.post(t, scanMsg{Code: f.token(t, f.rOth)}); res.State != "other" || res.Event != "Koncert" {

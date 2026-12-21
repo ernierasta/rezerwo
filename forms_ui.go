@@ -713,6 +713,7 @@ func AnswersPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter, r
 				Title:   templ.Name + " — " + T(lang, "form.answers"),
 				Crumb:   T(lang, "form.answers"),
 				OrgName: orgName(user),
+				NoOrg:   noOrg(r),
 				UpURL:   fmt.Sprintf("/admin/forms/%d", templ.ID),
 				UpLabel: templ.Name,
 			},
@@ -833,10 +834,24 @@ func AnswersMailAPI(db *DB, mailConf MailConfig, cs *sessions.CookieStore) func(
 			jsonMsg(w, http.StatusBadRequest, map[string]string{"msg": "no mail template selected"})
 			return
 		}
-		mail, err := db.NotificationGetByID(m.NotificationID, user.ID)
-		if err != nil || mail.RelatedTo == "events" {
+		mail, err := reportMail(db, user, m.NotificationID, "forms")
+		if err != nil {
 			jsonMsg(w, http.StatusNotFound, map[string]string{"msg": "mail template not found"})
 			return
+		}
+		// treść napisana tylko na tę wysyłkę (report_mail.go): błąd szablonu
+		// ma wyjść, zanim cokolwiek pójdzie do gości
+		if err := applyMailOnce(r, &mail, m.nMailOnce); err != nil {
+			jsonMsg(w, http.StatusBadRequest, map[string]string{"msg": err.Error()})
+			return
+		}
+		if m.Text != nil {
+			if form, err := db.FormGet(m.IDs[0], templ.ID); err == nil {
+				if _, _, err := renderAnswerPreview(db, user, templ, form, mail); err != nil {
+					jsonMsg(w, http.StatusBadRequest, map[string]string{"msg": T(PanelLang(r), "mail.template_error") + ": " + err.Error()})
+					return
+				}
+			}
 		}
 
 		sent := 0

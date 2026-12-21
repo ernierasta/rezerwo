@@ -2598,6 +2598,48 @@ h5.subhead a {
   width: min(760px, 100%);
 }
 
+.dlg.compose {
+  width: min(880px, 100%);
+}
+.dlg.compose .f {
+  margin-top: 14px;
+}
+.dlg.compose .check {
+  margin-top: 14px;
+}
+.dlg.compose .grid2 .f {
+  margin-top: 0;
+}
+.dlg.compose .ql-container.ql-snow {
+  max-height: 38vh;
+  overflow-y: auto;
+}
+.dlg.compose .sec-f {
+  position: sticky;
+  bottom: -24px;
+  background: var(--surface);
+  padding: 12px 4px 24px;
+  margin: 0 -4px -24px;
+  z-index: 2;
+}
+
+.cmp-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--blue-soft);
+  font-size: 14.5px;
+}
+.cmp-note b {
+  display: block;
+  font-weight: 500;
+}
+.cmp-note.once {
+  background: var(--lemon);
+  border-color: var(--lemon-line);
+}
+
 .mail-preview .mp-head {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

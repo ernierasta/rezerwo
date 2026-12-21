@@ -88,6 +88,7 @@
         try { body = txt ? JSON.parse(txt) : {}; } catch (e) { body = {msg: txt}; }
         if (!r.ok) {
           var err = new Error(body.msg || ('HTTP ' + r.status));
+          err.body = body;
           err.field = body.field; // pole, którego dotyczy błąd (np. formularz gościa)
           throw err;
         }

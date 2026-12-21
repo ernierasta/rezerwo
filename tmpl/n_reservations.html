@@ -1,3 +1,7 @@
+{{define "head"}}
+<link href="/css/quill2.snow.css" rel="stylesheet">
+<script src="/js/quill2.min.js"></script>
+{{end}}
 {{define "body"}}
 <div class="doc wide-doc" id="res-page" data-event-id="{{.ID}}">
   {{template "up" .}}
@@ -42,6 +46,8 @@
     <span class="mailpick">
       <select class="inp" id="res-notif" aria-label="{{T "catalog.mails"}}"><option value="0">{{T "field.select_hint"}}</option></select>
       <button class="btn quiet sm" id="act-mail">{{T "res.send_mail"}}</button>
+      <button class="btn quiet sm" id="act-mail-once" title="{{T "compose.once_btn_title"}}">{{T "compose.once_btn"}} …</button>
+      {{if not .NoOrg}}<button class="btn quiet sm" id="act-mail-new" title="{{T "compose.new_btn_title"}}">{{T "catalog.new_mail"}} …</button>{{end}}
     </span>
     <button class="btn danger sm" id="act-delete">{{T "common.delete"}}</button>
     <button class="link" id="act-none">{{T "common.cancel"}}</button>
@@ -50,5 +56,9 @@
 {{end}}
 {{define "scripts"}}
 <script src="{{asset "/js/n_table.js"}}"></script>
+<script src="{{asset "/js/n_vars.js"}}"></script>
+<script src="{{asset "/js/n_mailedit.js"}}"></script>
+<script src="{{asset "/js/n_new.js"}}"></script>
+<script src="{{asset "/js/n_compose.js"}}"></script>
 <script src="{{asset "/js/n_reservations.js"}}"></script>
 {{end}}

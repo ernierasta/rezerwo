@@ -328,6 +328,39 @@ addons = "Oběd: vegetariánský"
 room = "Velký sál"
 event = "Akce"
 
+# okna maila w raportach (js/n_compose.js)
+[compose]
+send_failed = "Nepodařilo se odeslat vše"
+once_btn = "Upravit a poslat jednou"
+once_btn_title = "Změnit text vybraného mailu jen pro toto odeslání. Mail v katalogu zůstane beze změny."
+new_btn_title = "Napsat nový mail a uložit ho do katalogu mailů, bez opuštění přehledu."
+once_title = "Upravit a poslat jednou"
+once_note = "Změny jen pro toto odeslání – nic se neuloží."
+once_hint = "Mail „%s“ v katalogu zůstane beze změny. Co sem napíšete, po odeslání nebo zavření okna zmizí."
+new_title = "Nový mail v katalogu"
+new_note = "Tento mail se trvale uloží do katalogu mailů."
+new_hint = "Při každém dalším odesílání ho pak vyberete ze seznamu."
+new_pick = "Vyberte, z čeho začít – text upravíte v dalším kroku. Hotový mail se trvale uloží do katalogu."
+next = "Dále"
+name = "Název v katalogu"
+save = "Uložit do katalogu"
+saved = "Mail „%s“ je teď v katalogu."
+pick_first = "Nejdřív vyberte ze seznamu mail, který chcete upravit."
+empty = "Doplňte předmět a text mailu."
+no_recipients = "Nikdo z vybraných nemá e-mailovou adresu."
+discard = "Zavřít okno? Co jste sem napsali, se ztratí."
+preview_hint = "Takto ho uvidí první z vybraných, se svými skutečnými údaji."
+
+[compose.send]
+one = "Poslat %d osobě"
+few = "Poslat %d osobám"
+many = "Poslat %d osobám"
+
+[compose.save_send]
+one = "Uložit a poslat %d osobě"
+few = "Uložit a poslat %d osobám"
+many = "Uložit a poslat %d osobám"
+
 [newmail]
 form_hint = "Mail formuláře patří k jednomu formuláři a nabízí jeho pole."
 conds_hint = "Podmíněná pole se filtrují sama: řádek s polem, které host neviděl (jiná sekce, jiná volba), z mailu zmizí i se seznamem hned pod ním. „Všechny odpovědi“ vloží jen pole, která host viděl a vyplnil."

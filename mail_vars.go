@@ -541,7 +541,8 @@ func (o *OrderFuncs) Addons() template.HTML {
 		log.Printf("OrderFuncs.Addons: event %d: %v", o.EventID, err)
 		return ""
 	}
-	if o.Preview {
+	// podgląd z raportu ma prawdziwe zamówienie (report_mail.go)
+	if o.Preview && len(o.OrderIDs) == 0 {
 		return sampleAddonsHTML(o.DB, event, o.Lang)
 	}
 	return orderAddonsHTML(o.DB, event, o.OrderIDs)

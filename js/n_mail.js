@@ -28,6 +28,7 @@
     try { meta = JSON.parse(mailPage.dataset.vars); } catch (e) { /* zostaje puste */ }
   }
   var V = RZ.vars; // pastylki danych zamówienia (n_vars.js)
+  var ME = RZ.mailEdit; // edytor, temat i podgląd (n_mailedit.js)
 
   var relatedEl = document.getElementById('f-related');
   function isEvents() { return !relatedEl || relatedEl.value === 'events'; }
@@ -56,71 +57,14 @@
 
   if (editorEl && typeof Quill !== 'undefined') {
     setupVars();
-    editor = new Quill(editorEl, {
-      modules: RZ.quillModules({
-        container: [
-          [{header: [1, 2, 3, false]}],
-          ['bold', 'italic', 'underline'],
-          ['link'],
-          [{list: 'ordered'}, {list: 'bullet'}],
-          [{indent: '-1'}, {indent: '+1'}],
-          [{color: ['#28a745', '#ffc107', '#fd7e14', '#dc3545', '#403734', '#000000']}],
-          [{align: []}],
-          ['clean'],
-          ['mailvar']
-        ],
-        handlers: {mailvar: V.toolbarHandler(function () { return editor; })}
-      }),
-      theme: 'snow'
-    });
+    editor = ME.quill(editorEl);
   }
 
   var varButton = editor ? V.attach(editor) : null;
 
-  // --- temat: [Etykieta] <-> {{.Code}} --------------------------------------
-
   var subjectEl = document.getElementById('f-subject');
-
-  function subjectToEditor(s) {
-    return s.replace(/\{\{\s*(\.[A-Za-z]+)(?:\s+("(?:[^"\\]|\\.)*"))?\s*\}\}/g, function (all, code, arg) {
-      if (arg) {
-        try { arg = JSON.parse(arg); } catch (e) { return all; }
-      }
-      var v = V.findVar(code, arg);
-      return v ? '[' + V.varLabel(v) + ']' : all;
-    });
-  }
-
-  function subjectFromEditor(s) {
-    V.vars().forEach(function (v) {
-      if (v.account) return;
-      s = s.split('[' + V.varLabel(v) + ']').join(V.actionText(v.code, v.arg));
-    });
-    return s;
-  }
-
-  // Kursor w temacie liczy się tylko wtedy, gdy admin w temat klikał;
-  // inaczej znacznik dopisujemy na końcu.
-  var subjectCaret = false;
   var subjectVar = document.getElementById('subject-var');
-  if (subjectVar) {
-    subjectEl.addEventListener('focus', function () { subjectCaret = true; });
-    subjectVar.addEventListener('click', function () {
-      var val0 = subjectEl.value;
-      var start = subjectCaret ? subjectEl.selectionStart : val0.length;
-      var end = subjectCaret ? subjectEl.selectionEnd : val0.length;
-      V.openVarMenu(subjectVar, function (code, arg) {
-        var tag = '[' + V.varLabel(V.findVar(code, arg)) + ']';
-        var val = subjectEl.value;
-        if (start > 0 && !/\s/.test(val.charAt(start - 1))) tag = ' ' + tag;
-        if (end < val.length && !/\s/.test(val.charAt(end))) tag = tag + ' ';
-        subjectEl.value = val.slice(0, start) + tag + val.slice(end);
-        subjectEl.focus();
-        subjectEl.setSelectionRange(start + tag.length, start + tag.length);
-        stash();
-      }, true);
-    });
-  }
+  if (subjectVar) ME.wireSubject(subjectEl, subjectVar, function () { stash(); });
 
   // --- treść: akcje szablonu <-> pastylki ------------------------------------
 
@@ -164,11 +108,11 @@
   // zestaw zmiennych (pastylki, których tam nie ma, wracają do postaci akcji
   // szablonu)
   function switchRelated() {
-    var subject = subjectFromEditor(subjectEl.value);
+    var subject = ME.subjectFromEditor(subjectEl.value);
     var html = editor ? fromEditor() : '';
     setupVars();
     setRelatedMode();
-    subjectEl.value = subjectToEditor(subject);
+    subjectEl.value = ME.subjectToEditor(subject);
     if (editor) setText(html);
   }
 
@@ -180,7 +124,7 @@
       out[el.dataset.field] = el.type === 'checkbox' ? el.checked : el.value;
     });
     if (editor) out.text = fromEditor();
-    if (mailPage) out.subject = subjectFromEditor(out.subject);
+    if (mailPage) out.subject = ME.subjectFromEditor(out.subject);
     if (mailPage) out.form_id = formID();
     return out;
   }
@@ -200,7 +144,7 @@
     });
     setupVars();
     setRelatedMode();
-    if (subjectEl && mailPage) subjectEl.value = subjectToEditor(subjectEl.value);
+    if (subjectEl && mailPage) subjectEl.value = ME.subjectToEditor(subjectEl.value);
     if (editor && v.text !== undefined) setText(v.text);
   }
 
@@ -269,80 +213,16 @@
     var body = {subject: v.subject, text: v.text, related_to: v.related_to, form_id: v.form_id};
     var msg = page.querySelector('.sec-f .msg');
     RZ.postJSON(url + '/preview', body)
-      .then(function (resp) { if (msg) msg.textContent = ''; showPreview(resp, body); })
+      .then(function (resp) { if (msg) msg.textContent = ''; ME.showPreview(resp, {
+        hint: RZ.t(body.related_to === 'forms' ? 'mail.preview_hint_forms' : 'mail.preview_hint'),
+        back: previewBtn,
+        test: function () { return RZ.postJSON(url + '/test', body); }
+      }); })
       .catch(function (err) {
         if (msg) { msg.textContent = err.message; msg.classList.add('bad'); }
       });
   });
 
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
-
-  function showPreview(resp, body) {
-    var back = el('div', 'dlg-back');
-    var dlg = el('div', 'dlg dlg-wide mail-preview');
-    dlg.setAttribute('role', 'dialog');
-    dlg.setAttribute('aria-modal', 'true');
-    back.appendChild(dlg);
-
-    dlg.appendChild(el('h3', '', RZ.t('mail.preview_title')));
-    dlg.appendChild(el('p', 'muted', RZ.t(body.related_to === 'forms' ? 'mail.preview_hint_forms' : 'mail.preview_hint')));
-
-    var head = el('dl', 'mp-head');
-    function row(label, value) {
-      head.appendChild(el('dt', '', label));
-      head.appendChild(el('dd', '', value));
-    }
-    row(RZ.t('mail.to'), resp.to);
-    row(RZ.t('mail.subject'), resp.subject);
-    if (resp.files && resp.files.length) row(RZ.t('mail.files'), resp.files.join(', '));
-    dlg.appendChild(head);
-
-    var frame = document.createElement('iframe');
-    frame.setAttribute('sandbox', '');
-    frame.title = RZ.t('mail.preview_title');
-    frame.srcdoc = '<html><head><base href="' + location.origin + '/"><style>body{font:15px/1.5 sans-serif;color:#222;margin:12px}p{margin:0}img{max-width:100%}</style></head><body>' + resp.html + '</body></html>';
-    dlg.appendChild(frame);
-
-    var foot = el('div', 'sec-f');
-    var send = el('button', 'btn', RZ.t('mail.test_send', [resp.to]));
-    var close = el('button', 'btn quiet', RZ.t('common.close'));
-    var note = el('small', 'msg');
-    foot.appendChild(send);
-    foot.appendChild(close);
-    foot.appendChild(note);
-    dlg.appendChild(foot);
-
-    function done() {
-      back.remove();
-      document.removeEventListener('keydown', esc);
-      previewBtn.focus();
-    }
-    function esc(e) { if (e.key === 'Escape') done(); }
-    close.addEventListener('click', done);
-    back.addEventListener('click', function (e) { if (e.target === back) done(); });
-    document.addEventListener('keydown', esc);
-
-    send.addEventListener('click', function () {
-      send.disabled = true;
-      note.classList.remove('bad');
-      note.textContent = RZ.t('common.loading');
-      RZ.postJSON(url + '/test', body)
-        .then(function (r) {
-          note.textContent = RZ.t('mail.test_sent', [r.to]);
-          RZ.toast(RZ.t('mail.test_sent', [r.to]));
-        })
-        .catch(function (err) { note.textContent = err.message; note.classList.add('bad'); })
-        .finally(function () { send.disabled = false; });
-    });
-
-    document.body.appendChild(back);
-    close.focus();
-  }
 })();
 
 // Konto bankowe: czeski numer konta (předčíslí-číslo) i kod banku składają

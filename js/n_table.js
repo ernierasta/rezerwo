@@ -598,6 +598,12 @@
       shownColumns: function () { return state.shown; },
       chooser: chooser,
       clearSelection: function () { state.selected = {}; render(); notifySelect(); },
+      // zostawia zaznaczone tylko te z zaznaczonych, dla których keep(row)
+      keepSelected: function (keep) {
+        selectedRows().forEach(function (r) { if (!keep(r)) delete state.selected[r[state.idKey]]; });
+        render();
+        notifySelect();
+      },
       selected: selectedRows,
       visibleRows: visibleRows,
       rows: function () { return state.rows; },

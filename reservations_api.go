@@ -202,6 +202,8 @@ type nResIDsMsg struct {
 	Status         string  `json:"status"`
 	NotificationID int64   `json:"notification_id"`
 	Notes          string  `json:"notes"`
+	// treść maila tylko dla tej wysyłki (report_mail.go)
+	nMailOnce
 }
 
 func decodeIDs(w http.ResponseWriter, r *http.Request) (nResIDsMsg, bool) {
@@ -356,7 +358,8 @@ func ReservationNotesAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseW
 
 // ReservationsMailAPI: POST /api/events/{id}/reservations/mail
 // {"ids": [...], "notification_id": 8} - grupowanie po adresie e-mail robi serwer,
-// jeden mail na adres, tak jak dotąd robił to JS w przeglądarce.
+// jeden mail na adres, tak jak dotąd robił to JS w przeglądarce. Z "subject"
+// i "text" idzie treść zmieniona tylko na tę wysyłkę (report_mail.go).
 func ReservationsMailAPI(db *DB, mailConf MailConfig, cs *sessions.CookieStore) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user, event, ok := adminEvent(w, r, db, cs)
@@ -371,29 +374,24 @@ func ReservationsMailAPI(db *DB, mailConf MailConfig, cs *sessions.CookieStore) 
 			jsonMsg(w, http.StatusBadRequest, map[string]string{"msg": "no mail template selected"})
 			return
 		}
-		mail, err := db.NotificationGetByID(m.NotificationID, user.ID)
-		if err != nil || mail.RelatedTo != "events" {
+		mail, err := reportMail(db, user, m.NotificationID, "events")
+		if err != nil {
 			jsonMsg(w, http.StatusNotFound, map[string]string{"msg": "mail template not found"})
 			return
 		}
+		if err := applyMailOnce(r, &mail, m.nMailOnce); err != nil {
+			jsonMsg(w, http.StatusBadRequest, map[string]string{"msg": err.Error()})
+			return
+		}
 
-		// pogrupuj rezerwacje po adresie e-mail klienta
-		byEmail := map[string][]ReservationFull{}
-		order := []string{}
-		for _, id := range m.IDs {
-			rf, err := db.ReservationFullGetByID(id, event.ID)
-			if err != nil {
-				log.Printf("ReservationsMailAPI: reservation %d: %v", id, err)
-				continue
+		order, byEmail := orderRecipients(db, event, m.IDs)
+		// treść napisana tylko na tę wysyłkę: błąd szablonu ma wyjść, zanim
+		// cokolwiek pójdzie do gości
+		if m.Text != nil && len(order) > 0 {
+			if _, _, _, err := renderOrderPreview(db, user, event, mail, byEmail[order[0]]); err != nil {
+				jsonMsg(w, http.StatusBadRequest, map[string]string{"msg": T(PanelLang(r), "mail.template_error") + ": " + err.Error()})
+				return
 			}
-			email := rf.CustEmail.String
-			if email == "" {
-				continue
-			}
-			if _, seen := byEmail[email]; !seen {
-				order = append(order, email)
-			}
-			byEmail[email] = append(byEmail[email], rf)
 		}
 
 		sent, failed := 0, []string{}
@@ -422,14 +420,9 @@ func ReservationsMailAPI(db *DB, mailConf MailConfig, cs *sessions.CookieStore) 
 	}
 }
 
-// sendEventMailToOrder wysyła jeden mail dla zamówienia (grupy rezerwacji jednego
-// adresu) i zapisuje wysyłkę w logu. Działa jak /api/eventanssendmail, tylko
-// grupowanie i obsługa błędów są po stronie serwera.
-func sendEventMailToOrder(db *DB, mailConf MailConfig, user User, event Event, mail Notification, frs []ReservationFull) error {
-	if len(frs) == 0 {
-		return fmt.Errorf("no reservations")
-	}
-
+// orderFuncsFromReservations - dane zamówienia do maila z rezerwacji jednego
+// adresu (frs nie jest puste).
+func orderFuncsFromReservations(db *DB, user User, event Event, frs []ReservationFull) *OrderFuncs {
 	var sits, prices []int
 	var rooms []string
 	var roomIDs []int64
@@ -451,7 +444,6 @@ func sendEventMailToOrder(db *DB, mailConf MailConfig, user User, event Event, m
 	for _, rf := range frs {
 		of.SeatOrdersL = append(of.SeatOrdersL, rf.OrderID.Int64)
 	}
-	defer of.cleanup()
 	seen := map[int64]bool{}
 	for _, rf := range frs {
 		if id := rf.OrderID.Int64; id != 0 && !seen[id] {
@@ -459,6 +451,20 @@ func sendEventMailToOrder(db *DB, mailConf MailConfig, user User, event Event, m
 			of.OrderIDs = append(of.OrderIDs, id)
 		}
 	}
+	return of
+}
+
+// sendEventMailToOrder wysyła jeden mail dla zamówienia (grupy rezerwacji jednego
+// adresu) i zapisuje wysyłkę w logu. Działa jak /api/eventanssendmail, tylko
+// grupowanie i obsługa błędów są po stronie serwera.
+func sendEventMailToOrder(db *DB, mailConf MailConfig, user User, event Event, mail Notification, frs []ReservationFull) error {
+	if len(frs) == 0 {
+		return fmt.Errorf("no reservations")
+	}
+
+	first := frs[0]
+	of := orderFuncsFromReservations(db, user, event, frs)
+	defer of.cleanup()
 	text := renderOrderTmpl(mail.Text, of)
 	if err := mailConf.SendAsOrg(user, first.CustEmail.String, OrderSubject(mail.Title.String, of), text,
 		append(mail.Files(user), of.AttachedFiles...), append(mail.Images(user), of.EmbeddedImgs...)); err != nil {
@@ -918,6 +924,7 @@ func ReservationsPage(db *DB, cs *sessions.CookieStore) func(w http.ResponseWrit
 				Title:   event.Name + " — " + T(lang, "event.sec.reservations"),
 				Crumb:   T(lang, "event.sec.reservations"),
 				OrgName: orgName(user),
+				NoOrg:   noOrg(r),
 				UpURL:   fmt.Sprintf("/admin/events/%d", event.ID),
 				UpLabel: event.Name,
 			},

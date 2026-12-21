@@ -703,20 +703,65 @@
   }
 
   function sendMail() {
-    var list = ids();
-    if (!list.length) return;
+    if (!ids().length) return;
     var notifID = Number(el.notif.value);
     if (!notifID) { RZ.toast(RZ.t('res.mail_no_template')); return; }
-    if (!confirm(RZ.t('res.mail_confirm').replace('%d', list.length))) return;
-    RZ.postJSON(api + '/mail', {ids: list, notification_id: notifID})
-      .then(function (resp) {
-        data.rows = prep(resp.rows || []);
-        table.setRows(data.rows);
-        table.clearSelection();
-        refreshDetail();
-        RZ.toast(resp.msg);
-      })
-      .catch(function (e) { RZ.toast(RZ.t('common.save_error') + ': ' + e.message); });
+    if (!confirm(RZ.t('res.mail_confirm').replace('%d', ids().length))) return;
+    postMail(notifID);
+  }
+
+  function postMail(notifID) {
+    RZ.postJSON(api + '/mail', {ids: ids(), notification_id: notifID})
+      .then(mailSent)
+      .catch(function (e) {
+        if (e.body && e.body.failed) mailPartial(e.body);
+        RZ.toast(RZ.t('compose.send_failed') + ': ' + e.message);
+      });
+  }
+
+  function mailRows(resp) {
+    data.rows = prep(resp.rows || []);
+    table.setRows(data.rows);
+  }
+
+  function mailSent(resp) {
+    mailRows(resp);
+    table.clearSelection();
+    refreshDetail();
+    RZ.toast(resp.msg);
+  }
+
+  // część maili nie wyszła: zaznaczone zostają tylko te zgłoszenia
+  function mailPartial(resp) {
+    mailRows(resp);
+    table.keepSelected(function (r) { return resp.failed.indexOf(r.id) >= 0; });
+    refreshDetail();
+  }
+
+  // okna maila (n_compose.js): poprawka na raz i nowy mail katalogu
+  var compose = {
+    api: api + '/mail',
+    kind: 'forms',
+    formID: Number(formID),
+    ids: ids,
+    count: function () { return ids().length; },
+    sent: mailSent,
+    partial: function (err) { mailPartial(err.body); },
+    added: function (id, name) {
+      var o = document.createElement('option');
+      o.value = String(id);
+      o.textContent = name;
+      el.notif.appendChild(o);
+      el.notif.value = String(id);
+    },
+    sendSaved: function () { postMail(Number(el.notif.value)); }
+  };
+
+  function composeOnce() {
+    if (!compose.count()) { RZ.toast(RZ.t('compose.no_recipients')); return; }
+    var notifID = Number(el.notif.value);
+    if (!notifID) { RZ.toast(RZ.t('compose.pick_first')); el.notif.focus(); return; }
+    RZCompose.once(compose, notifID);
   }
 
   function wire() {
@@ -749,6 +794,9 @@
     document.getElementById('ans-payed').addEventListener('click', function () { changeStatus('payed'); });
     document.getElementById('ans-ordered').addEventListener('click', function () { changeStatus('ordered'); });
     document.getElementById('ans-mail').addEventListener('click', sendMail);
+    document.getElementById('ans-mail-once').addEventListener('click', composeOnce);
+    var newMail = document.getElementById('ans-mail-new');   // tylko zarządzający organizacją
+    if (newMail) newMail.addEventListener('click', function () { RZCompose.create(compose); });
     document.getElementById('ans-delete').addEventListener('click', removeSelected);
     document.getElementById('ans-none').addEventListener('click', function () { table.clearSelection(); });
     if (el.pane) {

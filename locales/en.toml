@@ -327,6 +327,37 @@ addons = "Meal: vegetarian"
 room = "Main hall"
 event = "Event"
 
+# okna maila w raportach (js/n_compose.js)
+[compose]
+send_failed = "Not everything was sent"
+once_btn = "Edit and send once"
+once_btn_title = "Change the text of the selected mail for this sending only. The mail in the catalog stays as it is."
+new_btn_title = "Write a new mail and save it in the mail catalog without leaving the report."
+once_title = "Edit and send once"
+once_note = "Changes apply to this sending only – nothing will be saved."
+once_hint = "The mail “%s” in the catalog stays as it is. What you write here disappears once it is sent or the window is closed."
+new_title = "New mail in the catalog"
+new_note = "This mail will be saved permanently in the mail catalog."
+new_hint = "You can then pick it from the list for any later sending."
+new_pick = "Choose what to start from – you edit the text in the next step. The finished mail is saved permanently in the catalog."
+next = "Next"
+name = "Name in the catalog"
+save = "Save in the catalog"
+saved = "The mail “%s” is now in the catalog."
+pick_first = "First choose the mail you want to edit from the list."
+empty = "Fill in the subject and the text of the mail."
+no_recipients = "None of the selected has an e-mail address."
+discard = "Close the window? What you wrote here will be lost."
+preview_hint = "This is what the first of the selected will see, with their real details."
+
+[compose.send]
+one = "Send to %d person"
+other = "Send to %d people"
+
+[compose.save_send]
+one = "Save and send to %d person"
+other = "Save and send to %d people"
+
 [newmail]
 form_hint = "A form mail belongs to one form and offers its fields."
 conds_hint = "Conditional fields are filtered automatically: a line with a field the guest did not see (another section, another choice) is left out of the mail, together with the list right below it. “All answers” inserts only the fields the guest saw and filled in."

@@ -125,7 +125,7 @@ var accessRules = []accessRule{
 	rule(`^/api/events/(\d+)/scan$`, "", ACCEVENT, needResults),
 	rule(`^/admin/events/(\d+)/ticket$`, "", ACCEVENT, needFull),
 	rule(`^/api/events/(\d+)/ticket(/preview|/sample\.pdf)?$`, "", ACCEVENT, needFull),
-	rule(`^/api/events/(\d+)/(reservations|reservations\.csv|report\.csv|addons\.csv|reservations/status|reservations/history|reservations/notes|reservations/mail|reservations/vip)$`, "", ACCEVENT, needResults),
+	rule(`^/api/events/(\d+)/(reservations|reservations\.csv|report\.csv|addons\.csv|reservations/status|reservations/history|reservations/notes|reservations/mail|reservations/mail/preview|reservations/vip)$`, "", ACCEVENT, needResults),
 	rule(`^/api/events/(\d+)/orders/\d+/items(/\d+(/status)?)?$`, "", ACCEVENT, needResults),
 
 	rule(`^/admin/forms/(\d+)$`, "", ACCFORM, needResults),
@@ -135,7 +135,7 @@ var accessRules = []accessRule{
 	rule(`^/admin/forms/(\d+)/fields$`, "", ACCFORM, needFull),
 	rule(`^/api/forms/(\d+)/(fields|section|maildraft)$`, "", ACCFORM, needFull),
 	rule(`^/api/forms/(\d+)$`, "", ACCFORM, needFull),
-	rule(`^/api/forms/(\d+)/(answers|answers\.csv|answers/status|answers/mail|answers/\d+|infopanel|fill|fill/people|contacts)$`, "", ACCFORM, needResults),
+	rule(`^/api/forms/(\d+)/(answers|answers\.csv|answers/status|answers/mail|answers/mail/preview|answers/\d+|infopanel|fill|fill/people|contacts)$`, "", ACCFORM, needResults),
 
 	rule(`^/api/media/banners$`, "", "", needAnyFull),
 	// zapamiętane osoby: menedżer tylko swoje (sprawdza adminContact)

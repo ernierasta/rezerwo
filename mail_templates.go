@@ -143,6 +143,9 @@ type nMailSource struct {
 	Subject   string `json:"subject"`
 	Text      string `json:"text"`
 	FormID    int64  `json:"form_id,omitempty"`
+	// pliki maila - nowy mail z raportu przejmuje je z kopiowanego
+	Attachments string `json:"attachments,omitempty"`
+	Images      string `json:"images,omitempty"`
 }
 
 // MailSourcesAPI - GET /api/mails/sources: szablony i własne maile do okna
@@ -168,12 +171,18 @@ func MailSourcesAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter
 				Subject:   m.Title.String,
 				Text:      m.Text,
 				FormID:    m.FormTemplateID.Int64,
+
+				Attachments: m.AttachedFilesDelimited.String,
+				Images:      m.EmbeddedImgsDelimited.String,
 			})
 		}
 		// najnowsze na górze - zwykle kopiuje się zeszłoroczny mail
 		sort.SliceStable(mine, func(i, j int) bool { return mine[i].ID > mine[j].ID })
 
 		templates := loadMailTemplates(lang)
+		for i := range templates {
+			templates[i].Text = fillOnlyAccount(db, user, templates[i].Text)
+		}
 		if templates == nil {
 			templates = []mailTemplate{}
 		}
@@ -190,6 +199,9 @@ type nMailCreateMsg struct {
 	// FormID - formularz, do którego należy mail formularza (wymagany);
 	// Template "form:guest" / "form:admin" - mail z wszystkimi jego polami
 	FormID int64 `json:"form_id"`
+	// nMailOnce - gotowa treść z okna w raporcie (js/n_compose.js) zamiast
+	// szablonu albo kopii: mail zapisujemy dopiero, gdy admin go skończy
+	nMailOnce
 }
 
 // MailCreateAPI - POST /api/mails: pusty mail, z szablonu albo kopia własnego.
@@ -227,6 +239,11 @@ func MailCreateAPI(db *DB, cs *sessions.CookieStore) func(w http.ResponseWriter,
 		}
 
 		switch {
+		case m.Text != nil:
+			if err := applyMailOnce(r, &mail, m.nMailOnce); err != nil {
+				jsonMsg(w, http.StatusBadRequest, map[string]string{"msg": err.Error()})
+				return
+			}
 		case m.CopyOf != 0:
 			src, err := db.NotificationGetByID(m.CopyOf, user.ID)
 			if err != nil {

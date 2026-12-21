@@ -330,6 +330,39 @@ addons = "Obiad: wegetariański"
 room = "Sala główna"
 event = "Impreza"
 
+# okna maila w raportach (js/n_compose.js)
+[compose]
+send_failed = "Nie udało się wysłać wszystkiego"
+once_btn = "Popraw i wyślij raz"
+once_btn_title = "Zmień treść wybranego maila tylko dla tej wysyłki. Mail w katalogu zostanie bez zmian."
+new_btn_title = "Napisz nowy mail i zapisz go w katalogu maili, bez wychodzenia z raportu."
+once_title = "Popraw i wyślij raz"
+once_note = "Zmiany tylko dla tej wysyłki – nic się nie zapisze."
+once_hint = "Mail „%s” w katalogu zostaje bez zmian. To, co tu napiszesz, zniknie po wysłaniu albo zamknięciu okna."
+new_title = "Nowy mail w katalogu"
+new_note = "Ten mail zapisze się na stałe w katalogu maili."
+new_hint = "Wybierzesz go potem z listy przy każdej następnej wysyłce."
+new_pick = "Wybierz, od czego zacząć – treść poprawisz w następnym kroku. Gotowy mail trafi na stałe do katalogu."
+next = "Dalej"
+name = "Nazwa w katalogu"
+save = "Zapisz w katalogu"
+saved = "Mail „%s” jest już w katalogu."
+pick_first = "Najpierw wybierz z listy mail, który chcesz poprawić."
+empty = "Uzupełnij temat i treść maila."
+no_recipients = "Żaden z zaznaczonych nie ma adresu e-mail."
+discard = "Zamknąć okno? To, co tu napisano, przepadnie."
+preview_hint = "Tak zobaczy go pierwszy z zaznaczonych, z jego prawdziwymi danymi."
+
+[compose.send]
+one = "Wyślij do %d osoby"
+few = "Wyślij do %d osób"
+many = "Wyślij do %d osób"
+
+[compose.save_send]
+one = "Zapisz i wyślij do %d osoby"
+few = "Zapisz i wyślij do %d osób"
+many = "Zapisz i wyślij do %d osób"
+
 [newmail]
 form_hint = "Mail formularza należy do jednego formularza i podpowiada jego pola."
 conds_hint = "Pola warunkowe filtrują się same: linijka z polem, którego gość nie widział (inna sekcja, inny wybór), znika z maila razem z listą tuż pod nią. „Wszystkie odpowiedzi” wstawia tylko pola, które gość widział i wypełnił."

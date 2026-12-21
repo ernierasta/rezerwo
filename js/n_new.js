@@ -40,7 +40,9 @@
   //   create(name, p, kind) -> obietnica {id},
   //   done(id, name) - co dalej (może zwrócić obietnicę),
   //   extra(rerender) -> element nad listą (np. wybór formularza), widoczny
-  //   tylko dla rodzaju extraFor; check(kind) -> komunikat, gdy czegoś brak.
+  //   tylko dla rodzaju extraFor; hint - zdanie pod tytułem, createLabel -
+  //   tekst przycisku, stay - po utworzeniu zostajemy na stronie (okno znika
+  //   przed done, które dostaje też odpowiedź create); check(kind) -> komunikat, gdy czegoś brak.
   function dialog(cfg) {
     var kind = cfg.kind;
     var picked = null;
@@ -52,6 +54,7 @@
     back.appendChild(dlg);
 
     dlg.appendChild(el('h3', '', cfg.title));
+    if (cfg.hint) dlg.appendChild(el('p', 'muted', cfg.hint));
 
     var seg = null;
     if (cfg.kinds) {
@@ -96,7 +99,7 @@
     dlg.appendChild(nameF);
 
     var foot = el('div', 'sec-f');
-    var create = el('button', 'btn', RZ.t('newmail.create'));
+    var create = el('button', 'btn', cfg.createLabel || RZ.t('newmail.create'));
     var cancel = el('button', 'btn quiet', RZ.t('common.cancel'));
     var msg = el('small', 'msg');
     foot.appendChild(create);
@@ -164,7 +167,10 @@
           create.disabled = false;
           throw e;
         })
-        .then(function (r) { return cfg.done(r.id, name); })
+        .then(function (r) {
+          if (cfg.stay) done();
+          return cfg.done(r.id, name, r);
+        })
         // błąd po utworzeniu (np. zapis sekcji) pokazuje już strona
         .catch(function () { if (create.disabled) done(); });
     });
@@ -190,7 +196,8 @@
   // przełącznika, opts.done(id, name), opts.back, opts.formID - formularz,
   // do którego należy nowy mail (strona formularza; z katalogów admin musi
   // go wybrać), opts.audience ('guest' | 'admin') - który szkic z polami
-  // formularza pokazać pierwszy.
+  // formularza pokazać pierwszy, opts.create(name, p) - zamiast zapisu
+  // w katalogu (raporty, n_compose.js), z opts.hint i opts.createLabel.
   function mail(opts) {
     opts = opts || {};
     getJSON('/api/mails/sources').then(function (src) {
@@ -307,7 +314,10 @@
             box.appendChild(el('p', 'miss', e.message));
           });
         },
-        create: function (name, p, kind) {
+        hint: opts.hint,
+        createLabel: opts.createLabel,
+        stay: !!opts.create,
+        create: opts.create || function (name, p, kind) {
           var data = {name: name, related_to: kind, form_id: kind === 'forms' ? formID : 0};
           if (p.type === 'draft') data.template = 'form:' + p.item.audience;
           if (p.type === 'template') data.template = p.item.key;

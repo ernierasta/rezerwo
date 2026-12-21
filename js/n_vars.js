@@ -205,7 +205,8 @@
     document.removeEventListener('keydown', onEsc, true);
   }
   function outside(e) { if (menu && !menu.contains(e.target)) closeMenu(); }
-  function onEsc(e) { if (e.key === 'Escape') closeMenu(); }
+  // Esc zamyka tylko menu, nie okno, w którym jest edytor (n_compose.js)
+  function onEsc(e) { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); } }
 
   // items: [{label, action}] albo {sep: true} albo {note: 'tekst'}
   function openMenu(anchor, items) {

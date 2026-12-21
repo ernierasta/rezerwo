@@ -629,24 +629,66 @@
       .catch(function (e) { RZ.toast(RZ.t('common.save_error') + ': ' + e.message); });
   }
 
-  function sendMail() {
-    var ids = selectedIDs();
-    if (!ids.length) return;
-    var notifID = Number(el.notif.value);
-    if (!notifID) { RZ.toast(RZ.t('res.mail_no_template')); return; }
+  function mailCount() {
     var emails = {};
     table.selected().forEach(function (r) { if (r.email) emails[r.email] = true; });
-    var count = Object.keys(emails).length;
-    if (!confirm(RZ.t('res.mail_confirm').replace('%d', count))) return;
+    return Object.keys(emails).length;
+  }
 
-    RZ.postJSON(api + '/mail', {ids: ids, notification_id: notifID})
-      .then(function (resp) {
-        if (resp.vip_pending) data.vip_pending = resp.vip_pending;
-        setRows(resp.rows);
-        table.clearSelection();
-        RZ.toast(resp.msg);
-      })
-      .catch(function (e) { RZ.toast(RZ.t('common.save_error') + ': ' + e.message); });
+  function sendMail() {
+    if (!selectedIDs().length) return;
+    var notifID = Number(el.notif.value);
+    if (!notifID) { RZ.toast(RZ.t('res.mail_no_template')); return; }
+    if (!confirm(RZ.t('res.mail_confirm').replace('%d', mailCount()))) return;
+    postMail(notifID);
+  }
+
+  function postMail(notifID) {
+    RZ.postJSON(api + '/mail', {ids: selectedIDs(), notification_id: notifID})
+      .then(mailSent)
+      .catch(function (e) {
+        if (e.body && e.body.failed) mailPartial(e.body);
+        RZ.toast(RZ.t('compose.send_failed') + ': ' + e.message);
+      });
+  }
+
+  function mailSent(resp) {
+    if (resp.vip_pending) data.vip_pending = resp.vip_pending;
+    setRows(resp.rows);
+    table.clearSelection();
+    RZ.toast(resp.msg);
+  }
+
+  // część maili nie wyszła: zaznaczone zostają tylko te adresy
+  function mailPartial(resp) {
+    if (resp.vip_pending) data.vip_pending = resp.vip_pending;
+    setRows(resp.rows);
+    table.keepSelected(function (r) { return resp.failed.indexOf(r.email) >= 0; });
+  }
+
+  // okna maila (n_compose.js): poprawka na raz i nowy mail katalogu
+  var compose = {
+    api: api + '/mail',
+    kind: 'events',
+    ids: selectedIDs,
+    count: mailCount,
+    sent: mailSent,
+    partial: function (err) { mailPartial(err.body); },
+    added: function (id, name) {
+      var o = document.createElement('option');
+      o.value = String(id);
+      o.textContent = name;
+      el.notif.appendChild(o);
+      el.notif.value = String(id);
+    },
+    sendSaved: function () { postMail(Number(el.notif.value)); }
+  };
+
+  function composeOnce() {
+    if (!compose.count()) { RZ.toast(RZ.t('compose.no_recipients')); return; }
+    var notifID = Number(el.notif.value);
+    if (!notifID) { RZ.toast(RZ.t('compose.pick_first')); el.notif.focus(); return; }
+    RZCompose.once(compose, notifID);
   }
 
   function wire() {
@@ -672,6 +714,9 @@
     document.getElementById('act-payed').addEventListener('click', function () { changeStatus('payed'); });
     document.getElementById('act-ordered').addEventListener('click', function () { changeStatus('ordered'); });
     document.getElementById('act-mail').addEventListener('click', sendMail);
+    document.getElementById('act-mail-once').addEventListener('click', composeOnce);
+    var newMail = document.getElementById('act-mail-new');   // tylko zarządzający organizacją
+    if (newMail) newMail.addEventListener('click', function () { RZCompose.create(compose); });
     document.getElementById('act-delete').addEventListener('click', removeSelected);
     document.getElementById('act-vip').addEventListener('click', function () { var ids = selectedIDs(); if (ids.length) setVip(ids, true); });
     document.getElementById('act-novip').addEventListener('click', function () { var ids = selectedIDs(); if (ids.length) setVip(ids, false); });

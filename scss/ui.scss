@@ -1310,6 +1310,38 @@ h5.subhead {
 
 .dlg.dlg-wide { width: min(760px, 100%); }
 
+// okno maila w raportach (js/n_compose.js); szerokość na pasek edytora
+// w jednym rzędzie
+.dlg.compose {
+  width: min(880px, 100%);
+  .f { margin-top: 14px; }
+  .check { margin-top: 14px; }
+  .grid2 .f { margin-top: 0; }
+  .ql-container.ql-snow { max-height: 38vh; overflow-y: auto; }
+  // przyciski zawsze pod ręką, także przy długim mailu
+  .sec-f {
+    position: sticky;
+    bottom: -24px;
+    background: var(--surface);
+    padding: 12px 4px 24px;
+    margin: 0 -4px -24px;
+    z-index: 2;
+  }
+}
+
+// co się stanie z treścią: nowy mail w katalogu albo (.once) nic się nie zapisze
+.cmp-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--blue-soft);
+  font-size: 14.5px;
+
+  b { display: block; font-weight: 500; }
+  &.once { background: var(--lemon); border-color: var(--lemon-line); }
+}
+
 .mail-preview {
   .mp-head {
     display: grid;
